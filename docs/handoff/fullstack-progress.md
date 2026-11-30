@@ -99,3 +99,9 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - Full build PASS; isolated PostgreSQL backend regression **89/89 PASS** after the send-cap follow-up and cross-origin Chrome regression **16/16 PASS** with one worker. Screenshots at 390 and 1440px were observed and five widths had no page overflow.
 - UC13 is IN_PROGRESS. Real SMTP delivery, production abuse controls, full workflow acceptance and related UC14/16 remain. No production database or schema was changed.
 - The tracker now has thirteen UCs IN_PROGRESS and 51 NOT_STARTED; none are VERIFIED.
+
+## Order history checkpoint — 30 November 2026
+
+- Branch `codex/nguyen/16-order-history` stacks on UC13. UC16 adds account-only `/account/orders`, a permission guarded `GET /api/customers/me/orders`, server-side ownership through the session user, month/status filtering, 20-item pagination, item counts and latest issued invoice codes. Guests continue to use UC13 for one order at a time.
+- Full build PASS; isolated PostgreSQL backend regression **90/90 PASS**; cross-origin Chrome E2E **17/17 PASS** with one worker. The 390px empty state and 1440px populated list screenshots were inspected; five required widths had no overflow.
+- UC16 remains IN_PROGRESS pending full order workflow acceptance and UC12/14 integration. The tracker has fourteen UCs IN_PROGRESS, 50 NOT_STARTED and none VERIFIED. No development database or schema was changed.
