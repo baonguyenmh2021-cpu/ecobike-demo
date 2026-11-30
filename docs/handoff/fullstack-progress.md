@@ -69,3 +69,9 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - Full build PASS; backend regression 82/82 PASS; cross-origin Chrome Playwright regression 12/12 PASS on isolated PostgreSQL. Profile screenshots at 390 and 1440px were inspected with no horizontal overflow at five required widths.
 - UC09 is IN_PROGRESS. Phone contact verification, real SMTP, complete workflow acceptance and production abuse controls remain outstanding.
 - UC09 code commit `e0106fe` is pushed; draft PR <https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/12> targets the 64-UC tracker branch. Tracker now records nine UCs IN_PROGRESS and 55 NOT_STARTED.
+
+## Staff customer management checkpoint — 30 November 2026
+
+- Branch `codex/hang/05-staff-customers` stacks on customer profile. UC24 adds permission protected search, minimal detail, guest creation and edit, reason audit, and a live Management customer table with responsive layout. Account linked contact data is read only to staff.
+- Full build PASS; isolated PostgreSQL backend regression **83/83 PASS**; cross-origin Chrome Playwright **13/13 PASS**. Management screenshots at 390 and 1440px were observed and five required widths had no page overflow. See `docs/testing/staff-customers.md`.
+- UC24 is IN_PROGRESS. Guest creation retry idempotency and complete workflow acceptance remain. No production database, schema or cloud resource was changed.

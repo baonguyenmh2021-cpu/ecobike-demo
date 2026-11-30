@@ -1,0 +1,50 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { getSession, type AuthSession } from '../auth/auth.api';
+import { ApiRequestError } from '../../services/http-client';
+import './management.css';
+
+export default function ManagementLayout() {
+  const navigate = useNavigate();
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    getSession().then((value) => {
+      if (!active) return;
+      if (!value.permissions.includes('UC24')) {
+        setError('Tài khoản không có quyền quản lý khách hàng.'); return;
+      }
+      setSession(value);
+    }).catch((cause) => {
+      if (!active) return;
+      if (cause instanceof ApiRequestError && cause.status === 401) {
+        navigate('/login', { replace: true });
+      } else { setError(cause instanceof Error ? cause.message : 'Không thể tải phiên.'); }
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [navigate]);
+
+  return <div className="management-layout">
+    <aside className="management-sidebar">
+      <Link className="brand" to="/">ECOBIKE<span> / ÁI NGHĨA</span></Link>
+      <p className="management-nav-label">Vận hành cửa hàng</p>
+      <nav aria-label="Quản lý">
+        <NavLink to="/management/customers" className={({ isActive }) => isActive ? 'active' : ''}>
+          Khách hàng</NavLink>
+      </nav>
+      <Link className="management-back" to="/account">Tài khoản của tôi ↗</Link>
+    </aside>
+    <div className="management-workspace">
+      <header className="management-header">
+        <span>Quản lý EcoBike</span>
+        <span>{session?.user.username ?? 'Nhân viên'}</span>
+      </header>
+      {loading && <main className="management-main"><p role="status">Đang tải quyền truy cập…</p></main>}
+      {error && <main className="management-main"><p role="alert" className="form-error">{error}</p></main>}
+      {session && <Outlet context={session} />}
+    </div>
+  </div>;
+}

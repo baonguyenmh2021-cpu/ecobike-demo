@@ -11,6 +11,9 @@ import VerifyAccountPage from '../features/auth/VerifyAccountPage';
 import ForgotPasswordPage from '../features/auth/ForgotPasswordPage';
 import ResetPasswordPage from '../features/auth/ResetPasswordPage';
 import ProfilePage from '../features/customers/ProfilePage';
+import ManagementLayout from '../features/management/ManagementLayout';
+import StaffCustomersPage from '../features/customers/StaffCustomersPage';
+import StaffCustomerDetailPage from '../features/customers/StaffCustomerDetailPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -27,6 +30,10 @@ export default function AppRouter() {
       <Route path="/change-password" element={<ChangePasswordPage />} />
       <Route path="/products" element={<ProductListPage />} />
       <Route path="/products/:sku" element={<ProductDetailPage />} />
+      <Route path="/management" element={<ManagementLayout />}>
+        <Route path="customers" element={<StaffCustomersPage />} />
+        <Route path="customers/:id" element={<StaffCustomerDetailPage />} />
+      </Route>
     </Routes>
   </BrowserRouter>;
 }

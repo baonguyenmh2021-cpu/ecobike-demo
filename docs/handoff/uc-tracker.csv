@@ -22,7 +22,7 @@
 "UC21","Bán hàng tại quầy (POS)","nguyen","orders","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC22","Lập / điều chỉnh hóa đơn","nguyen","invoices","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC23","Áp dụng khuyến mãi","hang","promotions","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
-"UC24","Quản lý thông tin khách hàng","hang","customers","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
+"UC24","Quản lý thông tin khách hàng","hang","customers","IN_PROGRESS","IN_PROGRESS","IN_PROGRESS","NOT_STARTED","TESTED","TESTED","NOT_STARTED","codex/hang/05-staff-customers","","","Guest POST retry idempotency; full workflow acceptance","backend 83/83; Chrome E2E 13/13; docs/testing/staff-customers.md"
 "UC25","Tiếp nhận đổi trả","hang","returns","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC26","Quản lý dữ liệu kỹ thuật sản phẩm","my","products","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC27","Nhập hàng / kiểm tra QC","my","goods-receipts","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
