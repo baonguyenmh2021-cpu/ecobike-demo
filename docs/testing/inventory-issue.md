@@ -1,0 +1,7 @@
+# UC28 test evidence
+
+- Backend and frontend production builds passed. Isolated PostgreSQL backend regression: **97/97 passed**.
+- Isolated PostgreSQL integration tests use `ecobike_test_codex_6d74e745`, verify `current_database()` before mutations, and cover anonymous/customer denial, permission, CSRF, concurrent accessory issue, retry idempotency, quantity changes, movement and COGS, vehicle serial assignment and actual cost.
+- Both UC28 integration tests passed in the final backend regression.
+- Live Chrome E2E used a Vite proxy to the real backend and the isolated PostgreSQL database. The warehouse user issued a confirmed accessory through the management UI; order reached `PICKED`. Five widths (390, 768, 1024, 1440, 1920) had no horizontal overflow. List and detail screenshots at 390 and 1440 were captured; 390 list and detail and 1440 detail were visually inspected after the Vietnamese status labels. Full cross-origin Chrome regression: **20/20 passed**. An earlier run timed out while taking ten catalog screenshots; that visual test now has a 90-second limit with all assertions intact. The orphan hold from the earlier interrupted UC28 browser run was removed from the isolated test database after checking its state; no development data was touched.
+- UC28 remains `IN_PROGRESS`: release flow, repair parts, multi-vehicle line design, UC32 handoff and full workflow acceptance are outstanding. No development database or baseline schema was changed.
