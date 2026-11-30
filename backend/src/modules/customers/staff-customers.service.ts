@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException,
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException,
   UnauthorizedException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
@@ -75,17 +75,40 @@ export class StaffCustomersService {
     return this.view(result.rows[0]);
   }
 
-  async create(actorId: string, token: string, input: CreateStaffCustomerDto) {
+  async create(actorId: string, token: string, input: CreateStaffCustomerDto,
+    key: string | undefined) {
+    if (!key || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) {
+      throw new BadRequestException('Cần Idempotency-Key dạng UUID để tạo hồ sơ.');
+    }
     const value = this.input(input);
+    const fingerprint = createHash('sha256').update(JSON.stringify(value)).digest('hex');
     return this.transaction.run(async (client) => {
       await this.currentStaff(client, actorId, token);
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))',
+        [`UC24:${actorId}:${key}`]);
+      const previous = await client.query<{ entity_id: string; after_json: {
+        fingerprint?: string;
+      } }>(`SELECT entity_id,after_json FROM audit_logs
+        WHERE user_id=$1 AND action='GUEST_CUSTOMER_CREATED'
+        AND after_json->>'idempotencyKey'=$2 ORDER BY id DESC LIMIT 1`, [actorId, key]);
+      if (previous.rows[0]) {
+        if (previous.rows[0].after_json.fingerprint !== fingerprint) {
+          throw new ConflictException('Khóa yêu cầu đã dùng với dữ liệu khác.');
+        }
+        const existing = await client.query<CustomerRow>(`
+          SELECT id,user_id,full_name,phone,email,phone_verified_at,email_verified_at
+          FROM customers WHERE id=$1`, [previous.rows[0].entity_id]);
+        if (!existing.rows[0]) throw new ConflictException('Hồ sơ của yêu cầu trước không còn tồn tại.');
+        return this.view(existing.rows[0]);
+      }
       const row = await client.query<CustomerRow>(`
         INSERT INTO customers(full_name,phone,email) VALUES ($1,$2,$3)
         RETURNING id,user_id,full_name,phone,email,phone_verified_at,email_verified_at
       `, [value.fullName, value.phone, value.email]);
       await client.query(`INSERT INTO audit_logs(user_id,action,entity,entity_id,after_json)
         VALUES ($1,'GUEST_CUSTOMER_CREATED','customers',$2,$3::json)`, [actorId,
-        row.rows[0].id, JSON.stringify({ reason: value.reason, fullName: value.fullName,
+        row.rows[0].id, JSON.stringify({ idempotencyKey: key, fingerprint,
+          reason: value.reason, fullName: value.fullName,
           phone: value.phone, email: value.email })]);
       return this.view(row.rows[0]);
     });

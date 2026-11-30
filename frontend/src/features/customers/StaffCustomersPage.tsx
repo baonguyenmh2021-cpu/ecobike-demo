@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import type { AuthSession } from '../auth/auth.api';
 import { createStaffCustomer, listStaffCustomers, type StaffCustomerInput,
@@ -14,6 +14,7 @@ export default function StaffCustomersPage() {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [form, setForm] = useState<StaffCustomerInput>(emptyInput);
+  const createKey = useRef<string | null>(null);
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -42,12 +43,19 @@ export default function StaffCustomersPage() {
     }
     setBusy(true);
     try {
-      const created = await createStaffCustomer(form, session.csrfToken);
+      createKey.current ??= crypto.randomUUID();
+      const created = await createStaffCustomer(form, session.csrfToken, createKey.current);
+      createKey.current = null;
       setForm(emptyInput); setPage(1); setReload((value) => value + 1);
       setNotice(`Đã tạo hồ sơ khách tại quầy #${created.id}.`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Không thể tạo hồ sơ.');
     } finally { setBusy(false); }
+  }
+
+  function changeForm(changes: Partial<StaffCustomerInput>) {
+    createKey.current = null;
+    setForm((current) => ({ ...current, ...changes }));
   }
 
   return <main className="management-main">
@@ -96,16 +104,16 @@ export default function StaffCustomersPage() {
       <form className="management-form" onSubmit={(event) => void createGuest(event)}>
         <label htmlFor="guestName">Họ và tên</label>
         <input id="guestName" required maxLength={150} value={form.fullName}
-          onChange={(event) => setForm({ ...form, fullName: event.target.value })} />
+          onChange={(event) => changeForm({ fullName: event.target.value })} />
         <label htmlFor="guestPhone">Điện thoại</label>
         <input id="guestPhone" type="tel" maxLength={20} value={form.phone}
-          onChange={(event) => setForm({ ...form, phone: event.target.value })} />
+          onChange={(event) => changeForm({ phone: event.target.value })} />
         <label htmlFor="guestEmail">Email</label>
         <input id="guestEmail" type="email" maxLength={254} value={form.email}
-          onChange={(event) => setForm({ ...form, email: event.target.value })} />
+          onChange={(event) => changeForm({ email: event.target.value })} />
         <label htmlFor="guestReason">Căn cứ tạo hồ sơ</label>
         <textarea id="guestReason" required minLength={10} maxLength={500} value={form.reason}
-          onChange={(event) => setForm({ ...form, reason: event.target.value })} />
+          onChange={(event) => changeForm({ reason: event.target.value })} />
         <button className="primary-button" disabled={busy} type="submit">
           {busy ? 'Đang lưu…' : 'Tạo hồ sơ'}</button>
       </form>

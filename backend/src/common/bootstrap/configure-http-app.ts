@@ -32,7 +32,7 @@ export function configureHttpApp(
             origin: origins,
             credentials: true,
             methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
-            allowedHeaders: ['Accept', 'Content-Type', 'X-CSRF-Token'],
+            allowedHeaders: ['Accept', 'Content-Type', 'X-CSRF-Token', 'Idempotency-Key'],
         });
     }
 

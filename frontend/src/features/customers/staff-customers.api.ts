@@ -29,9 +29,11 @@ export function getStaffCustomer(id: string) {
   return requestJson<StaffCustomer>(`/staff/customers/${encodeURIComponent(id)}`);
 }
 
-export function createStaffCustomer(input: StaffCustomerInput, csrfToken: string) {
+export function createStaffCustomer(input: StaffCustomerInput, csrfToken: string,
+  idempotencyKey: string) {
   return requestJson<StaffCustomer>('/staff/customers', { method: 'POST',
-    headers: { 'X-CSRF-Token': csrfToken }, body: JSON.stringify(input) });
+    headers: { 'X-CSRF-Token': csrfToken, 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify(input) });
 }
 
 export function updateStaffCustomer(id: string, input: StaffCustomerInput,

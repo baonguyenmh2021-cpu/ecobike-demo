@@ -35,16 +35,29 @@ test('UC24 staff creates and edits a guest without merging by unverified phone',
     const csrf = (await me.json()).csrfToken;
     const url = `${base}/staff/customers`;
     assert.equal((await fetch(url)).status, 401);
-    const post = (body, csrfValue = csrf) => fetch(url, { method: 'POST',
-      headers: { cookie, 'content-type': 'application/json', 'x-csrf-token': csrfValue },
+    const post = (body, csrfValue = csrf, key = randomUUID()) => fetch(url, { method: 'POST',
+      headers: { cookie, 'content-type': 'application/json', 'x-csrf-token': csrfValue,
+        'idempotency-key': key },
       body: JSON.stringify(body) });
     const input = { fullName: 'Guest Customer', phone: '0900000001',
       email: '', reason: 'Customer confirmed details at the sales counter.' };
     assert.equal((await post(input, 'invalid')).status, 403);
     assert.equal((await post({ ...input, reason: '' })).status, 400);
-    const created = await post(input);
+    const requestKey = randomUUID();
+    const created = await post(input, csrf, requestKey);
     assert.equal(created.status, 201);
     const guest = await created.json();
+    const retries = await Promise.all([post(input, csrf, requestKey),
+      post(input, csrf, requestKey)]);
+    assert.deepEqual(retries.map((response) => response.status), [201, 201]);
+    assert.ok((await Promise.all(retries.map((response) => response.json())))
+      .every((response) => response.id === guest.id));
+    assert.equal((await post({ ...input, fullName: 'Different Guest' }, csrf,
+      requestKey)).status, 409);
+    const createAudit = await db.query(`SELECT count(*)::int AS count FROM audit_logs
+      WHERE user_id=$1 AND action='GUEST_CUSTOMER_CREATED'
+      AND after_json->>'idempotencyKey'=$2`, [staffId, requestKey]);
+    assert.equal(createAudit.rows[0].count, 1);
     assert.equal(guest.kind, 'GUEST');
     assert.equal(guest.phone, '0900000001');
     const row = (await db.query('SELECT user_id FROM customers WHERE id=$1', [guest.id])).rows[0];

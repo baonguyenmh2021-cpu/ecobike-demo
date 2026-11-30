@@ -53,9 +53,10 @@ export class StaffCustomersController {
   @Post()
   create(@Req() request: StaffRequest, @Body() input: CreateStaffCustomerDto,
     @Headers('cookie') cookie: string | undefined,
-    @Headers('x-csrf-token') csrf: string | undefined) {
+    @Headers('x-csrf-token') csrf: string | undefined,
+    @Headers('idempotency-key') key: string | undefined) {
     return this.customers.create(request.auth.user.id,
-      this.writeToken(cookie, csrf), input);
+      this.writeToken(cookie, csrf), input, key);
   }
 
   @Patch(':id')
