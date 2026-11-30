@@ -21,6 +21,17 @@ interface CookieResponse {
   clearCookie(name: string, options: Record<string, unknown>): unknown;
 }
 
+function cookieOptions(expiresAt?: Date): Record<string, unknown> {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' &&
+      process.env.COOKIE_SAME_SITE === 'none' ? 'none' : 'lax',
+    path: '/api',
+    ...(expiresAt ? { expires: expiresAt } : {}),
+  };
+}
+
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -64,13 +75,7 @@ export class AuthController {
   @HttpCode(200)
   async login(@Body() input: LoginDto, @Res({ passthrough: true }) response: CookieResponse) {
     const result = await this.auth.login(input);
-    response.cookie('ecobike_session', result.token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/api',
-      expires: result.expiresAt,
-    });
+    response.cookie('ecobike_session', result.token, cookieOptions(result.expiresAt));
     return {
       user: result.user,
       sessionScope: result.sessionScope,
@@ -94,12 +99,7 @@ export class AuthController {
     const token = this.sessions.tokenFromCookie(cookie);
     this.sessions.requireCsrf(token, csrf);
     await this.sessions.logout(token);
-    response.clearCookie('ecobike_session', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/api',
-    });
+    response.clearCookie('ecobike_session', cookieOptions());
   }
 
   @Post('change-password')
@@ -115,11 +115,7 @@ export class AuthController {
     const token = this.sessions.tokenFromCookie(cookie);
     this.sessions.requireCsrf(token, csrf);
     await this.passwordChanges.change(token, input);
-    response.clearCookie('ecobike_session', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax', path: '/api',
-    });
+    response.clearCookie('ecobike_session', cookieOptions());
     return { status: 'PASSWORD_CHANGED', reauthenticationRequired: true };
   }
 }

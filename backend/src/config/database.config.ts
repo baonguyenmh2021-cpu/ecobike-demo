@@ -23,6 +23,7 @@ export default registerAs('database', (): PoolConfig => {
     database: process.env.DB_NAME ?? 'ecobike_db',
     user: process.env.DB_USER ?? 'postgres',
     password: process.env.DB_PASSWORD,
+    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : undefined,
     max,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000,

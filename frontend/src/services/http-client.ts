@@ -9,9 +9,10 @@ export class ApiRequestError extends Error {
 }
 
 export async function requestJson<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api${endpoint}`, {
+  const apiOrigin = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+  const response = await fetch(`${apiOrigin}/api${endpoint}`, {
     ...options,
-    credentials: 'same-origin',
+    credentials: 'include',
     headers: {
       Accept: 'application/json',
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
