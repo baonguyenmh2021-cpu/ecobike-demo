@@ -95,7 +95,7 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 
 ## Order tracking checkpoint — 30 November 2026
 
-- Branch `codex/nguyen/13-order-tracking` stacks on checkout. UC13 adds account ownership checks, guest order/email one-time OTP through the encrypted notification outbox, a signed 15-minute single-order access cookie, and separate order/payment/shipment projection without internal serial data. `/track-order` supports both account and guest paths and is linked from the storefront and checkout confirmation.
+- Branch `codex/nguyen/13-order-tracking` stacks on checkout. Commit `1e6199b` is pushed; draft PR [#16](https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/16) targets `codex/nguyen/11-checkout`. UC13 adds account ownership checks, guest order/email one-time OTP through the encrypted notification outbox, a signed 15-minute single-order access cookie, and separate order/payment/shipment projection without internal serial data. `/track-order` supports both account and guest paths and is linked from the storefront and checkout confirmation.
 - Full build PASS; isolated PostgreSQL backend regression **89/89 PASS** after the send-cap follow-up and cross-origin Chrome regression **16/16 PASS** with one worker. Screenshots at 390 and 1440px were observed and five widths had no page overflow.
 - UC13 is IN_PROGRESS. Real SMTP delivery, production abuse controls, full workflow acceptance and related UC14/16 remain. No production database or schema was changed.
 - The tracker now has thirteen UCs IN_PROGRESS and 51 NOT_STARTED; none are VERIFIED.
