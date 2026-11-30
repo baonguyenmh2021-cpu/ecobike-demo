@@ -47,7 +47,7 @@
 "UC46","Quản lý nhân viên","hang","employees","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC47","Quản lý nhà cung cấp","my","suppliers","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC48","Quản lý chính sách khuyến mãi","hang","promotions","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
-"UC49","Quản lý phản hồi / khiếu nại","toan","feedback","IN_PROGRESS","IN_PROGRESS","IN_PROGRESS","NOT_STARTED","TESTED","TESTED","NOT_STARTED","codex/toan/49-feedback-management","","","Real email delivery; full workflow acceptance","backend 94/94; Chrome E2E 18/18; docs/testing/staff-feedback.md"
+"UC49","Quản lý phản hồi / khiếu nại","toan","feedback","IN_PROGRESS","IN_PROGRESS","IN_PROGRESS","NOT_STARTED","TESTED","TESTED","NOT_STARTED","codex/toan/49-feedback-management","3d73331","https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/20","Real email delivery; full workflow acceptance","backend 94/94; Chrome E2E 18/18; docs/testing/staff-feedback.md"
 "UC50","Duyệt đơn nhập thông thường","nguyen","approvals","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC51","Duyệt đổi trả thông thường","nguyen","approvals","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC52","Xem báo cáo doanh thu","hang","reporting","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
