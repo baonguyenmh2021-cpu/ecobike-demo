@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { Pool } from 'pg';
 
 test.beforeEach(async ({ request }) => {
   const response = await request.get('/api/health/database');
@@ -64,4 +66,79 @@ test('temporary account reaches the change-password form', async ({ page }) => {
   await page.goto('/account');
   await page.getByRole('button', { name: 'Đăng xuất trên tất cả thiết bị' }).click();
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test('UC03 changes password through the browser and requires a fresh login', async ({ page, request }) => {
+  const dbName = process.env.DB_NAME ?? '';
+  const dbHost = process.env.DB_HOST ?? '';
+  if (!/^ecobike_test_codex_[a-z0-9_]+$/.test(dbName) ||
+    !['127.0.0.1', 'localhost'].includes(dbHost) || !process.env.DB_PASSWORD) {
+    throw new Error('Browser password-change fixture requires local ecobike_test_codex_* DB environment');
+  }
+  const health = await (await request.get('/api/health/database')).json() as {
+    database: { database: string };
+  };
+  expect(health.database.database).toBe(dbName);
+  const pool = new Pool({
+    host: dbHost, port: Number(process.env.DB_PORT ?? 5432), database: dbName,
+    user: process.env.DB_USER ?? 'postgres', password: process.env.DB_PASSWORD,
+  });
+  const username = `browser_pw_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
+  let userId: string | undefined;
+  try {
+    const fixture = await pool.query<{ id: string }>(`
+      INSERT INTO users(username,email,role_id,status,password_hash,verified_at,
+        email_verified_at,must_change_password,temporary_password_expires_at)
+      SELECT $1,$2,role_id,'ACTIVE',password_hash,now(),now(),true,
+        now()+interval '1 hour'
+      FROM users WHERE username='demo_user' RETURNING id
+    `, [username, `${username}@example.test`]);
+    expect(fixture.rowCount).toBe(1);
+    userId = fixture.rows[0].id;
+
+    await page.goto('/login');
+    await page.getByLabel('Tên tài khoản hoặc email').fill(username);
+    await page.getByLabel('Mật khẩu', { exact: true }).fill('Demo@1234');
+    await page.getByRole('button', { name: 'Đăng nhập' }).click();
+    await expect(page).toHaveURL(/\/change-password$/);
+    await page.getByLabel('Mật khẩu hiện tại').fill('Demo@1234');
+    await page.getByLabel('Mật khẩu mới', { exact: true }).fill('Browser@12345');
+    await page.getByLabel('Nhập lại mật khẩu mới').fill('Different@123');
+    await page.getByRole('button', { name: 'Đổi mật khẩu' }).click();
+    await expect(page.getByRole('alert')).toContainText('không khớp');
+
+    await page.getByLabel('Mật khẩu hiện tại').fill('Wrong@1234');
+    await page.getByLabel('Nhập lại mật khẩu mới').fill('Browser@12345');
+    await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/api/auth/change-password') && response.status() === 400),
+      page.getByRole('button', { name: 'Đổi mật khẩu' }).click(),
+    ]);
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page).toHaveURL(/\/change-password$/);
+
+    await page.getByLabel('Mật khẩu hiện tại').fill('Demo@1234');
+    await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/api/auth/change-password') && response.status() === 200),
+      page.getByRole('button', { name: 'Đổi mật khẩu' }).click(),
+    ]);
+    await expect(page).toHaveURL(/\/login\?changed=1$/);
+    await expect(page.getByRole('status')).toContainText('Mật khẩu đã đổi');
+    await page.screenshot({ path: 'test-results/auth-password-changed.png', fullPage: true });
+    const cookies = await page.context().cookies();
+    expect(cookies.some((cookie) => cookie.name === 'ecobike_session')).toBe(false);
+
+    await page.getByLabel('Tên tài khoản hoặc email').fill(username);
+    await page.getByLabel('Mật khẩu', { exact: true }).fill('Browser@12345');
+    await page.getByRole('button', { name: 'Đăng nhập' }).click();
+    await expect(page).toHaveURL(/\/account$/);
+    const state = await pool.query<{ must_change_password: boolean }>(
+      'SELECT must_change_password FROM users WHERE id=$1', [userId]);
+    expect(state.rows[0].must_change_password).toBe(false);
+  } finally {
+    if (userId) await pool.query(`
+      UPDATE auth_sessions SET revoked_at=now()
+      WHERE user_id=$1 AND revoked_at IS NULL
+    `, [userId]);
+    await pool.end();
+  }
 });

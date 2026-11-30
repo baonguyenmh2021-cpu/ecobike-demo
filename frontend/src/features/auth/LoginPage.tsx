@@ -33,7 +33,7 @@ export default function LoginPage() {
       <p className="eyebrow">Hành trình bắt đầu tại đây</p>
       <h1>Chào mừng trở lại.</h1>
       <p>Đăng nhập để tiếp tục quản lý tài khoản và trải nghiệm EcoBike.</p>
-      <Link className="text-link" to="/">Về trang kiểm tra hệ thống ↗</Link>
+      <Link className="text-link" to="/">Về cửa hàng EcoBike ↗</Link>
     </section>
     <section className="auth-panel" aria-labelledby="login-title">
       <div className="auth-form-wrap">
