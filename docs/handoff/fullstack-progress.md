@@ -62,3 +62,9 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 ## 64-UC tracking checkpoint — 30 November 2026
 
 - `docs/handoff/uc-tracker.csv` now lists UC01–UC64 with all requested status and evidence columns. Eight UCs are IN_PROGRESS; 56 are NOT_STARTED. All 16 workflows still lack complete acceptance evidence. See `docs/handoff/uc-tracker.md` for status semantics.
+
+## Customer profile checkpoint — 30 November 2026
+
+- Branch `codex/hang/05-customer-profile` adds UC09 self-profile API and React page. Name edits require own FULL session and CSRF. Email change uses an encrypted purpose-bound OTP and updates `users` and `customers` together only after verification.
+- Full build PASS; backend regression 82/82 PASS; cross-origin Chrome Playwright regression 12/12 PASS on isolated PostgreSQL. Profile screenshots at 390 and 1440px were inspected with no horizontal overflow at five required widths.
+- UC09 is IN_PROGRESS. Phone contact verification, real SMTP, complete workflow acceptance and production abuse controls remain outstanding.

@@ -1,0 +1,14 @@
+.profile-page .account-content { width: min(680px, calc(100% - 48px)); margin-top: 48px; }
+.profile-page .eyebrow { margin-top: 48px; }
+.profile-summary { margin: 28px 0 40px; border-top: 1px solid #d9e1d9; }
+.profile-summary p { display: flex; justify-content: space-between; gap: 24px; padding: 14px 0; margin: 0; border-bottom: 1px solid #d9e1d9; }
+.profile-summary span { color: #63756b; }
+.profile-summary strong { overflow-wrap: anywhere; text-align: right; }
+.profile-section { margin: 0 0 44px; }
+.profile-section h2 { color: #173d32; font-size: 1.55rem; letter-spacing: -.03em; }
+.profile-section p { color: #63756b; line-height: 1.6; }
+.profile-section form { display: flex; flex-direction: column; max-width: 440px; margin-top: 22px; }
+.profile-section label { margin-bottom: 8px; font-weight: 700; font-size: .88rem; }
+.profile-section input { height: 46px; min-width: 0; margin-bottom: 16px; padding: 0 13px; border: 1px solid #cdd6ce; border-radius: 5px; }
+.profile-section .primary-button { align-self: flex-start; }
+@media (max-width: 520px) { .profile-summary p { display: block; } .profile-summary strong { display: block; margin-top: 4px; text-align: left; } }
