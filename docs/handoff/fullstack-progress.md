@@ -58,3 +58,7 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - Branch `codex/nguyen/17-deployment-config` prepares Render binding to `HOST`/`PORT`, exact credentialed CORS origins, production cookie SameSite selection, optional verified PostgreSQL TLS, and a public static frontend API origin. The development Vite proxy remains available.
 - Full build PASS; backend regression 80/80 PASS; Playwright Chrome across separate frontend/backend origins 11/11 PASS after confirming both health endpoints use the isolated PostgreSQL database. No deployment or cloud resource was created.
 - See `docs/architecture/deployment.md`. Production deployment, real Neon/SMTP connectivity and cloud browser acceptance remain BLOCKED pending accounts and authorization.
+
+## 64-UC tracking checkpoint — 30 November 2026
+
+- `docs/handoff/uc-tracker.csv` now lists UC01–UC64 with all requested status and evidence columns. Eight UCs are IN_PROGRESS; 56 are NOT_STARTED. All 16 workflows still lack complete acceptance evidence. See `docs/handoff/uc-tracker.md` for status semantics.
