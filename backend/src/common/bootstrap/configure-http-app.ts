@@ -18,6 +18,24 @@ export function configureHttpApp(
 ): void {
     app.setGlobalPrefix('api');
 
+    const origins = (process.env.FRONTEND_ORIGINS ?? '')
+        .split(',').map((origin) => origin.trim()).filter(Boolean);
+    if (origins.length) {
+        for (const origin of origins) {
+            const url = new URL(origin);
+            if (url.origin !== origin ||
+                (process.env.NODE_ENV === 'production' && url.protocol !== 'https:')) {
+                throw new Error('Invalid FRONTEND_ORIGINS');
+            }
+        }
+        app.enableCors({
+            origin: origins,
+            credentials: true,
+            methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+            allowedHeaders: ['Accept', 'Content-Type', 'X-CSRF-Token'],
+        });
+    }
+
     app.use(
         createRequestLoggingMiddleware(),
     );

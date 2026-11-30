@@ -52,3 +52,9 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - Branch `codex/nguyen/05-password-recovery` stacks on registration. UC08 adds `/forgot-password` and `/reset-password`, purpose-bound HMAC OTP, generic request response, cooldown/send cap, and transactional password/session/challenge/audit updates. LOCKED accounts remain locked.
 - Full build PASS; backend regression 79/79 PASS; Playwright Chrome 11/11 PASS against isolated PostgreSQL. Recovery forms were inspected at 390px and checked for horizontal overflow at 390, 768, 1024, 1440 and 1920px.
 - Real SMTP and production abuse controls still lack evidence. UC08 remains IN_PROGRESS, and no business UC is VERIFIED.
+
+## Deployment configuration checkpoint — 30 November 2026
+
+- Branch `codex/nguyen/17-deployment-config` prepares Render binding to `HOST`/`PORT`, exact credentialed CORS origins, production cookie SameSite selection, optional verified PostgreSQL TLS, and a public static frontend API origin. The development Vite proxy remains available.
+- Full build PASS; backend regression 80/80 PASS; Playwright Chrome across separate frontend/backend origins 11/11 PASS after confirming both health endpoints use the isolated PostgreSQL database. No deployment or cloud resource was created.
+- See `docs/architecture/deployment.md`. Production deployment, real Neon/SMTP connectivity and cloud browser acceptance remain BLOCKED pending accounts and authorization.

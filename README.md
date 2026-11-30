@@ -20,6 +20,12 @@ The frontend is at <http://127.0.0.1:5175>. Backend health endpoints are <http:/
 
 The storefront home is `/`, the product catalog is `/products`, and the technical connection check is `/system-check`.
 
+Registration, account verification, and password recovery are available at
+`/register`, `/verify-account`, `/forgot-password`, and `/reset-password`.
+OTP email requires a stable `OTP_SECRET` and a configured SMTP worker; the local
+example keeps the worker disabled. See `docs/architecture/deployment.md` for
+the Render, Neon and static frontend configuration checkpoint.
+
 ## Verification
 
 Run `npm.cmd run build` and `npm.cmd run test:backend` from the repository root. The backend test command builds the backend before running Node's test runner. Set `DB_NAME` to a separate local database named `ecobike_test_codex_*` before running the backend tests; the transaction test enforces this and never uses the populated development database. See `docs/testing/auth.md` for the browser test setup.
