@@ -1,0 +1,60 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { DatabaseService } from '../../database/database.service';
+
+export interface CatalogFilters {
+  page: number; limit: number; q: string | null; categoryId: string | null;
+  vehicleTypeId: string | null; brandId: string | null;
+  minPrice: string | null; maxPrice: string | null; sort: string;
+}
+
+@Injectable()
+export class ProductsService {
+  constructor(private readonly database: DatabaseService) {}
+
+  async list(filters: CatalogFilters) {
+    const result = await this.database.query<{ page: { items: unknown[]; meta: unknown } }>(
+      'SELECT ecobike_catalog_page($1,$2,$3,$4,$5,$6,$7,$8,$9,NULL) AS page',
+      [filters.page, filters.limit, filters.q, filters.categoryId, filters.vehicleTypeId,
+        filters.brandId, filters.minPrice, filters.maxPrice, filters.sort],
+    );
+    return result.rows[0].page;
+  }
+
+  async detail(sku: string) {
+    const result = await this.database.query<{ data: Record<string, unknown> }>(`
+      SELECT jsonb_build_object(
+        'id', v.id, 'sku', v.sku, 'name', v.name, 'productKind', v.product_kind,
+        'categoryId', v.category_id, 'categoryName', c.name,
+        'brandId', v.brand_id, 'brandName', b.name,
+        'vehicleTypeId', v.vehicle_type_id, 'vehicleTypeName', t.name,
+        'listPrice', v.list_price, 'description', v.description, 'color', v.color,
+        'stockStatus', v.stock_status,
+        'canAddToCart', v.stock_status IN ('IN_STOCK','LOW_STOCK'),
+        'warrantyMonths', p.warranty_months,
+        'batteryWarrantyMonths', p.battery_warranty_months,
+        'warrantyPolicyVersion', p.warranty_policy_version,
+        'bicycleSpecs', CASE WHEN bs.product_id IS NULL THEN NULL ELSE jsonb_build_object(
+          'frameMaterial',bs.frame_material,'gearCount',bs.gear_count,'brakeType',bs.brake_type,
+          'frameSize',bs.frame_size,'wheelSizeIn',bs.wheel_size_in) END,
+        'electricSpecs', CASE WHEN es.product_id IS NULL THEN NULL ELSE jsonb_build_object(
+          'batteryType',es.battery_type,'voltage',es.voltage,'capacity',es.capacity,
+          'motorPower',es.motor_power,'rangeKm',es.range_km,'requiresPlate',es.requires_plate,
+          'motorWarrantyMonths',es.motor_warranty_months) END,
+        'images', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+          'url',pi.image_url,'alt',COALESCE(pi.alt_text,v.name),'isPrimary',pi.is_primary)
+          ORDER BY pi.is_primary DESC,pi.sort_order,pi.id)
+          FROM product_images pi WHERE pi.product_id=v.id),'[]'::jsonb)
+      ) AS data
+      FROM v_public_catalog v
+      JOIN products p ON p.id=v.id
+      JOIN product_categories c ON c.id=v.category_id
+      LEFT JOIN brands b ON b.id=v.brand_id
+      LEFT JOIN vehicle_types t ON t.id=v.vehicle_type_id
+      LEFT JOIN bicycle_specs bs ON bs.product_id=v.id
+      LEFT JOIN electric_specs es ON es.product_id=v.id
+      WHERE v.sku=$1
+    `, [sku]);
+    if (!result.rows[0]) throw new NotFoundException();
+    return { data: result.rows[0].data };
+  }
+}
