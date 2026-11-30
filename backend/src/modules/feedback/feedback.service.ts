@@ -1,4 +1,6 @@
-import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable,
+  ServiceUnavailableException } from '@nestjs/common';
+import { DatabaseService } from '../../database/database.service';
 import { TransactionService } from '../../database/transaction.service';
 import { SessionService } from '../auth/session.service';
 import { encryptNotification } from '../auth/otp-crypto';
@@ -7,9 +9,29 @@ import { CreateFeedbackDto } from './dto/create-feedback.dto';
 
 @Injectable()
 export class FeedbackService {
-  constructor(private readonly transactions: TransactionService,
+  constructor(private readonly database: DatabaseService,
+    private readonly transactions: TransactionService,
     private readonly tracking: OrderTrackingService,
     private readonly sessions: SessionService) {}
+
+  async detail(id: string, cookie: string | undefined) {
+    const feedback = await this.database.query<{ status: string;
+      feedback_type: string; created_at: Date; due_at: Date;
+      resolved_at: Date | null; order_code: string | null }>(`
+      SELECT f.status,f.feedback_type,f.created_at,f.due_at,f.resolved_at,
+        o.code AS order_code FROM feedbacks f LEFT JOIN orders o ON o.id=f.order_id
+      WHERE f.id=$1`, [id]);
+    const row = feedback.rows[0];
+    if (!row?.order_code) throw new ForbiddenException('Không thể truy cập phản hồi.');
+    await this.tracking.detail(row.order_code, cookie);
+    const messages = await this.database.query<{ message: string; created_at: Date }>(`
+      SELECT message,created_at FROM feedback_messages WHERE feedback_id=$1
+      ORDER BY id`, [id]);
+    return { code: `FB${id}`, orderCode: row.order_code, type: row.feedback_type,
+      status: row.status, createdAt: row.created_at, dueAt: row.due_at,
+      resolvedAt: row.resolved_at, messages: messages.rows.map((message) => ({
+        text: message.message, at: message.created_at })) };
+  }
 
   async create(input: CreateFeedbackDto, cookie: string | undefined,
     csrf: string | undefined) {

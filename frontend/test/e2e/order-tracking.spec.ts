@@ -78,6 +78,9 @@ test('UC13 guest verifies email before viewing only its order', async ({ page, r
     }
     await page.getByRole('button', { name: 'Gửi phản hồi' }).click();
     await expect(page.getByRole('status')).toContainText('Đã tiếp nhận phản hồi FB');
+    await page.getByRole('link', { name: 'Xem lịch sử xử lý' }).click();
+    await expect(page.getByRole('heading', { name: /FB\d+/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Lịch sử trao đổi' })).toBeVisible();
     expect(errors).toEqual([]);
   } finally { await pool.end(); }
 });

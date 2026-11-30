@@ -55,6 +55,14 @@ test('UC19 guest feedback requires verified order and writes message, SLA and no
     const created = await response.json();
     assert.match(created.code, /^FB\d+$/);
     assert.equal(created.status, 'OPEN');
+    const feedbackId = created.code.slice(2);
+    assert.equal((await fetch(`${base}/feedback/${feedbackId}`)).status, 403);
+    const historyResponse = await fetch(`${base}/feedback/${feedbackId}`,
+      { headers: { cookie } });
+    assert.equal(historyResponse.status, 200);
+    const history = await historyResponse.json();
+    assert.equal(history.orderCode, code);
+    assert.equal(history.messages.length, 1);
     const rows = await db.query(`SELECT f.id,f.feedback_type,f.status,f.due_at,
       m.message FROM feedbacks f JOIN feedback_messages m ON m.feedback_id=f.id
       WHERE f.order_id=$1`, [order.rows[0].id]);

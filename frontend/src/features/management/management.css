@@ -39,9 +39,14 @@
 .management-tag { display: inline-block; padding: 5px 9px; border: 1px solid #cedbd0; color: #36584d; font-size: .75rem; font-weight: 650; white-space: nowrap; }
 .management-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding-top: 16px; font-size: .82rem; }
 .management-empty { padding: 36px 20px; border: 1px solid #d6ded7; background: #fff; color: #607365; }
+.feedback-message { border-top: 1px solid #dce3dc; padding: 12px 0; }
+.feedback-message p { margin: 0 0 4px; }
+.feedback-message small { color: #617267; }
+@media(max-width:620px){.feedback-table{min-width:0}.feedback-table thead{display:none}.feedback-table tbody tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #dce3dc;padding:10px}.feedback-table td{display:block;border:0;padding:8px;overflow-wrap:anywhere}.feedback-table td::before{content:attr(data-label);display:block;color:#617267;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}.feedback-table td:last-child{grid-column:1/-1}}
 .management-form { display: grid; max-width: 490px; gap: 8px; margin-top: 22px; }
 .management-form label { margin-top: 8px; font-size: .84rem; font-weight: 700; }
 .management-form input { min-height: 44px; }
+.management-form select { min-height: 44px; min-width: 0; width: 100%; max-width: 100%; border: 1px solid #c9d4c8; background: #fff; color: #213329; padding: 8px; }
 .management-form textarea { min-height: 96px; resize: vertical; }
 .management-form .primary-button { justify-self: start; margin-top: 10px; }
 .management-back-link { display: inline-block; margin-bottom: 34px; }
