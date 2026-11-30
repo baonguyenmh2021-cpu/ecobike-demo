@@ -1,0 +1,107 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { ApiRequestError } from '../../services/http-client';
+import { getCart, type Cart } from '../cart/cart.api';
+import { money } from '../products/products.api';
+import StoreHeader from '../products/StoreHeader';
+import { getQuote, placeOrder, type FulfillmentMethod, type PlacedOrder,
+  type Quote } from './checkout.api';
+import './checkout.css';
+
+export default function CheckoutPage() {
+  const [cart, setCart] = useState<Cart | null>(null);
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [method, setMethod] = useState<FulfillmentMethod>('PICKUP');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
+  const [placed, setPlaced] = useState<PlacedOrder | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const key = useRef<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true); setError(''); setQuote(null);
+    getCart().then(async (value) => {
+      if (!active) return;
+      setCart(value);
+      if (value.items.length === 0 || !value.canCheckout) return;
+      const next = await getQuote(method);
+      if (active) setQuote(next);
+    }).catch((cause) => { if (active) setError(cause instanceof Error ? cause.message :
+      'Không thể lấy báo giá.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [method]);
+
+  function changeMethod(value: FulfillmentMethod) {
+    key.current = null; setMethod(value);
+    if (value === 'PICKUP') setAddress('');
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!cart || !quote) return;
+    setBusy(true); setError('');
+    try {
+      key.current ??= crypto.randomUUID();
+      const result = await placeOrder({ receiverName: name, receiverPhone: phone,
+        ...(email.trim() ? { receiverEmail: email.trim() } : {}), fulfillmentMethod: method,
+        ...(method === 'DELIVERY' ? { shippingAddress: address } : {}),
+        paymentPreference: method === 'DELIVERY' ? 'COD' : 'PAY_AT_PICKUP',
+        quoteHash: quote.quoteHash }, cart.csrfToken, key.current);
+      setPlaced(result); key.current = null;
+    } catch (cause) {
+      if (cause instanceof ApiRequestError && cause.status === 409) {
+        getQuote(method).then(setQuote).catch(() => {});
+      }
+      setError(cause instanceof Error ? cause.message : 'Không thể đặt hàng.');
+    } finally { setBusy(false); }
+  }
+
+  return <div className="store-page"><StoreHeader /><main className="store-main checkout-main">
+    <Link className="back-link" to="/cart">← Quay lại giỏ hàng</Link>
+    <p className="eyebrow">Cửa hàng / Đặt hàng</p><h1>Xác nhận đặt hàng</h1>
+    {loading && <p role="status">Đang kiểm tra giá và tồn kho…</p>}
+    {error && <p role="alert" className="form-error">{error}</p>}
+    {placed ? <section className="checkout-success" role="status"><h2>Đã đặt đơn {placed.code}</h2>
+      <p>Trạng thái: đã đặt, chưa thanh toán. Hàng được giữ đến {new Date(placed.holdExpiresAt).toLocaleString('vi-VN')}.</p>
+      <p>Tổng tạm tính đã chốt: <strong>{money(Number(placed.total))}</strong>.</p>
+      <p>Thông tin thanh toán và theo dõi đơn sẽ có trong các bước nghiệp vụ tiếp theo.</p></section> :
+      cart && !cart.canCheckout ? <p>Giỏ có sản phẩm cần điều chỉnh. <Link to="/cart">Xem giỏ hàng</Link></p> :
+      cart && cart.items.length === 0 ? <p>Giỏ đang trống. <Link to="/products">Xem sản phẩm</Link></p> :
+      quote && cart && <div className="checkout-layout"><form className="checkout-form" onSubmit={(event) => void submit(event)}>
+        <fieldset><legend>Nhận hàng</legend>
+          <label><input type="radio" name="fulfillment" checked={method === 'PICKUP'}
+            onChange={() => changeMethod('PICKUP')} /> Nhận tại cửa hàng, thanh toán khi nhận</label>
+          <label><input type="radio" name="fulfillment" checked={method === 'DELIVERY'}
+            onChange={() => changeMethod('DELIVERY')} /> Giao hàng, thanh toán khi nhận (COD)</label>
+        </fieldset>
+        <label htmlFor="receiverName">Tên người nhận</label>
+        <input id="receiverName" required minLength={2} maxLength={150} value={name}
+          onChange={(event) => { key.current = null; setName(event.target.value); }} />
+        <label htmlFor="receiverPhone">Số điện thoại</label>
+        <input id="receiverPhone" required type="tel" minLength={8} maxLength={25} value={phone}
+          onChange={(event) => { key.current = null; setPhone(event.target.value); }} />
+        <label htmlFor="receiverEmail">Email nhận thông báo (không bắt buộc)</label>
+        <input id="receiverEmail" type="email" maxLength={254} value={email}
+          onChange={(event) => { key.current = null; setEmail(event.target.value); }} />
+        {method === 'DELIVERY' && <><label htmlFor="shippingAddress">Địa chỉ giao hàng</label>
+          <textarea id="shippingAddress" required maxLength={1000} value={address}
+            onChange={(event) => { key.current = null; setAddress(event.target.value); }} /></>}
+        <button className="primary-button" disabled={busy} type="submit">
+          {busy ? 'Đang đặt hàng…' : 'Xác nhận đặt hàng'}</button>
+      </form><aside className="checkout-quote"><h2>Báo giá hiện tại</h2>
+        {quote.items.map((item) => <div key={item.sku}><span>{item.name} × {item.quantity}</span>
+          <strong>{money(Number(item.lineTotal))}</strong></div>)}
+        <div><span>Tiền hàng</span><strong>{money(Number(quote.subtotal))}</strong></div>
+        <div><span>Phí giao hàng</span><strong>{money(Number(quote.shippingFee))}</strong></div>
+        <div><span>Thuế</span><strong>{money(Number(quote.taxAmount))}</strong></div>
+        <div className="checkout-total"><span>Tổng cộng</span><strong>{money(Number(quote.total))}</strong></div>
+        <p>{quote.note}</p>
+      </aside></div>}
+  </main></div>;
+}

@@ -23,6 +23,11 @@ resource, production database, or paid service has been created.
   Configure SMTP variables and enable `NOTIFICATION_WORKER_ENABLED=true` only
   after the sender account is available and tested. Keep the key stable while
   encrypted notices or active challenges exist.
+- Before enabling checkout, approve and set `CHECKOUT_TAX_RATE_PERCENT` and
+  `CHECKOUT_DELIVERY_FEE_VND`, then set `HOLD_SWEEP_ENABLED=true` so expired
+  reservations are released every minute. Production quote/checkout rejects
+  missing fee or tax settings. The zero values in local development are test
+  fixtures, not a production policy.
 
 ## Static frontend
 
