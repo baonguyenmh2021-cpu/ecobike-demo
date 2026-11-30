@@ -14,6 +14,25 @@ export function login(identifier: string, password: string) {
   });
 }
 
+export function registerAccount(input: { username: string; email: string;
+  fullName: string; password: string; confirmPassword: string }) {
+  return requestJson<{ status: string }>('/auth/register', {
+    method: 'POST', body: JSON.stringify(input),
+  });
+}
+
+export function verifyAccount(email: string, code: string) {
+  return requestJson<{ status: string }>('/auth/verify', {
+    method: 'POST', body: JSON.stringify({ email, code }),
+  });
+}
+
+export function resendVerification(email: string) {
+  return requestJson<{ status: string }>('/auth/resend-verification', {
+    method: 'POST', body: JSON.stringify({ email }),
+  });
+}
+
 export function getSession() {
   return requestJson<AuthSession>('/auth/me');
 }

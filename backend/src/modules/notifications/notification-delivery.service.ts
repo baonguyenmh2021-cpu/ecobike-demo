@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { SmtpMailService } from './smtp-mail.service';
+import { notificationText } from '../auth/otp-crypto';
 
 interface PendingEmail {
   id: string;
@@ -65,7 +66,7 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnMo
       }
       try {
         await this.smtp.send({ to: email.recipient ?? '',
-          subject: email.title ?? '', text: email.body ?? '' });
+          subject: email.title ?? '', text: notificationText(email.body ?? '') });
         await client.query(`
           UPDATE notifications SET status='SENT',sent_at=now(),attempts=attempts+1,
             last_error=NULL,next_retry_at=NULL WHERE id=$1

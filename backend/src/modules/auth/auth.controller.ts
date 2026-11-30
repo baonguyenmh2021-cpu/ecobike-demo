@@ -8,6 +8,10 @@ import { ChangePasswordService } from './change-password.service';
 import { SessionGuard } from './session.guard';
 import { PermissionGuard } from './permission.guard';
 import { Permissions } from './permissions.decorator';
+import { RegistrationService } from './registration.service';
+import { RegisterDto } from './dto/register.dto';
+import { VerifyAccountDto } from './dto/verify-account.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
 
 interface CookieResponse {
   cookie(name: string, value: string, options: Record<string, unknown>): unknown;
@@ -20,7 +24,25 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly sessions: SessionService,
     private readonly passwordChanges: ChangePasswordService,
+    private readonly registrations: RegistrationService,
   ) {}
+
+  @Post('register')
+  async register(@Body() input: RegisterDto) {
+    return this.registrations.register(input);
+  }
+
+  @Post('verify')
+  @HttpCode(200)
+  async verify(@Body() input: VerifyAccountDto) {
+    return this.registrations.verify(input);
+  }
+
+  @Post('resend-verification')
+  @HttpCode(200)
+  async resendVerification(@Body() input: ResendVerificationDto) {
+    return this.registrations.resend(input.email);
+  }
 
   @Post('login')
   @HttpCode(200)

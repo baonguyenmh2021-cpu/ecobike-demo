@@ -3,6 +3,10 @@
 Password changes enqueue a row in the baseline `notifications` table. Set
 `NOTIFICATION_WORKER_ENABLED=true` and `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
 `SMTP_PASSWORD`, `SMTP_FROM` in the backend environment to deliver queued email.
+Account verification email also requires a stable, high-entropy `OTP_SECRET` of
+at least 32 characters. The outbox stores its OTP message as AES-GCM ciphertext;
+the worker decrypts it only while sending. Do not rotate this secret while
+verification challenges or encrypted messages remain outstanding.
 Port 465 uses implicit TLS; other ports require STARTTLS. The worker refuses to
 start when enabled without the required SMTP settings.
 
