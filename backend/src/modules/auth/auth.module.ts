@@ -19,6 +19,6 @@ import { PermissionGuard } from './permission.guard';
   providers: [AuthRepository, AuthService, PasswordHashService, SessionService,
     ChangePasswordService, RegistrationService, PasswordRecoveryService, RbacService,
     SessionGuard, PermissionGuard],
-  exports: [SessionGuard, PermissionGuard],
+  exports: [SessionService, SessionGuard, PermissionGuard],
 })
 export class AuthModule {}

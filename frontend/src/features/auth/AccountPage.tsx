@@ -48,6 +48,8 @@ export default function AccountPage() {
       {!loading && session && <section className="account-details">
         <p><span>Tên tài khoản</span><strong>{session.user.username}</strong></p>
         <p><span>Phạm vi phiên</span><strong>{session.sessionScope === 'FULL' ? 'Đầy đủ' : 'Chỉ đổi mật khẩu'}</strong></p>
+        {session.permissions.includes('UC09') &&
+          <p><span>Hồ sơ</span><Link to="/account/profile">Xem và cập nhật hồ sơ</Link></p>}
         {session.sessionScope === 'PASSWORD_CHANGE_ONLY' &&
           <p role="status">Tài khoản cần đổi mật khẩu tạm trước khi dùng các chức năng khác. <Link to="/change-password">Đổi mật khẩu ngay</Link>.</p>}
         <button className="primary-button" disabled={busy} onClick={() => void signOut()}>
