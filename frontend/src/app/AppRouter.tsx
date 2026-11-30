@@ -8,6 +8,8 @@ import ProductDetailPage from '../features/products/ProductDetailPage';
 import StoreHomePage from '../features/products/StoreHomePage';
 import RegisterPage from '../features/auth/RegisterPage';
 import VerifyAccountPage from '../features/auth/VerifyAccountPage';
+import ForgotPasswordPage from '../features/auth/ForgotPasswordPage';
+import ResetPasswordPage from '../features/auth/ResetPasswordPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -17,6 +19,8 @@ export default function AppRouter() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/verify-account" element={<VerifyAccountPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/account" element={<AccountPage />} />
       <Route path="/change-password" element={<ChangePasswordPage />} />
       <Route path="/products" element={<ProductListPage />} />

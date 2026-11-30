@@ -23,7 +23,8 @@
 | UC04/05 Public catalog and search | My / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Live list/detail/search/filter; cart/checkout and full workflow pending. |
 | UC06 Register | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Atomic pending CUSTOMER/profile/challenge/outbox; real SMTP and abuse controls pending. |
 | UC07 Verify account | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | HMAC OTP, attempts, expiry, resend limits, one-time activation and browser login tested; real email pending. |
-| UC08–UC64 | Assigned per source RTM | NOT_STARTED | NOT_STARTED | Baseline present | NOT_STARTED | NOT_STARTED | NOT_STARTED | NOT_STARTED | See `docs/context/BACKEND_TASKS_64UC.csv` locally. |
+| UC08 Reset password | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Purpose-bound OTP, generic request, revocation and Chrome recovery flow tested; real SMTP pending. |
+| UC09–UC64 | Assigned per source RTM | NOT_STARTED | NOT_STARTED | Baseline present | NOT_STARTED | NOT_STARTED | NOT_STARTED | NOT_STARTED | See `docs/context/BACKEND_TASKS_64UC.csv` locally. |
 
 No business UC is VERIFIED. Foundation test count does not count as UC completion. The 36 business modules and 16 workflows have not been accepted.
 
@@ -45,3 +46,9 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - Branch `codex/nguyen/05-registration-verification` stacks on notification delivery. Backend implements public register, verify and resend; frontend provides `/register` and `/verify-account`. OTP hash uses HMAC, and the queued email body is encrypted until dispatch. Pending accounts receive no session.
 - Full build PASS; backend regression 77/77 PASS; full Playwright Chrome regression 10/10 PASS against isolated PostgreSQL. Register screenshots at 390 and 1440px and verify screenshot at 390px were inspected; no horizontal overflow at 390, 768, 1024, 1440 or 1920px.
 - Real SMTP delivery, production rate limiting, full workflow acceptance and remaining 57 UC are outstanding. UC06/07 remain IN_PROGRESS.
+
+## Password recovery checkpoint — 30 November 2026
+
+- Branch `codex/nguyen/05-password-recovery` stacks on registration. UC08 adds `/forgot-password` and `/reset-password`, purpose-bound HMAC OTP, generic request response, cooldown/send cap, and transactional password/session/challenge/audit updates. LOCKED accounts remain locked.
+- Full build PASS; backend regression 79/79 PASS; Playwright Chrome 11/11 PASS against isolated PostgreSQL. Recovery forms were inspected at 390px and checked for horizontal overflow at 390, 768, 1024, 1440 and 1920px.
+- Real SMTP and production abuse controls still lack evidence. UC08 remains IN_PROGRESS, and no business UC is VERIFIED.
