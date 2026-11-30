@@ -8,4 +8,4 @@ Use an isolated local `ecobike_test_codex_*` database created from the baseline 
 
 Playwright uses installed Chrome. It checks backend health and the database name before each test, takes login screenshots at 390/768/1024/1440/1920px, checks viewport width and console errors, and exercises login, logout, and temporary-account navigation. Screenshots and traces in `frontend/test-results/` are local and ignored by Git.
 
-30 November 2026 result: 3/3 browser tests PASS on `ecobike_test_codex_6d74e745`. Backend regression: 67/67 PASS. Production email delivery, all role permissions, OTP verification challenge, and the browser password-change submission remain unverified.
+30 November 2026 result: 3/3 browser tests PASS on `ecobike_test_codex_6d74e745` after effective permission loading was added. Backend regression: 68/68 PASS. Production email delivery, OTP verification challenge, and the browser password-change submission remain unverified. The reusable `SessionGuard` and `PermissionGuard` are tested and applied to the relevant auth routes; later business routes must apply them explicitly.

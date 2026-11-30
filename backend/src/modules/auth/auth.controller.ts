@@ -1,9 +1,13 @@
-import { Body, Controller, Get, Headers, HttpCode, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Post, Req, Res,
+  UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SessionService } from './session.service';
 import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { ChangePasswordService } from './change-password.service';
+import { SessionGuard } from './session.guard';
+import { PermissionGuard } from './permission.guard';
+import { Permissions } from './permissions.decorator';
 
 interface CookieResponse {
   cookie(name: string, value: string, options: Record<string, unknown>): unknown;
@@ -37,8 +41,9 @@ export class AuthController {
   }
 
   @Get('me')
-  async me(@Headers('cookie') cookie: string | undefined) {
-    return this.sessions.me(this.sessions.tokenFromCookie(cookie));
+  @UseGuards(SessionGuard)
+  me(@Req() request: { auth?: Awaited<ReturnType<SessionService['me']>> }) {
+    return request.auth;
   }
 
   @Post('logout')
@@ -61,6 +66,8 @@ export class AuthController {
 
   @Post('change-password')
   @HttpCode(200)
+  @Permissions('UC03')
+  @UseGuards(SessionGuard, PermissionGuard)
   async changePassword(
     @Body() input: ChangePasswordDto,
     @Headers('cookie') cookie: string | undefined,

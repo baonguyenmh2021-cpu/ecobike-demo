@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/c
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { AuthRepository } from './auth.repository';
 import { TransactionService } from '../../database/transaction.service';
+import { RbacService } from '../rbac/rbac.service';
 
 const COOKIE_NAME = 'ecobike_session';
 
@@ -20,6 +21,7 @@ export class SessionService {
   constructor(
     private readonly repository: AuthRepository,
     private readonly transaction: TransactionService,
+    private readonly rbac: RbacService,
   ) {}
 
   tokenFromCookie(header: string | undefined): string | null {
@@ -42,9 +44,14 @@ export class SessionService {
     const session = await this.repository.findSession(tokenHash);
     if (!session) throw new UnauthorizedException('Phiên không hợp lệ.');
     await this.repository.touchSession(session.id);
+    const effective = await this.rbac.effectivePermissions(session.role_id);
+    const permissions = session.session_scope === 'PASSWORD_CHANGE_ONLY'
+      ? effective.filter((code) => code === 'UC02' || code === 'UC03')
+      : effective;
     return {
       user: { id: session.user_id, username: session.username, roleId: session.role_id },
       sessionScope: session.session_scope,
+      permissions,
       csrfToken: csrfFor(token),
       expiresAt: session.expires_at,
     };

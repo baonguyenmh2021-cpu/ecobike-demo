@@ -61,8 +61,12 @@ test('UC01 login creates an opaque session and blocks repeated failures', async 
     const logoutUrl = `http://127.0.0.1:${port}/api/auth/logout`;
     const me = await fetch(meUrl, { headers: { cookie } });
     assert.equal(me.status, 200);
-    const csrfToken = (await me.json()).csrfToken;
+    const sessionBody = await me.json();
+    const csrfToken = sessionBody.csrfToken;
     assert.equal(typeof csrfToken, 'string');
+    assert.ok(sessionBody.permissions.includes('UC02'));
+    assert.ok(sessionBody.permissions.includes('UC03'));
+    assert.ok(sessionBody.permissions.includes('UC09'));
     const secondLogin = await post(username, 'Demo@1234');
     assert.equal(secondLogin.status, 200);
     const secondCookie = (secondLogin.headers.get('set-cookie') ?? '').split(';')[0];
@@ -134,7 +138,9 @@ test('UC03 password change revokes sessions and queues a verified-email notice',
     const cookie = (first.headers.get('set-cookie') ?? '').split(';')[0];
     const otherCookie = (second.headers.get('set-cookie') ?? '').split(';')[0];
     const me = await fetch(`${base}/me`, { headers: { cookie } });
-    const csrfToken = (await me.json()).csrfToken;
+    const limited = await me.json();
+    const csrfToken = limited.csrfToken;
+    assert.deepEqual(limited.permissions, ['UC02', 'UC03']);
     const change = (body, csrf = csrfToken) => fetch(`${base}/change-password`, {
       method: 'POST',
       headers: { cookie, 'x-csrf-token': csrf, 'content-type': 'application/json' },

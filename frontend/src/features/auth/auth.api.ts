@@ -3,6 +3,7 @@ import { requestJson } from '../../services/http-client';
 export interface AuthSession {
   user: { id: string; username: string; roleId: string };
   sessionScope: 'FULL' | 'PASSWORD_CHANGE_ONLY';
+  permissions: string[];
   csrfToken: string;
   expiresAt: string;
 }
