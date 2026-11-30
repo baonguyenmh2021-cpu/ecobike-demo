@@ -76,3 +76,10 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - Full build PASS; isolated PostgreSQL backend regression **83/83 PASS**; cross-origin Chrome Playwright **13/13 PASS**. Management screenshots at 390 and 1440px were observed and five required widths had no page overflow. See `docs/testing/staff-customers.md`.
 - UC24 follow-up adds a required UUID idempotency key for guest creation. Concurrent same-key retries return one record; different payloads with the same key return 409. Backend integration and a targeted cross-origin Chrome test passed after adding the header to the CORS allowlist. Complete workflow acceptance remains. No production database, schema or cloud resource was changed.
 - UC24 code commit `029235e` is pushed; draft PR <https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/13> targets customer profile. After the idempotency/CORS follow-up, full cross-origin Chrome regression is **13/13 PASS**. The tracker records ten UCs IN_PROGRESS and 54 NOT_STARTED; none are VERIFIED.
+
+## Cart checkpoint — 30 November 2026
+
+- Branch `codex/nguyen/10-cart` stacks on UC24. UC10 adds guest and customer carts, cookie-bound ownership, CSRF on writes, absolute quantity upsert/PATCH/DELETE, active SKU and available-stock checks, live subtotal, and no inventory reservation. Product detail now offers a working Add to Cart action and `/cart` shows live items and unavailable states.
+- Full build PASS; isolated PostgreSQL backend regression **85/85 PASS**. Full cross-origin Chrome browser regression **14/14 PASS** with one worker, with no cart page overflow at five viewport widths. Cart screenshots at 390 and 1440px were observed; the cart title size was adjusted after inspection. An earlier two-worker regression saw a slow UC03 login response and ended 13/14; the auth E2E now waits for the response, then the serial full run passed.
+- UC10 remains IN_PROGRESS. UC11 checkout, full workflow acceptance and guest-to-account cart transfer remain. No schema or production database mutation occurred.
+- The UC tracker now has eleven UCs IN_PROGRESS and 53 NOT_STARTED; none are VERIFIED.
