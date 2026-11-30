@@ -1,42 +1,33 @@
 # EcoBike Manager
 
-## Technology Stack
+Monorepo for the EcoBike retail and store management system. The current source contains a tested technical foundation; business use cases are still in development.
 
-- React + Vite + TypeScript
-- Tailwind CSS
-- NestJS + TypeScript
-- PostgreSQL
-- npm Workspaces
+## Requirements
 
-## Installation
+- Node.js 24 and npm 11
+- PostgreSQL (the supplied SQL targets PostgreSQL 18)
 
-npm ci
+Run commands from the repository root on Windows with `npm.cmd`.
 
-## Environment
+## Local setup
 
-Copy backend/.env.example to backend/.env
-and configure your local PostgreSQL password.
+1. Run `npm.cmd ci`.
+2. Create an empty local PostgreSQL database for development. Apply `database/migrations/001_schema.sql`, then `database/seeds/development/001_seed_demo.sql` to that **new** database. The seed contains development-only accounts and sample records. Never apply it to production or re-run either script against an existing populated database.
+3. Copy `backend/.env.example` to `backend/.env`, set the local database connection values, and keep the `.env` file untracked. Do not commit real credentials.
+4. Run `npm.cmd run dev:backend` and `npm.cmd run dev:frontend` in separate terminals.
 
-## Development
+The frontend is at <http://127.0.0.1:5175>. Backend health endpoints are <http://127.0.0.1:3000/api/health> and <http://127.0.0.1:3000/api/health/database>. The Vite development server proxies `/api` to the backend.
 
-Backend: npm run dev:backend
+## Verification
 
-Frontend: npm run dev:frontend
+Run `npm.cmd run build` and `npm.cmd run test:backend` from the repository root. The backend test command builds the backend before running Node's test runner. Set `DB_NAME` to a separate local database named `ecobike_test_codex_*` before running the backend tests; the transaction test enforces this and never uses the populated development database.
 
-## URLs
+## Repository layout
 
-Frontend: http://127.0.0.1:5175
+- `backend/`: NestJS API, PostgreSQL connection, shared HTTP foundation, and tests
+- `frontend/`: React and Vite application
+- `database/migrations/`: baseline schema
+- `database/seeds/development/`: development sample data
+- `docs/handoff/`: current implementation evidence and next steps
 
-Backend: http://127.0.0.1:3000/api/health
-
-Database: http://127.0.0.1:3000/api/health/database
-
-## Git
-
-Never commit .env or node_modules.
-Commit package-lock.json.
-
-## Status
-
-Development foundation.
-Business modules are not implemented yet.
+See `docs/handoff/backend-foundation.md` for the tested Foundation checkpoint. The 64 passing Foundation tests do not represent completion of 64 business use cases.
