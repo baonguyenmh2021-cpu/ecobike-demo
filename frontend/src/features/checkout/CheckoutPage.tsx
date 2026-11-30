@@ -70,7 +70,8 @@ export default function CheckoutPage() {
     {placed ? <section className="checkout-success" role="status"><h2>Đã đặt đơn {placed.code}</h2>
       <p>Trạng thái: đã đặt, chưa thanh toán. Hàng được giữ đến {new Date(placed.holdExpiresAt).toLocaleString('vi-VN')}.</p>
       <p>Tổng tạm tính đã chốt: <strong>{money(Number(placed.total))}</strong>.</p>
-      <p>Thông tin thanh toán và theo dõi đơn sẽ có trong các bước nghiệp vụ tiếp theo.</p></section> :
+      <p><Link to={`/track-order?code=${encodeURIComponent(placed.code)}`}>
+        Xác minh email và theo dõi đơn</Link></p></section> :
       cart && !cart.canCheckout ? <p>Giỏ có sản phẩm cần điều chỉnh. <Link to="/cart">Xem giỏ hàng</Link></p> :
       cart && cart.items.length === 0 ? <p>Giỏ đang trống. <Link to="/products">Xem sản phẩm</Link></p> :
       quote && cart && <div className="checkout-layout"><form className="checkout-form" onSubmit={(event) => void submit(event)}>

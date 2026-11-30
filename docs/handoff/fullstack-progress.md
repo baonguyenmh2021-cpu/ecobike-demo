@@ -92,3 +92,10 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - Production quote and checkout return 503 until approved tax and delivery fee values are configured. No production policy values were invented or deployed. UC11 remains IN_PROGRESS pending policy approval, promotion/payment/tracking integration and complete workflow acceptance. The 64-UC tracker has twelve UCs IN_PROGRESS, 52 NOT_STARTED and none VERIFIED.
 - UC11 code commit `e707c28` is pushed; draft PR <https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/15> targets the UC10 branch. The checkout test was rerun after per-line tax allocation and passed.
 - BR31 review corrected online checkout to require `receiver_email`; the isolated build, backend 87/87 and targeted Chrome checkout test passed again. Guest self-service tracking still requires an order-bound email challenge; a cart token alone is not accepted as proof.
+
+## Order tracking checkpoint — 30 November 2026
+
+- Branch `codex/nguyen/13-order-tracking` stacks on checkout. UC13 adds account ownership checks, guest order/email one-time OTP through the encrypted notification outbox, a signed 15-minute single-order access cookie, and separate order/payment/shipment projection without internal serial data. `/track-order` supports both account and guest paths and is linked from the storefront and checkout confirmation.
+- Full build PASS; isolated PostgreSQL backend regression **89/89 PASS** after the send-cap follow-up and cross-origin Chrome regression **16/16 PASS** with one worker. Screenshots at 390 and 1440px were observed and five widths had no page overflow.
+- UC13 is IN_PROGRESS. Real SMTP delivery, production abuse controls, full workflow acceptance and related UC14/16 remain. No production database or schema was changed.
+- The tracker now has thirteen UCs IN_PROGRESS and 51 NOT_STARTED; none are VERIFIED.

@@ -8,14 +8,14 @@ function secret(): Buffer {
 }
 
 export function otpHash(challengeId: string, userId: string, code: string,
-  purpose: 'VERIFY_ACCOUNT' | 'RESET_PASSWORD' | 'VERIFY_CONTACT' = 'VERIFY_ACCOUNT'): string {
+  purpose: 'VERIFY_ACCOUNT' | 'RESET_PASSWORD' | 'VERIFY_CONTACT' | 'ORDER_TRACKING' = 'VERIFY_ACCOUNT'): string {
   return createHmac('sha256', secret())
     .update(`${purpose}:${challengeId}:${userId}:${code}`).digest('hex');
 }
 
 export function otpMatches(challengeId: string, userId: string,
   code: string, expected: string,
-  purpose: 'VERIFY_ACCOUNT' | 'RESET_PASSWORD' | 'VERIFY_CONTACT' = 'VERIFY_ACCOUNT'): boolean {
+  purpose: 'VERIFY_ACCOUNT' | 'RESET_PASSWORD' | 'VERIFY_CONTACT' | 'ORDER_TRACKING' = 'VERIFY_ACCOUNT'): boolean {
   const actual = Buffer.from(otpHash(challengeId, userId, code, purpose), 'hex');
   const stored = Buffer.from(expected, 'hex');
   return stored.length === actual.length && timingSafeEqual(actual, stored);

@@ -1,12 +1,42 @@
-import { BadRequestException, Body, Controller, Get, Headers, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query,
+  Res } from '@nestjs/common';
 import { CartsService } from '../carts/carts.service';
 import { OrdersService } from './orders.service';
 import { PlaceOrderDto } from './dto/place-order.dto';
+import { OrderTrackingService } from './order-tracking.service';
+import { RequestTrackingDto, VerifyTrackingDto } from './dto/track-order.dto';
+
+interface CookieResponse { cookie(name: string, value: string,
+  options: Record<string, unknown>): unknown }
 
 @Controller('orders')
 export class OrdersController {
   constructor(private readonly orders: OrdersService,
-    private readonly carts: CartsService) {}
+    private readonly carts: CartsService,
+    private readonly tracking: OrderTrackingService) {}
+
+  @Post('tracking/request')
+  requestTracking(@Body() input: RequestTrackingDto) {
+    return this.tracking.request(input);
+  }
+
+  @Post('tracking/verify')
+  async verifyTracking(@Body() input: VerifyTrackingDto,
+    @Res({ passthrough: true }) response: CookieResponse) {
+    const result = await this.tracking.verify(input);
+    response.cookie('ecobike_order_access', result.token, {
+      httpOnly: true, secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' &&
+        process.env.COOKIE_SAME_SITE === 'none' ? 'none' : 'lax',
+      path: '/api/orders', maxAge: 15 * 60 * 1000,
+    });
+    return { status: result.status };
+  }
+
+  @Get(':code/tracking')
+  detail(@Param('code') code: string, @Headers('cookie') cookie: string | undefined) {
+    return this.tracking.detail(code, cookie);
+  }
 
   @Get('quote')
   async quote(@Headers('cookie') cookie: string | undefined,
