@@ -70,7 +70,8 @@ test('UC11 locks the last item, holds once and replays the same checkout key', a
       }
     }
     const body = (quoteHash) => ({ receiverName: 'Test Customer',
-      receiverPhone: '0900000001', fulfillmentMethod: 'PICKUP',
+      receiverPhone: '0900000001', receiverEmail: 'checkout@example.test',
+      fulfillmentMethod: 'PICKUP',
       paymentPreference: 'PAY_AT_PICKUP', quoteHash });
     const key1 = randomUUID(); const key2 = randomUUID();
     const place = (actor, key) => fetch(`${base}/orders`, { method: 'POST',
@@ -84,6 +85,10 @@ test('UC11 locks the last item, holds once and replays the same checkout key', a
       body: JSON.stringify({ ...body(first.quote.quoteHash), fulfillmentMethod: 'DELIVERY',
         paymentPreference: 'COD' }) });
     assert.equal(invalidAddress.status, 400);
+    assert.equal((await fetch(`${base}/orders`, { method: 'POST',
+      headers: { cookie: first.cookie, 'content-type': 'application/json',
+        'x-csrf-token': first.csrf, 'idempotency-key': randomUUID() },
+      body: JSON.stringify({ ...body(first.quote.quoteHash), receiverEmail: '' }) })).status, 400);
     const results = await Promise.all([place(first, key1), place(second, key2)]);
     assert.deepEqual(results.map((result) => result.status).sort(), [201, 409]);
     const winner = results[0].status === 201 ? first : second;
@@ -178,6 +183,7 @@ test('UC11 rejects an outdated price quote without creating a hold', async () =>
       headers: { cookie, 'content-type': 'application/json',
         'x-csrf-token': csrf, 'idempotency-key': randomUUID() },
       body: JSON.stringify({ receiverName: 'Test Customer', receiverPhone: '0900000001',
+        receiverEmail: 'stale@example.test',
         fulfillmentMethod: 'PICKUP', paymentPreference: 'PAY_AT_PICKUP',
         quoteHash: quote.quoteHash }) });
     assert.equal(placed.status, 409);

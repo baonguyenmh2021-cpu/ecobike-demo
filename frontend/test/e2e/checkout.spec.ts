@@ -50,17 +50,21 @@ test('UC11 guest confirms a quote and creates one held unpaid order', async ({ p
     }
     await page.getByLabel('Tên người nhận').fill('Browser Buyer');
     await page.getByLabel('Số điện thoại').fill('0900000001');
+    await page.getByLabel('Email nhận mã xác minh đơn hàng')
+      .fill(`checkout_${randomUUID().slice(0, 8)}@example.test`);
     await page.getByRole('button', { name: 'Xác nhận đặt hàng' }).click();
     await expect(page.getByRole('heading', { name: /Đã đặt đơn ORD/ })).toBeVisible();
     await expect(page.getByText('Trạng thái: đã đặt, chưa thanh toán.', { exact: false })).toBeVisible();
     const order = await pool.query<{ status: string; payment_status: string;
+      receiver_email: string;
       reserved_quantity: number; hold_status: string }>(`SELECT o.status,o.payment_status,
-      i.reserved_quantity,r.status AS hold_status FROM orders o
+      o.receiver_email,i.reserved_quantity,r.status AS hold_status FROM orders o
       JOIN order_items oi ON oi.order_id=o.id JOIN inventory_reservations r
       ON r.order_item_id=oi.id JOIN inventories i ON i.product_id=oi.product_id
       WHERE oi.product_id=$1 ORDER BY o.id DESC LIMIT 1`, [product.rows[0].id]);
     expect(order.rows[0]).toMatchObject({ status: 'PLACED', payment_status: 'UNPAID',
       reserved_quantity: 1, hold_status: 'HELD' });
+    expect(order.rows[0].receiver_email).toMatch(/@example\.test$/);
     expect(errors).toEqual([]);
   } finally { await pool.end(); }
 });

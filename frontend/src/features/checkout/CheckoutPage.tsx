@@ -49,7 +49,7 @@ export default function CheckoutPage() {
     try {
       key.current ??= crypto.randomUUID();
       const result = await placeOrder({ receiverName: name, receiverPhone: phone,
-        ...(email.trim() ? { receiverEmail: email.trim() } : {}), fulfillmentMethod: method,
+        receiverEmail: email.trim(), fulfillmentMethod: method,
         ...(method === 'DELIVERY' ? { shippingAddress: address } : {}),
         paymentPreference: method === 'DELIVERY' ? 'COD' : 'PAY_AT_PICKUP',
         quoteHash: quote.quoteHash }, cart.csrfToken, key.current);
@@ -86,8 +86,8 @@ export default function CheckoutPage() {
         <label htmlFor="receiverPhone">Số điện thoại</label>
         <input id="receiverPhone" required type="tel" minLength={8} maxLength={25} value={phone}
           onChange={(event) => { key.current = null; setPhone(event.target.value); }} />
-        <label htmlFor="receiverEmail">Email nhận thông báo (không bắt buộc)</label>
-        <input id="receiverEmail" type="email" maxLength={254} value={email}
+        <label htmlFor="receiverEmail">Email nhận mã xác minh đơn hàng</label>
+        <input id="receiverEmail" required type="email" maxLength={254} value={email}
           onChange={(event) => { key.current = null; setEmail(event.target.value); }} />
         {method === 'DELIVERY' && <><label htmlFor="shippingAddress">Địa chỉ giao hàng</label>
           <textarea id="shippingAddress" required maxLength={1000} value={address}

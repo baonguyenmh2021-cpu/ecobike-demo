@@ -171,7 +171,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const address = input.shippingAddress?.trim() || null;
     const email = input.receiverEmail?.trim().toLowerCase() || null;
     const phoneDigits = phone.replace(/\D/g, '');
-    if (!name || phoneDigits.length < 8 || phoneDigits.length > 15 ||
+    if (!name || !email || phoneDigits.length < 8 || phoneDigits.length > 15 ||
       (input.fulfillmentMethod === 'DELIVERY' && !address) ||
       (input.fulfillmentMethod === 'PICKUP' && address) ||
       (input.fulfillmentMethod === 'DELIVERY' && input.paymentPreference !== 'COD') ||

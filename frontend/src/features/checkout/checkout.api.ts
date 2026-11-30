@@ -16,7 +16,7 @@ export interface Quote {
 export interface PlaceOrderInput {
   receiverName: string;
   receiverPhone: string;
-  receiverEmail?: string;
+  receiverEmail: string;
   fulfillmentMethod: FulfillmentMethod;
   shippingAddress?: string;
   paymentPreference: 'PAY_AT_PICKUP' | 'COD';
