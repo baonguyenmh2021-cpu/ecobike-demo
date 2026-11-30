@@ -1,0 +1,26 @@
+# EcoBike Full Stack progress — 30 November 2026
+
+## Checkpoint
+
+- Foundation branch `chore/nguyen/backend-foundation`, commit `715c556`, pushed to `origin`.
+- Local integration branch `codex/fullstack-integration` starts at `715c556`.
+- Current batch branch `codex/nguyen/01-auth-core` starts at `715c556`.
+- Foundation: full build PASS; 64/64 technical tests PASS. Baseline schema and demo seed applied to isolated `ecobike_test_codex_6d74e745`: 57 tables, 72 products, 69 public SKUs. Existing `ecobike_db` was not migrated or seeded.
+- Batch 01 work in progress: POST `/api/auth/login`, GET `/api/auth/me`, POST `/api/auth/logout`, POST `/api/auth/change-password`; React login, account and change-password pages using those APIs. Commit `e209588` pushed to `codex/nguyen/01-auth-core`. Effective role permissions now resolve through `role_inheritance`; a limited session only exposes UC02/UC03. `SessionGuard` protects `/auth/me`; `SessionGuard` and `PermissionGuard` protect password change. Full build PASS and backend regression 68/68 PASS on the isolated DB. Playwright against FE+BE+isolated PostgreSQL: 3/3 PASS after the permission change; layout measured at 390, 768, 1024, 1440 and 1920px with no horizontal overflow or browser console errors. Login, account and change-password screenshots were inspected.
+
+## Use case status
+
+| UC | Owner | Backend | Frontend | Database | Integration test | E2E | Workflow | Main | Evidence / blocker |
+|---|---|---|---|---|---|---|---|---|---|
+| UC01 Login | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Opaque cookie login, failed-attempt blocking and effective permission loading tested; pending verification challenge and broader rate limiting remain. |
+| UC02 Logout | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | CSRF rejection, all-session revocation and idempotent no-cookie logout tested; draft handling remains. |
+| UC03 Change password | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Limited session, scrypt, shared counter, CSRF, revocation and queued notice tested; actual email delivery and browser submit flow remain. |
+| UC04–UC64 | Assigned per source RTM | NOT_STARTED | NOT_STARTED | Baseline present | NOT_STARTED | NOT_STARTED | NOT_STARTED | NOT_STARTED | See `docs/context/BACKEND_TASKS_64UC.csv` locally for per-UC owner and batch. |
+
+No business UC is VERIFIED. Foundation test count does not count as UC completion. The 36 business modules and 16 workflows have not been accepted.
+
+## GitHub and next step
+
+GitHub CLI is absent. Foundation push succeeded; PR creation has not been verified. Compare URL: <https://github.com/baonguyenmh2021-cpu/ecobike-demo/compare/main...chore/nguyen/backend-foundation>. Browser automation failed to connect to its native pipe. Do not merge to `main` without Technical Lead review.
+
+Next: finish UC01 verification challenge and rate controls; provide an email delivery adapter for queued notifications; apply session and permission guards to protected business routes; complete frontend protected routes and test the password-change submit flow in a real browser; rerun full build, backend tests and E2E on isolated DB before integration.

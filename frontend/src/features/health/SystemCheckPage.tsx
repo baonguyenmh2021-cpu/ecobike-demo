@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getJson } from '../../services/http-client';
 
 type HealthResponse = {
@@ -51,6 +52,10 @@ export default function SystemCheckPage() {
       <h1 className="my-4 text-3xl font-bold">
         System Connection Test
       </h1>
+
+      <Link to="/login" className="text-green-800 underline underline-offset-4">
+        Đăng nhập EcoBike
+      </Link>
 
       <div className="my-6 rounded-lg border bg-white p-5">
         {loading

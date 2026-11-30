@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { getSession, logout, type AuthSession } from './auth.api';
+import { ApiRequestError } from '../../services/http-client';
+
+export default function AccountPage() {
+  const navigate = useNavigate();
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    getSession().then((value) => {
+      if (active) setSession(value);
+    }).catch((cause) => {
+      if (!active) return;
+      if (cause instanceof ApiRequestError && cause.status === 401) {
+        navigate('/login', { replace: true });
+      } else {
+        setError(cause instanceof Error ? cause.message : 'Không thể tải phiên.');
+      }
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [navigate]);
+
+  async function signOut() {
+    if (!session) return;
+    setBusy(true);
+    setError('');
+    try {
+      await logout(session.csrfToken);
+      navigate('/login', { replace: true });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Không thể đăng xuất.');
+      setBusy(false);
+    }
+  }
+
+  return <main className="account-page">
+    <nav><Link className="brand" to="/">ECOBIKE<span> / ÁI NGHĨA</span></Link></nav>
+    <div className="account-content">
+      <p className="eyebrow">Tài khoản</p>
+      <h1>Thông tin phiên</h1>
+      {loading && <p role="status">Đang tải phiên đăng nhập…</p>}
+      {error && <p role="alert" className="form-error">{error}</p>}
+      {!loading && session && <section className="account-details">
+        <p><span>Tên tài khoản</span><strong>{session.user.username}</strong></p>
+        <p><span>Phạm vi phiên</span><strong>{session.sessionScope === 'FULL' ? 'Đầy đủ' : 'Chỉ đổi mật khẩu'}</strong></p>
+        {session.sessionScope === 'PASSWORD_CHANGE_ONLY' &&
+          <p role="status">Tài khoản cần đổi mật khẩu tạm trước khi dùng các chức năng khác. <Link to="/change-password">Đổi mật khẩu ngay</Link>.</p>}
+        <button className="primary-button" disabled={busy} onClick={() => void signOut()}>
+          {busy ? 'Đang đăng xuất…' : 'Đăng xuất trên tất cả thiết bị'}
+        </button>
+      </section>}
+      {!loading && !session && !error && <p>Không có phiên đăng nhập.</p>}
+    </div>
+  </main>;
+}
