@@ -2,11 +2,11 @@
 
 ## Checkpoint
 
-- Foundation branch `chore/nguyen/backend-foundation`, commit `715c556`, pushed to `origin`.
-- Local integration branch `codex/fullstack-integration` starts at `715c556`.
-- Current batch branch `codex/nguyen/01-auth-core` starts at `715c556`.
+- Foundation branch `chore/nguyen/backend-foundation`, commit `715c556`, pushed to `origin`; PR <https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/1> targets `main` and awaits Technical Lead review.
+- Integration branch `codex/fullstack-integration` is pushed to `origin` and starts at `715c556`.
+- Current batch branch `codex/nguyen/01-auth-core` is pushed at `bb215c2`; draft PR <https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/2> targets Foundation.
 - Foundation: full build PASS; 64/64 technical tests PASS. Baseline schema and demo seed applied to isolated `ecobike_test_codex_6d74e745`: 57 tables, 72 products, 69 public SKUs. Existing `ecobike_db` was not migrated or seeded.
-- Batch 01 work in progress: POST `/api/auth/login`, GET `/api/auth/me`, POST `/api/auth/logout`, POST `/api/auth/change-password`; React login, account and change-password pages using those APIs. Commit `e209588` pushed to `codex/nguyen/01-auth-core`. Effective role permissions now resolve through `role_inheritance`; a limited session only exposes UC02/UC03. `SessionGuard` protects `/auth/me`; `SessionGuard` and `PermissionGuard` protect password change. Full build PASS and backend regression 68/68 PASS on the isolated DB. Playwright against FE+BE+isolated PostgreSQL: 3/3 PASS after the permission change; layout measured at 390, 768, 1024, 1440 and 1920px with no horizontal overflow or browser console errors. Login, account and change-password screenshots were inspected.
+- Batch 01 work in progress: POST `/api/auth/login`, GET `/api/auth/me`, POST `/api/auth/logout`, POST `/api/auth/change-password`; React login, account and change-password pages using those APIs. Commits `e209588` and `bb215c2` pushed. Effective role permissions now resolve through `role_inheritance`; a limited session only exposes UC02/UC03. `SessionGuard` protects `/auth/me`; `SessionGuard` and `PermissionGuard` protect password change. Full build PASS and backend regression 68/68 PASS on the isolated DB. Playwright against FE+BE+isolated PostgreSQL: 3/3 PASS after the permission change; layout measured at 390, 768, 1024, 1440 and 1920px with no horizontal overflow or browser console errors. Login, account and change-password screenshots were inspected.
 
 ## Use case status
 
@@ -21,6 +21,6 @@ No business UC is VERIFIED. Foundation test count does not count as UC completio
 
 ## GitHub and next step
 
-GitHub CLI is absent. Foundation push succeeded; PR creation has not been verified. Compare URL: <https://github.com/baonguyenmh2021-cpu/ecobike-demo/compare/main...chore/nguyen/backend-foundation>. Browser automation failed to connect to its native pipe. Do not merge to `main` without Technical Lead review.
+GitHub CLI is absent. Foundation PR #1 and auth draft PR #2 were created through the GitHub REST API using the existing Git credential helper. Browser automation failed to connect to its native pipe; Playwright with installed Chrome provided visual QA. Do not merge to `main` without Technical Lead review.
 
 Next: finish UC01 verification challenge and rate controls; provide an email delivery adapter for queued notifications; apply session and permission guards to protected business routes; complete frontend protected routes and test the password-change submit flow in a real browser; rerun full build, backend tests and E2E on isolated DB before integration.
