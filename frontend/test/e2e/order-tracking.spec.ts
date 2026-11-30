@@ -65,6 +65,19 @@ test('UC13 guest verifies email before viewing only its order', async ({ page, r
     await page.getByRole('button', { name: 'Xác nhận yêu cầu hủy' }).click();
     await expect(page.getByRole('status')).toContainText('Đơn đã hủy');
     await expect(page.getByText('Đã hủy', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Gửi phản hồi về đơn này' }).click();
+    await expect(page.getByRole('heading', { name: 'Gửi phản hồi' })).toBeVisible();
+    await page.getByLabel('Loại phản hồi').selectOption('COMPLAINT');
+    await page.getByLabel('Nội dung').fill('Tôi cần hỗ trợ về đơn hàng đã hủy.');
+    for (const width of [390, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if (width === 390 || width === 1440) {
+        await page.screenshot({ path: `test-results/feedback-${width}.png`, fullPage: true });
+      }
+    }
+    await page.getByRole('button', { name: 'Gửi phản hồi' }).click();
+    await expect(page.getByRole('status')).toContainText('Đã tiếp nhận phản hồi FB');
     expect(errors).toEqual([]);
   } finally { await pool.end(); }
 });

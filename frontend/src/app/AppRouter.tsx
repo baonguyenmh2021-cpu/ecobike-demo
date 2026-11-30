@@ -18,6 +18,7 @@ import CartPage from '../features/cart/CartPage';
 import CheckoutPage from '../features/checkout/CheckoutPage';
 import TrackOrderPage from '../features/orders/TrackOrderPage';
 import OrderHistoryPage from '../features/orders/OrderHistoryPage';
+import FeedbackPage from '../features/feedback/FeedbackPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -38,6 +39,7 @@ export default function AppRouter() {
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/track-order" element={<TrackOrderPage />} />
       <Route path="/account/orders" element={<OrderHistoryPage />} />
+      <Route path="/feedback/new" element={<FeedbackPage />} />
       <Route path="/management" element={<ManagementLayout />}>
         <Route path="customers" element={<StaffCustomersPage />} />
         <Route path="customers/:id" element={<StaffCustomerDetailPage />} />

@@ -3,6 +3,7 @@ import { requestJson } from '../../services/http-client';
 export interface TrackingDetail {
   code: string;
   cancellationToken: string;
+  feedbackToken: string;
   status: string;
   paymentStatus: string;
   fulfillmentMethod: string;

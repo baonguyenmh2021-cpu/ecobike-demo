@@ -97,6 +97,14 @@ export class OrderTrackingService {
   }
 
   cancellationToken(code: string, cookie: string | undefined) {
+    return this.actionToken('cancel', code, cookie);
+  }
+
+  feedbackToken(code: string, cookie: string | undefined) {
+    return this.actionToken('feedback', code, cookie);
+  }
+
+  private actionToken(action: string, code: string, cookie: string | undefined) {
     const session = this.sessions.tokenFromCookie(cookie);
     const guest = cookie?.split(';').map((part) => part.trim())
       .find((part) => part.startsWith('ecobike_order_access='))
@@ -104,13 +112,23 @@ export class OrderTrackingService {
     const credential = session || guest;
     if (!credential) throw new ForbiddenException('Không thể truy cập đơn.');
     return createHmac('sha256', this.secret())
-      .update(`cancel:${code}:${credential}`).digest('base64url');
+      .update(`${action}:${code}:${credential}`).digest('base64url');
   }
 
   requireCancellationToken(code: string, cookie: string | undefined,
     supplied: string | undefined) {
     if (!supplied) throw new ForbiddenException('Thiếu mã bảo vệ thao tác.');
     const expected = Buffer.from(this.cancellationToken(code, cookie));
+    const actual = Buffer.from(supplied);
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+      throw new ForbiddenException('Mã bảo vệ thao tác không hợp lệ.');
+    }
+  }
+
+  requireFeedbackToken(code: string, cookie: string | undefined,
+    supplied: string | undefined) {
+    if (!supplied) throw new ForbiddenException('Thiếu mã bảo vệ thao tác.');
+    const expected = Buffer.from(this.feedbackToken(code, cookie));
     const actual = Buffer.from(supplied);
     if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
       throw new ForbiddenException('Mã bảo vệ thao tác không hợp lệ.');
@@ -215,6 +233,7 @@ export class OrderTrackingService {
       FROM shipments WHERE order_id=$1 ORDER BY id`, [row.id]);
     return { code: row.code, status: row.status, paymentStatus: row.payment_status,
       cancellationToken: this.cancellationToken(code, cookie),
+      feedbackToken: this.feedbackToken(code, cookie),
       fulfillmentMethod: row.fulfillment_method, receiverName: row.receiver_name,
       receiverPhone: row.receiver_phone, shippingAddress: row.shipping_address,
       subtotal: row.subtotal, discountAmount: row.discount_amount,
