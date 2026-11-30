@@ -54,6 +54,8 @@ export default function AccountPage() {
           <p><span>Đơn hàng</span><Link to="/account/orders">Xem lịch sử mua hàng</Link></p>}
         {session.permissions.includes('UC24') &&
           <p><span>Quản lý</span><Link to="/management/customers">Khách hàng tại quầy</Link></p>}
+        {session.permissions.includes('UC49') &&
+          <p><span>Phản hồi</span><Link to="/management/feedback">Quản lý phản hồi</Link></p>}
         {session.sessionScope === 'PASSWORD_CHANGE_ONLY' &&
           <p role="status">Tài khoản cần đổi mật khẩu tạm trước khi dùng các chức năng khác. <Link to="/change-password">Đổi mật khẩu ngay</Link>.</p>}
         <button className="primary-button" disabled={busy} onClick={() => void signOut()}>

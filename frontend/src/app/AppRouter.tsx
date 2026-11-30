@@ -19,6 +19,9 @@ import CheckoutPage from '../features/checkout/CheckoutPage';
 import TrackOrderPage from '../features/orders/TrackOrderPage';
 import OrderHistoryPage from '../features/orders/OrderHistoryPage';
 import FeedbackPage from '../features/feedback/FeedbackPage';
+import StaffFeedbackPage from '../features/feedback/StaffFeedbackPage';
+import StaffFeedbackDetailPage from '../features/feedback/StaffFeedbackDetailPage';
+import CustomerFeedbackDetailPage from '../features/feedback/CustomerFeedbackDetailPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -40,9 +43,12 @@ export default function AppRouter() {
       <Route path="/track-order" element={<TrackOrderPage />} />
       <Route path="/account/orders" element={<OrderHistoryPage />} />
       <Route path="/feedback/new" element={<FeedbackPage />} />
+      <Route path="/feedback/:id" element={<CustomerFeedbackDetailPage />} />
       <Route path="/management" element={<ManagementLayout />}>
         <Route path="customers" element={<StaffCustomersPage />} />
         <Route path="customers/:id" element={<StaffCustomerDetailPage />} />
+        <Route path="feedback" element={<StaffFeedbackPage />} />
+        <Route path="feedback/:id" element={<StaffFeedbackDetailPage />} />
       </Route>
     </Routes>
   </BrowserRouter>;

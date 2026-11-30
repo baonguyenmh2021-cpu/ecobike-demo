@@ -47,6 +47,7 @@ export default function FeedbackPage() {
       tra cứu và xác minh đơn</Link> trước khi gửi phản hồi.</p>}
     {result && <div role="status" className="form-success">
       Đã tiếp nhận phản hồi {result.code}. Hạn xử lý dự kiến: {new Date(result.dueAt).toLocaleString('vi-VN')}.
+      {' '}<Link to={`/feedback/${result.code.slice(2)}`}>Xem lịch sử xử lý</Link>.
     </div>}
     {detail && !result && <form className="tracking-form" onSubmit={(event) => void submit(event)}>
       <p>Đơn <strong>{detail.code}</strong></p>
