@@ -14,7 +14,8 @@ export default function ManagementLayout() {
     let active = true;
     getSession().then((value) => {
       if (!active) return;
-      if (!value.permissions.includes('UC24') && !value.permissions.includes('UC49')) {
+      if (!value.permissions.includes('UC24') && !value.permissions.includes('UC49') &&
+        !value.permissions.includes('UC20')) {
         setError('Tài khoản không có quyền quản lý khách hàng.'); return;
       }
       setSession(value);
@@ -36,6 +37,8 @@ export default function ManagementLayout() {
           className={({ isActive }) => isActive ? 'active' : ''}>Khách hàng</NavLink>}
         {session?.permissions.includes('UC49') && <NavLink to="/management/feedback"
           className={({ isActive }) => isActive ? 'active' : ''}>Phản hồi</NavLink>}
+        {session?.permissions.includes('UC20') && <NavLink to="/management/orders"
+          className={({ isActive }) => isActive ? 'active' : ''}>Đơn online</NavLink>}
       </nav>
       <Link className="management-back" to="/account">Tài khoản của tôi ↗</Link>
     </aside>
