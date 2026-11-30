@@ -1,0 +1,80 @@
+import { Body, Controller, Get, Headers, HttpCode, Post, Res } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { SessionService } from './session.service';
+import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { ChangePasswordService } from './change-password.service';
+
+interface CookieResponse {
+  cookie(name: string, value: string, options: Record<string, unknown>): unknown;
+  clearCookie(name: string, options: Record<string, unknown>): unknown;
+}
+
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly sessions: SessionService,
+    private readonly passwordChanges: ChangePasswordService,
+  ) {}
+
+  @Post('login')
+  @HttpCode(200)
+  async login(@Body() input: LoginDto, @Res({ passthrough: true }) response: CookieResponse) {
+    const result = await this.auth.login(input);
+    response.cookie('ecobike_session', result.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/api',
+      expires: result.expiresAt,
+    });
+    return {
+      user: result.user,
+      sessionScope: result.sessionScope,
+      expiresAt: result.expiresAt,
+    };
+  }
+
+  @Get('me')
+  async me(@Headers('cookie') cookie: string | undefined) {
+    return this.sessions.me(this.sessions.tokenFromCookie(cookie));
+  }
+
+  @Post('logout')
+  @HttpCode(204)
+  async logout(
+    @Headers('cookie') cookie: string | undefined,
+    @Headers('x-csrf-token') csrf: string | undefined,
+    @Res({ passthrough: true }) response: CookieResponse,
+  ): Promise<void> {
+    const token = this.sessions.tokenFromCookie(cookie);
+    this.sessions.requireCsrf(token, csrf);
+    await this.sessions.logout(token);
+    response.clearCookie('ecobike_session', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/api',
+    });
+  }
+
+  @Post('change-password')
+  @HttpCode(200)
+  async changePassword(
+    @Body() input: ChangePasswordDto,
+    @Headers('cookie') cookie: string | undefined,
+    @Headers('x-csrf-token') csrf: string | undefined,
+    @Res({ passthrough: true }) response: CookieResponse,
+  ) {
+    const token = this.sessions.tokenFromCookie(cookie);
+    this.sessions.requireCsrf(token, csrf);
+    await this.passwordChanges.change(token, input);
+    response.clearCookie('ecobike_session', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax', path: '/api',
+    });
+    return { status: 'PASSWORD_CHANGED', reauthenticationRequired: true };
+  }
+}
