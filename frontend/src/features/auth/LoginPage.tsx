@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { login } from './auth.api';
 import { ApiRequestError } from '../../services/http-client';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -42,6 +43,8 @@ export default function LoginPage() {
         <p className="form-hint">Dùng tên tài khoản hoặc email đã đăng ký.</p>
         {searchParams.get('changed') === '1' &&
           <p role="status" className="form-success">Mật khẩu đã đổi. Vui lòng đăng nhập lại.</p>}
+        {(location.state as { verified?: boolean } | null)?.verified &&
+          <p role="status" className="form-success">Email đã xác minh. Bạn có thể đăng nhập.</p>}
         <form onSubmit={(event) => void submit(event)}>
           <label htmlFor="identifier">Tên tài khoản hoặc email</label>
           <input id="identifier" autoComplete="username" value={identifier}
@@ -56,6 +59,7 @@ export default function LoginPage() {
           </button>
         </form>
         <p className="form-footnote">Phiên đăng nhập được bảo vệ bằng cookie bảo mật.</p>
+        <p className="form-footnote">Chưa có tài khoản? <Link to="/register">Đăng ký</Link> · <Link to="/verify-account">Xác minh email</Link></p>
       </div>
     </section>
   </main>;

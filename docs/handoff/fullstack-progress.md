@@ -17,11 +17,13 @@
 
 | UC | Owner | Backend | Frontend | Database | Integration test | E2E | Workflow | Main | Evidence / blocker |
 |---|---|---|---|---|---|---|---|---|---|
-| UC01 Login | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Opaque cookie login, failed-attempt blocking and effective permission loading tested; pending verification challenge and broader rate limiting remain. |
+| UC01 Login | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Opaque cookie login, failed-attempt blocking and effective permission loading tested; pending login is refused until UC07; broader rate limiting remains. |
 | UC02 Logout | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | CSRF rejection, all-session revocation and idempotent no-cookie logout tested; draft handling remains. |
 | UC03 Change password | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Limited session, scrypt, shared counter, CSRF, revocation and queued notice tested; actual email delivery remains. |
 | UC04/05 Public catalog and search | My / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Live list/detail/search/filter; cart/checkout and full workflow pending. |
-| UC06–UC64 | Assigned per source RTM | NOT_STARTED | NOT_STARTED | Baseline present | NOT_STARTED | NOT_STARTED | NOT_STARTED | NOT_STARTED | See `docs/context/BACKEND_TASKS_64UC.csv` locally. |
+| UC06 Register | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Atomic pending CUSTOMER/profile/challenge/outbox; real SMTP and abuse controls pending. |
+| UC07 Verify account | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | HMAC OTP, attempts, expiry, resend limits, one-time activation and browser login tested; real email pending. |
+| UC08–UC64 | Assigned per source RTM | NOT_STARTED | NOT_STARTED | Baseline present | NOT_STARTED | NOT_STARTED | NOT_STARTED | NOT_STARTED | See `docs/context/BACKEND_TASKS_64UC.csv` locally. |
 
 No business UC is VERIFIED. Foundation test count does not count as UC completion. The 36 business modules and 16 workflows have not been accepted.
 
@@ -37,3 +39,9 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - Email credentials and worker activation are environment settings only. Real SMTP remains BLOCKED pending an account; no claim of delivered production email or completed UC03.
 - Full build PASS; backend regression 74/74 PASS against `ecobike_test_codex_6d74e745`. Integration tests cover acceptance, retry schedule, terminal failure and concurrent claims. No schema change. Browser regression from prior auth checkpoint was 9/9; this backend-only slice did not change the UI.
 - Next: pending-user verification challenge and the remaining business slices. Keep all UC statuses IN_PROGRESS or NOT_STARTED until complete acceptance evidence exists.
+
+## Registration and verification checkpoint — 30 November 2026
+
+- Branch `codex/nguyen/05-registration-verification` stacks on notification delivery. Backend implements public register, verify and resend; frontend provides `/register` and `/verify-account`. OTP hash uses HMAC, and the queued email body is encrypted until dispatch. Pending accounts receive no session.
+- Full build PASS; backend regression 77/77 PASS; full Playwright Chrome regression 10/10 PASS against isolated PostgreSQL. Register screenshots at 390 and 1440px and verify screenshot at 390px were inspected; no horizontal overflow at 390, 768, 1024, 1440 or 1920px.
+- Real SMTP delivery, production rate limiting, full workflow acceptance and remaining 57 UC are outstanding. UC06/07 remain IN_PROGRESS.
