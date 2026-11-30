@@ -5,6 +5,8 @@ import { OrdersService } from './orders.service';
 import { PlaceOrderDto } from './dto/place-order.dto';
 import { OrderTrackingService } from './order-tracking.service';
 import { RequestTrackingDto, VerifyTrackingDto } from './dto/track-order.dto';
+import { CancelOrderDto } from './dto/cancel-order.dto';
+import { OrderCancellationService } from './order-cancellation.service';
 
 interface CookieResponse { cookie(name: string, value: string,
   options: Record<string, unknown>): unknown }
@@ -13,7 +15,15 @@ interface CookieResponse { cookie(name: string, value: string,
 export class OrdersController {
   constructor(private readonly orders: OrdersService,
     private readonly carts: CartsService,
-    private readonly tracking: OrderTrackingService) {}
+    private readonly tracking: OrderTrackingService,
+    private readonly cancellations: OrderCancellationService) {}
+
+  @Post(':code/cancel')
+  cancel(@Param('code') code: string, @Headers('cookie') cookie: string | undefined,
+    @Headers('x-csrf-token') csrf: string | undefined,
+    @Body() input: CancelOrderDto) {
+    return this.cancellations.cancel(code, cookie, csrf, input.reason.trim());
+  }
 
   @Post('tracking/request')
   requestTracking(@Body() input: RequestTrackingDto) {
