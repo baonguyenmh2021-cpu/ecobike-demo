@@ -69,3 +69,10 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - Full build PASS; backend regression 82/82 PASS; cross-origin Chrome Playwright regression 12/12 PASS on isolated PostgreSQL. Profile screenshots at 390 and 1440px were inspected with no horizontal overflow at five required widths.
 - UC09 is IN_PROGRESS. Phone contact verification, real SMTP, complete workflow acceptance and production abuse controls remain outstanding.
 - UC09 code commit `e0106fe` is pushed; draft PR <https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/12> targets the 64-UC tracker branch. Tracker now records nine UCs IN_PROGRESS and 55 NOT_STARTED.
+
+## Staff customer management checkpoint — 30 November 2026
+
+- Branch `codex/hang/05-staff-customers` stacks on customer profile. UC24 adds permission protected search, minimal detail, guest creation and edit, reason audit, and a live Management customer table with responsive layout. Account linked contact data is read only to staff.
+- Full build PASS; isolated PostgreSQL backend regression **83/83 PASS**; cross-origin Chrome Playwright **13/13 PASS**. Management screenshots at 390 and 1440px were observed and five required widths had no page overflow. See `docs/testing/staff-customers.md`.
+- UC24 follow-up adds a required UUID idempotency key for guest creation. Concurrent same-key retries return one record; different payloads with the same key return 409. Backend integration and a targeted cross-origin Chrome test passed after adding the header to the CORS allowlist. Complete workflow acceptance remains. No production database, schema or cloud resource was changed.
+- UC24 code commit `029235e` is pushed; draft PR <https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/13> targets customer profile. After the idempotency/CORS follow-up, full cross-origin Chrome regression is **13/13 PASS**. The tracker records ten UCs IN_PROGRESS and 54 NOT_STARTED; none are VERIFIED.
