@@ -4,6 +4,7 @@ import { fetchCatalog, fetchOptions, money, stockLabel } from './products.api';
 import type { CatalogPage, Option } from './products.api';
 import './products.css';
 import ProductImage from './ProductImage';
+import StoreHeader from './StoreHeader';
 
 function categoryOptions(items: Option[], depth = 0): { id: string; label: string }[] {
   return items.flatMap((item) => [
@@ -55,7 +56,7 @@ export default function ProductListPage() {
   };
 
   return <div className="store-page">
-    <header className="store-header"><Link className="brand" to="/products">ECOBIKE <span>STORE</span></Link><nav><Link to="/products">Sản phẩm</Link><Link to="/login">Tài khoản</Link></nav></header>
+    <StoreHeader />
     <main className="store-main">
       <div className="store-heading"><p className="eyebrow">Khám phá EcoBike</p><h1>Chọn chiếc xe phù hợp với bạn.</h1><p>Tìm theo tên, danh mục và mức giá. Tình trạng hàng được cập nhật từ hệ thống kho.</p></div>
       <div className="store-layout"><aside className="filters"><h2>Tìm và lọc</h2><form onSubmit={submit}>
