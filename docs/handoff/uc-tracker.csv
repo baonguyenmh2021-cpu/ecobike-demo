@@ -18,7 +18,7 @@
 "UC17","Gửi yêu cầu bảo hành","hang","warranties","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC18","Tra cứu bảo hành","hang","warranties","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC19","Gửi phản hồi / khiếu nại","toan","feedback","IN_PROGRESS","IN_PROGRESS","IN_PROGRESS","NOT_STARTED","TESTED","TESTED","NOT_STARTED","codex/toan/19-feedback","371bde4","https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/19","Real SMTP delivery; full workflow acceptance","backend 94/94; Chrome E2E 18/18; docs/testing/feedback.md; UC49 follow-up"
-"UC20","Xử lý đơn hàng online","nguyen","orders","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
+"UC20","Xử lý đơn hàng online","nguyen","orders","IN_PROGRESS","IN_PROGRESS","IN_PROGRESS","NOT_STARTED","TESTED","TESTED","NOT_STARTED","codex/nguyen/20-online-order-confirmation","eb668d1","https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/21","Refusal with reason; serial assignment; UC28 picking; UC32 handoff; full acceptance","backend 95/95; Chrome E2E 19/19; docs/testing/staff-orders.md"
 "UC21","Bán hàng tại quầy (POS)","nguyen","orders","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC22","Lập / điều chỉnh hóa đơn","nguyen","invoices","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC23","Áp dụng khuyến mãi","hang","promotions","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""

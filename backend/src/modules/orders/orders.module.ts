@@ -7,9 +7,12 @@ import { OrderTrackingService } from './order-tracking.service';
 import { AuthModule } from '../auth/auth.module';
 import { OrderHistoryController } from './order-history.controller';
 import { OrderCancellationService } from './order-cancellation.service';
+import { StaffOrdersController } from './staff-orders.controller';
+import { StaffOrdersService } from './staff-orders.service';
 
 @Module({ imports: [DatabaseModule, CartsModule, AuthModule],
-  controllers: [OrdersController, OrderHistoryController],
-  providers: [OrdersService, OrderTrackingService, OrderCancellationService],
+  controllers: [OrdersController, OrderHistoryController, StaffOrdersController],
+  providers: [OrdersService, OrderTrackingService, OrderCancellationService,
+    StaffOrdersService],
   exports: [OrderTrackingService] })
 export class OrdersModule {}

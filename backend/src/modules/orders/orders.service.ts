@@ -123,7 +123,9 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const expired = await client.query<{ id: string; quantity: number; order_id: string }>(`
       SELECT r.id,r.quantity,oi.order_id FROM inventory_reservations r
       JOIN order_items oi ON oi.id=r.order_item_id
+      JOIN orders o ON o.id=oi.order_id
       WHERE oi.product_id=$1 AND r.status='HELD' AND r.expires_at<=now()
+        AND o.status='PLACED' AND o.payment_status='UNPAID'
       ORDER BY r.id FOR UPDATE OF r`, [productId]);
     if (expired.rows.length === 0) return;
     const ids = expired.rows.map((row) => row.id);
@@ -149,7 +151,9 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const candidates = await this.database.query<{ product_id: string }>(`
       SELECT DISTINCT oi.product_id FROM inventory_reservations r
       JOIN order_items oi ON oi.id=r.order_item_id
+      JOIN orders o ON o.id=oi.order_id
       WHERE r.status='HELD' AND r.expires_at<=now()
+        AND o.status='PLACED' AND o.payment_status='UNPAID'
         AND ($2::bigint IS NULL OR oi.product_id=$2)
       ORDER BY oi.product_id LIMIT $1`, [limit, productId]);
     for (const row of candidates.rows) {
