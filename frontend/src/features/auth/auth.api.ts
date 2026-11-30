@@ -33,6 +33,19 @@ export function resendVerification(email: string) {
   });
 }
 
+export function requestPasswordReset(email: string) {
+  return requestJson<{ status: string }>('/auth/request-password-reset', {
+    method: 'POST', body: JSON.stringify({ email }),
+  });
+}
+
+export function resetPassword(input: { email: string; code: string;
+  newPassword: string; confirmPassword: string }) {
+  return requestJson<{ status: string }>('/auth/reset-password', {
+    method: 'POST', body: JSON.stringify(input),
+  });
+}
+
 export function getSession() {
   return requestJson<AuthSession>('/auth/me');
 }

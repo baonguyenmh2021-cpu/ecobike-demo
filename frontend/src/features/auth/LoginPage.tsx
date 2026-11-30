@@ -45,6 +45,8 @@ export default function LoginPage() {
           <p role="status" className="form-success">Mật khẩu đã đổi. Vui lòng đăng nhập lại.</p>}
         {(location.state as { verified?: boolean } | null)?.verified &&
           <p role="status" className="form-success">Email đã xác minh. Bạn có thể đăng nhập.</p>}
+        {(location.state as { reset?: boolean } | null)?.reset &&
+          <p role="status" className="form-success">Mật khẩu đã đặt lại. Vui lòng đăng nhập.</p>}
         <form onSubmit={(event) => void submit(event)}>
           <label htmlFor="identifier">Tên tài khoản hoặc email</label>
           <input id="identifier" autoComplete="username" value={identifier}
@@ -60,6 +62,7 @@ export default function LoginPage() {
         </form>
         <p className="form-footnote">Phiên đăng nhập được bảo vệ bằng cookie bảo mật.</p>
         <p className="form-footnote">Chưa có tài khoản? <Link to="/register">Đăng ký</Link> · <Link to="/verify-account">Xác minh email</Link></p>
+        <p className="form-footnote"><Link to="/forgot-password">Quên mật khẩu?</Link></p>
       </div>
     </section>
   </main>;

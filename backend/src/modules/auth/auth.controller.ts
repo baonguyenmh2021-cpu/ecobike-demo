@@ -12,6 +12,9 @@ import { RegistrationService } from './registration.service';
 import { RegisterDto } from './dto/register.dto';
 import { VerifyAccountDto } from './dto/verify-account.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { PasswordRecoveryService } from './password-recovery.service';
+import { RequestPasswordResetDto } from './dto/request-password-reset.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 interface CookieResponse {
   cookie(name: string, value: string, options: Record<string, unknown>): unknown;
@@ -25,6 +28,7 @@ export class AuthController {
     private readonly sessions: SessionService,
     private readonly passwordChanges: ChangePasswordService,
     private readonly registrations: RegistrationService,
+    private readonly recovery: PasswordRecoveryService,
   ) {}
 
   @Post('register')
@@ -42,6 +46,18 @@ export class AuthController {
   @HttpCode(200)
   async resendVerification(@Body() input: ResendVerificationDto) {
     return this.registrations.resend(input.email);
+  }
+
+  @Post('request-password-reset')
+  @HttpCode(200)
+  async requestPasswordReset(@Body() input: RequestPasswordResetDto) {
+    return this.recovery.request(input.email);
+  }
+
+  @Post('reset-password')
+  @HttpCode(200)
+  async resetPassword(@Body() input: ResetPasswordDto) {
+    return this.recovery.reset(input);
   }
 
   @Post('login')

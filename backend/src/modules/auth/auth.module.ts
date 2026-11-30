@@ -8,6 +8,7 @@ import { SessionService } from './session.service';
 import { ChangePasswordService } from './change-password.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { RegistrationService } from './registration.service';
+import { PasswordRecoveryService } from './password-recovery.service';
 import { RbacService } from '../rbac/rbac.service';
 import { SessionGuard } from './session.guard';
 import { PermissionGuard } from './permission.guard';
@@ -16,7 +17,7 @@ import { PermissionGuard } from './permission.guard';
   imports: [DatabaseModule, NotificationsModule],
   controllers: [AuthController],
   providers: [AuthRepository, AuthService, PasswordHashService, SessionService,
-    ChangePasswordService, RegistrationService, RbacService,
+    ChangePasswordService, RegistrationService, PasswordRecoveryService, RbacService,
     SessionGuard, PermissionGuard],
   exports: [SessionGuard, PermissionGuard],
 })

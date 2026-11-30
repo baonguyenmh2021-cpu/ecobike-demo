@@ -16,3 +16,9 @@ Playwright uses installed Chrome. It checks backend health and the database name
 - Backend integration against isolated `ecobike_test_codex_6d74e745`: pending account and customer created atomically; duplicate response generic; pending login refused; OTP HMAC, encrypted outbox, worker plaintext send boundary, wrong attempt, expired/exhausted, one-time activation, login after verification, resend cooldown and send cap. Full backend regression 77/77 PASS.
 - Playwright Chrome: register form at 390, 768, 1024, 1440, 1920px, account verification and login through live API/PostgreSQL. Full browser regression 10/10 PASS. Screenshots inspected for register 390/1440; verify screenshot is captured.
 - Browser E2E obtains the test OTP only by decrypting the isolated database outbox with a test-only secret. It does not prove delivery by a real SMTP provider. Production SMTP and abuse rate controls remain unverified.
+
+## UC08 password recovery checkpoint
+
+- Backend integration verifies generic request response, purpose-bound reset OTP, wrong code, one-time use, password replacement, session revocation, old login refusal and LOCKED account rejection. Full backend regression 79/79 PASS against isolated PostgreSQL.
+- Chrome E2E uses the actual form, API and isolated database for request, reset and fresh login. Full browser regression 11/11 PASS. Form screenshots at 390px were inspected; five viewport widths had no horizontal overflow.
+- A test-only secret decrypts the isolated outbox for E2E. Real SMTP delivery and production abuse controls remain unverified.
