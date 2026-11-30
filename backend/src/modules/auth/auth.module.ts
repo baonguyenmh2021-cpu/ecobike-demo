@@ -6,16 +6,16 @@ import { AuthService } from './auth.service';
 import { PasswordHashService } from './password-hash.service';
 import { SessionService } from './session.service';
 import { ChangePasswordService } from './change-password.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { RbacService } from '../rbac/rbac.service';
 import { SessionGuard } from './session.guard';
 import { PermissionGuard } from './permission.guard';
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [DatabaseModule, NotificationsModule],
   controllers: [AuthController],
   providers: [AuthRepository, AuthService, PasswordHashService, SessionService,
-    ChangePasswordService, NotificationsService, RbacService,
+    ChangePasswordService, RbacService,
     SessionGuard, PermissionGuard],
   exports: [SessionGuard, PermissionGuard],
 })

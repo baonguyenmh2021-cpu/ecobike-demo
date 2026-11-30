@@ -30,3 +30,10 @@ No business UC is VERIFIED. Foundation test count does not count as UC completio
 GitHub CLI is absent. Foundation PR #1 and auth draft PR #2 were created through the GitHub REST API using the existing Git credential helper. Browser automation failed to connect to its native pipe; Playwright with installed Chrome provided visual QA. Do not merge to `main` without Technical Lead review.
 
 Next: finish UC01 pending-user verification and rate controls; provide an email delivery adapter for queued notifications; implement the remaining business vertical slices with protected routes. The stacked draft PRs remain unmerged. Re-run full build, backend tests and E2E before integrating batches.
+
+## Notification delivery checkpoint — 30 November 2026
+
+- Branch `codex/hang/03-notification-delivery` adds an opt-in SMTP worker for the existing email outbox. It claims rows with PostgreSQL `FOR UPDATE SKIP LOCKED`, records SENT/RETRY/FAILED, caps retries at five, and avoids persisting SMTP exception text.
+- Email credentials and worker activation are environment settings only. Real SMTP remains BLOCKED pending an account; no claim of delivered production email or completed UC03.
+- Full build PASS; backend regression 74/74 PASS against `ecobike_test_codex_6d74e745`. Integration tests cover acceptance, retry schedule, terminal failure and concurrent claims. No schema change. Browser regression from prior auth checkpoint was 9/9; this backend-only slice did not change the UI.
+- Next: pending-user verification challenge and the remaining business slices. Keep all UC statuses IN_PROGRESS or NOT_STARTED until complete acceptance evidence exists.
