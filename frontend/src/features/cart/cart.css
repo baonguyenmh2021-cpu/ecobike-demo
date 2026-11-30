@@ -1,0 +1,26 @@
+.cart-main { padding-top: 1.5rem; padding-bottom: 5rem; }
+.cart-main > h1 { margin: .3rem 0 1rem; font-size: clamp(2.2rem, 4vw, 3.5rem); line-height: 1.1; letter-spacing: -.04em; color: #173d32; }
+.cart-note { color: var(--muted, #52675d); margin-bottom: 2rem; }
+.cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 2.5rem; align-items: start; }
+.cart-items { border-top: 1px solid #d9e0d9; }
+.cart-item { display: flex; justify-content: space-between; gap: 1rem; padding: 1.4rem 0; border-bottom: 1px solid #d9e0d9; }
+.cart-item-name { color: #123e32; font-weight: 700; font-size: 1.12rem; }
+.cart-item p { color: #52675d; margin: .35rem 0; }
+.cart-item-actions { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; justify-content: flex-end; max-width: 290px; }
+.cart-item-actions label { width: 100%; text-align: right; font-size: .78rem; font-weight: 700; }
+.cart-item-actions input { width: 4.5rem; padding: .6rem; border: 1px solid #c7d4c9; border-radius: 3px; }
+.cart-item-actions button { padding: .6rem .8rem; border: 1px solid #9caf9f; background: #fff; color: #123e32; border-radius: 3px; cursor: pointer; }
+.cart-item-actions button:disabled { opacity: .55; cursor: default; }
+.cart-item-actions .cart-remove { border: none; text-decoration: underline; }
+.cart-item-actions strong { width: 100%; text-align: right; color: #123e32; }
+.cart-unavailable { color: #9b3d28 !important; max-width: 34rem; }
+.cart-summary { border-top: 2px solid #123e32; padding-top: 1rem; }
+.cart-summary h2 { font-size: 1.25rem; margin: 0 0 1.25rem; }
+.cart-summary div { display: flex; justify-content: space-between; gap: 1rem; }
+.cart-summary p { color: #52675d; font-size: .9rem; line-height: 1.5; }
+.cart-empty { border-top: 1px solid #d9e0d9; padding: 2rem 0; }
+.cart-empty a { color: #123e32; font-weight: 700; }
+.add-to-cart { margin-top: 1.5rem; }
+.add-to-cart p { margin: .75rem 0 0; }
+.add-to-cart a { color: #123e32; font-weight: 700; }
+@media (max-width: 760px) { .cart-layout { grid-template-columns: 1fr; gap: 2rem; } .cart-item { flex-direction: column; } .cart-item-actions { justify-content: flex-start; max-width: none; } .cart-item-actions label,.cart-item-actions strong { text-align: left; } }

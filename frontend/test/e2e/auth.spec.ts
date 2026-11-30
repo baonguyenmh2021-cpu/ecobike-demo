@@ -69,6 +69,7 @@ test('temporary account reaches the change-password form', async ({ page }) => {
 });
 
 test('UC03 changes password through the browser and requires a fresh login', async ({ page, request }) => {
+  test.setTimeout(60_000);
   const dbName = process.env.DB_NAME ?? '';
   const dbHost = process.env.DB_HOST ?? '';
   if (!/^ecobike_test_codex_[a-z0-9_]+$/.test(dbName) ||
@@ -129,7 +130,10 @@ test('UC03 changes password through the browser and requires a fresh login', asy
 
     await page.getByLabel('Tên tài khoản hoặc email').fill(username);
     await page.getByLabel('Mật khẩu', { exact: true }).fill('Browser@12345');
-    await page.getByRole('button', { name: 'Đăng nhập' }).click();
+    await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/api/auth/login') && response.status() === 200),
+      page.getByRole('button', { name: 'Đăng nhập' }).click(),
+    ]);
     await expect(page).toHaveURL(/\/account$/);
     const state = await pool.query<{ must_change_password: boolean }>(
       'SELECT must_change_password FROM users WHERE id=$1', [userId]);

@@ -5,6 +5,7 @@ export default function StoreHeader() {
     <Link className="brand" to="/">ECOBIKE <span>STORE</span></Link>
     <nav aria-label="Điều hướng cửa hàng">
       <Link to="/products">Sản phẩm</Link>
+      <Link to="/cart">Giỏ hàng</Link>
       <Link to="/login">Tài khoản</Link>
     </nav>
   </header>;
