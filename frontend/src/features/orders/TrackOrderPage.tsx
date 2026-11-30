@@ -3,14 +3,15 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ApiRequestError } from '../../services/http-client';
 import { money } from '../products/products.api';
 import StoreHeader from '../products/StoreHeader';
-import { getTracking, requestTrackingCode, verifyTrackingCode,
+import { cancelOrder, getTracking, requestTrackingCode, verifyTrackingCode,
   type TrackingDetail } from './tracking.api';
 import './tracking.css';
 
 const labels: Record<string, string> = {
   PLACED: 'Đã đặt', CONFIRMED: 'Đã xác nhận', PROCESSING: 'Đang xử lý',
   SHIPPED: 'Đang giao', DELIVERED: 'Đã giao', COMPLETED: 'Hoàn tất',
-  CANCELED: 'Đã hủy', UNPAID: 'Chưa thanh toán', PAID: 'Đã thanh toán',
+  CANCELED: 'Đã hủy', CANCEL_REQUESTED: 'Chờ hoàn tiền để hủy',
+  UNPAID: 'Chưa thanh toán', PAID: 'Đã thanh toán',
   PARTIALLY_PAID: 'Thanh toán một phần', PICKUP: 'Nhận tại cửa hàng',
   DELIVERY: 'Giao hàng', PENDING: 'Đang chờ', FAILED: 'Không thành công',
 };
@@ -26,6 +27,7 @@ export default function TrackOrderPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [reason, setReason] = useState('');
 
   async function lookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setNotice(''); setDetail(null);
@@ -59,6 +61,22 @@ export default function TrackOrderPage() {
       setDetail(result); setChallenge(false); setNotice('Email đã được xác minh cho đơn này.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Không thể xác minh.');
+    } finally { setBusy(false); }
+  }
+
+  async function cancel(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!detail) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const result = await cancelOrder(detail.code, reason.trim(), detail.cancellationToken);
+      setDetail(await getTracking(detail.code));
+      setNotice(result.refundStatus === 'PENDING'
+        ? 'Yêu cầu hủy đã ghi nhận. Khoản đã thu chờ hoàn tiền riêng; đơn chưa hủy hoàn tất.'
+        : 'Đơn đã hủy và hàng giữ đã được giải phóng.');
+      setReason('');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Không thể yêu cầu hủy đơn.');
     } finally { setBusy(false); }
   }
 
@@ -106,6 +124,16 @@ export default function TrackOrderPage() {
           {label(shipment.status)}{shipment.trackingCode ? ` · ${shipment.trackingCode}` : ''}</p>)}
       {detail.holdExpiresAt && detail.status === 'PLACED' &&
         <p>Giữ hàng đến {new Date(detail.holdExpiresAt).toLocaleString('vi-VN')}.</p>}
+      {['PLACED', 'CONFIRMED'].includes(detail.status) &&
+        <form className="tracking-form tracking-challenge" onSubmit={(event) => void cancel(event)}>
+          <h3>Yêu cầu hủy đơn</h3>
+          <p>Chỉ hủy trực tiếp trước khi xuất kho hoặc bàn giao vận chuyển. Khoản đã thu sẽ chờ quy trình hoàn tiền.</p>
+          <label htmlFor="cancelReason">Lý do hủy</label>
+          <textarea id="cancelReason" required minLength={5} maxLength={500}
+            value={reason} onChange={(event) => setReason(event.target.value)} />
+          <button type="submit" className="primary-button" disabled={busy}>
+            {busy ? 'Đang xử lý…' : 'Xác nhận yêu cầu hủy'}</button>
+        </form>}
     </section>}
   </main></div>;
 }

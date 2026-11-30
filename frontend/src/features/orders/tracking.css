@@ -4,6 +4,7 @@
 .tracking-form{display:grid;gap:.65rem;max-width:520px;margin-top:2rem}
 .tracking-form label{font-size:.85rem;font-weight:700}
 .tracking-form input{width:100%;padding:.8rem;border:1px solid #c9d4c8;border-radius:3px;background:#fff;color:#213329}
+.tracking-form textarea{width:100%;min-height:6rem;padding:.8rem;border:1px solid #c9d4c8;border-radius:3px;background:#fff;color:#213329;font:inherit;resize:vertical}
 .tracking-form button{justify-self:start;margin-top:.6rem}
 .tracking-challenge{border-top:1px solid #dce4dc;padding-top:1.5rem}
 .tracking-challenge h2{font-size:1.25rem;margin:0 0 .5rem}

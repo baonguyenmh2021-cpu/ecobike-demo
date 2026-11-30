@@ -13,6 +13,7 @@ interface History {
 const statuses: Record<string, string> = {
   PLACED: 'Đã đặt', CONFIRMED: 'Đã xác nhận', PROCESSING: 'Đang xử lý',
   SHIPPED: 'Đang giao', DELIVERED: 'Đã giao', COMPLETED: 'Hoàn tất', CANCELED: 'Đã hủy',
+  CANCEL_REQUESTED: 'Chờ hoàn tiền để hủy',
 };
 
 export default function OrderHistoryPage() {

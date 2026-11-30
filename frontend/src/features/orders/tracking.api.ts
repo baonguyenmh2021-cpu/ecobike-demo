@@ -2,6 +2,7 @@ import { requestJson } from '../../services/http-client';
 
 export interface TrackingDetail {
   code: string;
+  cancellationToken: string;
   status: string;
   paymentStatus: string;
   fulfillmentMethod: string;
@@ -31,3 +32,8 @@ export const requestTrackingCode = (code: string, email: string) =>
 export const verifyTrackingCode = (code: string, email: string, otp: string) =>
   requestJson<{ status: string }>('/orders/tracking/verify', { method: 'POST',
     body: JSON.stringify({ code, email, otp }) });
+
+export const cancelOrder = (code: string, reason: string, token: string) =>
+  requestJson<{ status: string; changed: boolean; refundStatus?: string }>(
+    `/orders/${encodeURIComponent(code)}/cancel`, { method: 'POST',
+      headers: { 'X-CSRF-Token': token }, body: JSON.stringify({ reason }) });

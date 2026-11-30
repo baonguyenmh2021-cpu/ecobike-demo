@@ -61,6 +61,10 @@ test('UC13 guest verifies email before viewing only its order', async ({ page, r
         await page.screenshot({ path: `test-results/order-tracking-${width}.png`, fullPage: true });
       }
     }
+    await page.getByLabel('Lý do hủy').fill('Thay đổi nhu cầu mua hàng');
+    await page.getByRole('button', { name: 'Xác nhận yêu cầu hủy' }).click();
+    await expect(page.getByRole('status')).toContainText('Đơn đã hủy');
+    await expect(page.getByText('Đã hủy', { exact: true })).toBeVisible();
     expect(errors).toEqual([]);
   } finally { await pool.end(); }
 });
