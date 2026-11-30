@@ -124,6 +124,8 @@ export default function TrackOrderPage() {
           {label(shipment.status)}{shipment.trackingCode ? ` · ${shipment.trackingCode}` : ''}</p>)}
       {detail.holdExpiresAt && detail.status === 'PLACED' &&
         <p>Giữ hàng đến {new Date(detail.holdExpiresAt).toLocaleString('vi-VN')}.</p>}
+      <p><Link to={`/feedback/new?code=${encodeURIComponent(detail.code)}`}>
+        Gửi phản hồi về đơn này</Link></p>
       {['PLACED', 'CONFIRMED'].includes(detail.status) &&
         <form className="tracking-form tracking-challenge" onSubmit={(event) => void cancel(event)}>
           <h3>Yêu cầu hủy đơn</h3>

@@ -10,5 +10,6 @@ import { OrderCancellationService } from './order-cancellation.service';
 
 @Module({ imports: [DatabaseModule, CartsModule, AuthModule],
   controllers: [OrdersController, OrderHistoryController],
-  providers: [OrdersService, OrderTrackingService, OrderCancellationService] })
+  providers: [OrdersService, OrderTrackingService, OrderCancellationService],
+  exports: [OrderTrackingService] })
 export class OrdersModule {}

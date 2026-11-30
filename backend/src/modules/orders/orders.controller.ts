@@ -38,7 +38,7 @@ export class OrdersController {
       httpOnly: true, secure: process.env.NODE_ENV === 'production',
       sameSite: process.env.NODE_ENV === 'production' &&
         process.env.COOKIE_SAME_SITE === 'none' ? 'none' : 'lax',
-      path: '/api/orders', maxAge: 15 * 60 * 1000,
+      path: '/api', maxAge: 15 * 60 * 1000,
     });
     return { status: result.status };
   }
