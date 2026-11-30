@@ -102,6 +102,6 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 
 ## Order history checkpoint — 30 November 2026
 
-- Branch `codex/nguyen/16-order-history` stacks on UC13. UC16 adds account-only `/account/orders`, a permission guarded `GET /api/customers/me/orders`, server-side ownership through the session user, month/status filtering, 20-item pagination, item counts and latest issued invoice codes. Guests continue to use UC13 for one order at a time.
+- Branch `codex/nguyen/16-order-history` stacks on UC13. Commit `a418048` is pushed; draft PR [#17](https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/17) targets `codex/nguyen/13-order-tracking`. UC16 adds account-only `/account/orders`, a permission guarded `GET /api/customers/me/orders`, server-side ownership through the session user, month/status filtering, 20-item pagination, item counts and latest issued invoice codes. Guests continue to use UC13 for one order at a time.
 - Full build PASS; isolated PostgreSQL backend regression **90/90 PASS**; cross-origin Chrome E2E **17/17 PASS** with one worker. The 390px empty state and 1440px populated list screenshots were inspected; five required widths had no overflow.
 - UC16 remains IN_PROGRESS pending full order workflow acceptance and UC12/14 integration. The tracker has fourteen UCs IN_PROGRESS, 50 NOT_STARTED and none VERIFIED. No development database or schema was changed.
