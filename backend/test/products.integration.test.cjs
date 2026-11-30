@@ -30,7 +30,12 @@ test('UC04/05 public list, search, detail, errors and field privacy', async () =
     const [detailStatus, detail] = await get(`/${encodeURIComponent(sku)}`);
     assert.equal(detailStatus, 200); assert.equal(detail.data.sku, sku);
     assert.ok(Array.isArray(detail.data.images));
+    assert.ok(Array.isArray(detail.data.promotionPreview));
     assert.ok(!JSON.stringify(detail).match(/cost_price_reference|quantity_on_hand|average_unit_cost|storage_key/));
+    const [offerStatus, offer] = await get('/XD001');
+    assert.equal(offerStatus, 200);
+    assert.ok(offer.data.promotionPreview.some((promotion) => promotion.code === 'ECO10'));
+    assert.ok(offer.data.promotionPreview.every((promotion) => promotion.code !== 'EXPIRED10'));
     const [searchStatus, search] = await get(`/search?q=${encodeURIComponent(sku.toLowerCase())}`);
     assert.equal(searchStatus, 200); assert.ok(search.items.some((p) => p.sku === sku));
     const [emptyStatus, empty] = await get('?q=ecobike-no-such-product-987654321');

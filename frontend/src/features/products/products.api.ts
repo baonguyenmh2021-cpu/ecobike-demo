@@ -17,6 +17,8 @@ export type ProductDetail = {
   bicycleSpecs: Record<string, string | number | null> | null;
   electricSpecs: Record<string, string | number | boolean | null> | null;
   images: { url: string; alt: string; isPrimary: boolean }[];
+  promotionPreview: { code: string; discountType: string; discountValue: number;
+    minOrder: number | null; maxDiscount: number | null; endsAt: string }[];
 };
 export type Option = { id: string; name: string; children?: Option[] };
 

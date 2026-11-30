@@ -43,7 +43,19 @@ export class ProductsService {
         'images', COALESCE((SELECT jsonb_agg(jsonb_build_object(
           'url',pi.image_url,'alt',COALESCE(pi.alt_text,v.name),'isPrimary',pi.is_primary)
           ORDER BY pi.is_primary DESC,pi.sort_order,pi.id)
-          FROM product_images pi WHERE pi.product_id=v.id),'[]'::jsonb)
+          FROM product_images pi WHERE pi.product_id=v.id),'[]'::jsonb),
+        'promotionPreview', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+          'code',pr.code,'discountType',pr.discount_type,'discountValue',pr.discount_value,
+          'minOrder',pr.min_order,'maxDiscount',pr.max_discount,'endsAt',pr.end_date)
+          ORDER BY pr.end_date,pr.id)
+          FROM promotions pr WHERE pr.is_public AND pr.status='ACTIVE'
+            AND now() BETWEEN pr.start_date AND pr.end_date
+            AND pr.channel_scope IN ('ALL','ONLINE')
+            AND (pr.scope_type='ALL' OR (pr.scope_type='SKU' AND EXISTS (
+              SELECT 1 FROM promotion_products pp WHERE pp.promotion_id=pr.id AND pp.product_id=v.id)))
+            AND (pr.max_uses IS NULL OR (SELECT count(*) FROM orders o
+              WHERE o.promotion_id=pr.id AND o.status NOT IN ('DRAFT','CANCELED'))<pr.max_uses)
+        ),'[]'::jsonb)
       ) AS data
       FROM v_public_catalog v
       JOIN products p ON p.id=v.id

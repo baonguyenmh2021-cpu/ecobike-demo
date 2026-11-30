@@ -44,3 +44,11 @@ test('catalog and detail fit required viewports', async ({ page }) => {
   }
   expect(errors).toEqual([]);
 });
+
+test('eligible public promotion is presented as a conditional preview', async ({ page }) => {
+  await page.goto('/products/XD001');
+  await expect(page.getByRole('heading', { name: 'Ưu đãi tham khảo' })).toBeVisible();
+  await expect(page.getByText('ECO10')).toBeVisible();
+  await expect(page.getByText('EXPIRED10')).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/catalog-promotion-preview.png', fullPage: true });
+});
