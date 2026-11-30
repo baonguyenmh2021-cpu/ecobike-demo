@@ -20,6 +20,7 @@
 .cart-summary p { color: #52675d; font-size: .9rem; line-height: 1.5; }
 .cart-empty { border-top: 1px solid #d9e0d9; padding: 2rem 0; }
 .cart-empty a { color: #123e32; font-weight: 700; }
+.cart-checkout { display: block; margin-top: 1.2rem; padding: .9rem 1rem; border-radius: 3px; background: #173d32; color: #fff; text-align: center; font-weight: 700; text-decoration: none; }
 .add-to-cart { margin-top: 1.5rem; }
 .add-to-cart p { margin: .75rem 0 0; }
 .add-to-cart a { color: #123e32; font-weight: 700; }

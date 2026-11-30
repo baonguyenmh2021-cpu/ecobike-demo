@@ -84,3 +84,9 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - UC10 remains IN_PROGRESS. UC11 checkout, full workflow acceptance and guest-to-account cart transfer remain. No schema or production database mutation occurred.
 - The UC tracker now has eleven UCs IN_PROGRESS and 53 NOT_STARTED; none are VERIFIED.
 - UC10 code commit `7d6c145` is pushed; draft PR <https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/14> targets the UC24 branch. Next dependent slice is UC11 checkout with a transactional stock reservation and a confirmed quote.
+
+## Checkout checkpoint — 30 November 2026
+
+- Branch `codex/nguyen/11-checkout` stacks on UC10. UC11 adds live cart quote confirmation, guest/customer order placement, transactional product and inventory locks, line/fee snapshots, a `PLACED`/`UNPAID` order, one `HELD` reservation per line, cart clearing, idempotent retries, and configured hold TTL. Expired holds release once through a one-minute opt-in worker or a targeted lazy release at checkout.
+- Full build PASS; isolated PostgreSQL backend regression **87/87 PASS**; cross-origin Chrome browser regression **15/15 PASS**. Checkout screenshots at 390 and 1440px were observed and five required widths had no page overflow.
+- Production quote and checkout return 503 until approved tax and delivery fee values are configured. No production policy values were invented or deployed. UC11 remains IN_PROGRESS pending policy approval, promotion/payment/tracking integration and complete workflow acceptance. The 64-UC tracker has twelve UCs IN_PROGRESS, 52 NOT_STARTED and none VERIFIED.

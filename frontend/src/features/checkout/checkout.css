@@ -1,0 +1,19 @@
+.checkout-main { padding-top: 1.5rem; }
+.checkout-main > h1 { margin: .3rem 0 2rem; font-size: clamp(2.2rem, 4vw, 3.5rem); line-height: 1.1; letter-spacing: -.04em; color: #173d32; }
+.checkout-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 4rem; align-items: start; }
+.checkout-form { display: grid; gap: .6rem; max-width: 650px; }
+.checkout-form label { font-size: .85rem; font-weight: 700; margin-top: .7rem; }
+.checkout-form input:not([type=radio]),.checkout-form textarea { width: 100%; border: 1px solid #c9d4c8; border-radius: 3px; background: #fff; padding: .8rem; color: #213329; }
+.checkout-form textarea { min-height: 100px; }
+.checkout-form fieldset { border: 0; padding: 0 0 1rem; margin: 0 0 1rem; border-bottom: 1px solid #dce4dc; }
+.checkout-form legend { font-size: 1.25rem; font-weight: 700; margin-bottom: .5rem; }
+.checkout-form fieldset label { display: block; font-weight: 500; margin: .8rem 0; }
+.checkout-form .primary-button { justify-self: start; margin-top: 1rem; }
+.checkout-quote { border-top: 2px solid #173d32; padding-top: 1rem; }
+.checkout-quote h2 { font-size: 1.25rem; margin: 0 0 1.2rem; }
+.checkout-quote div { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid #dce4dc; }
+.checkout-quote strong { white-space: nowrap; }
+.checkout-quote .checkout-total { font-size: 1.15rem; border-bottom: 0; margin-top: .5rem; color: #173d32; }
+.checkout-quote p { color: #586a5b; font-size: .87rem; line-height: 1.5; }
+.checkout-success { border-top: 2px solid #173d32; max-width: 650px; padding-top: 1.5rem; }
+@media(max-width:760px){.checkout-layout{grid-template-columns:1fr;gap:2.5rem}.checkout-quote{grid-row:1}}

@@ -1,0 +1,265 @@
+import { BadRequestException, ConflictException, Injectable, Logger,
+  ServiceUnavailableException, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import type { PoolClient, QueryResultRow } from 'pg';
+import { DatabaseService } from '../../database/database.service';
+import { TransactionService } from '../../database/transaction.service';
+import { CartsService, type CartIdentity } from '../carts/carts.service';
+import { PlaceOrderDto } from './dto/place-order.dto';
+
+type Method = 'PICKUP' | 'DELIVERY';
+interface Line { id: string; sku: string; name: string; quantity: number;
+  unit_price: string; status: string; available: number }
+
+@Injectable()
+export class OrdersService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(OrdersService.name);
+  private sweepTimer?: ReturnType<typeof setInterval>;
+  constructor(private readonly database: DatabaseService,
+    private readonly transactions: TransactionService,
+    private readonly carts: CartsService) {}
+
+  onModuleInit() {
+    if (process.env.HOLD_SWEEP_ENABLED !== 'true') return;
+    this.sweepTimer = setInterval(() => {
+      void this.releaseExpiredBatch().catch(() => this.logger.error('Hold expiry sweep failed'));
+    }, 60_000);
+    this.sweepTimer.unref();
+  }
+
+  onModuleDestroy() {
+    if (this.sweepTimer) clearInterval(this.sweepTimer);
+  }
+
+  private cents(price: string) {
+    const [whole, fraction = ''] = price.split('.');
+    return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0').slice(0, 2));
+  }
+
+  private amount(cents: bigint) {
+    return `${cents / 100n}.${(cents % 100n).toString().padStart(2, '0')}`;
+  }
+
+  private query<T extends QueryResultRow>(client: PoolClient | undefined,
+    sql: string, params: unknown[]) {
+    return client ? client.query<T>(sql, params) : this.database.query<T>(sql, params);
+  }
+
+  private async cartId(identity: CartIdentity, client?: PoolClient) {
+    const result = identity.guest
+      ? await this.query<{ id: string }>(client, `SELECT id FROM carts
+          WHERE guest_token_hash=$1 AND expires_at>now()`,
+          [createHash('sha256').update(identity.token).digest('hex')])
+      : await this.query<{ id: string }>(client, 'SELECT id FROM carts WHERE customer_id=$1',
+          [identity.customerId]);
+    return result.rows[0]?.id ?? null;
+  }
+
+  private async lines(cartId: string, client?: PoolClient) {
+    const result = await this.query<Line>(client, `SELECT p.id,p.sku,p.name,p.list_price AS unit_price,
+      p.status,ci.quantity,COALESCE(i.quantity_on_hand-i.reserved_quantity-
+      i.quarantine_quantity,0)::int AS available
+      FROM cart_items ci JOIN products p ON p.id=ci.product_id
+      LEFT JOIN inventories i ON i.product_id=p.id WHERE ci.cart_id=$1 ORDER BY p.id`, [cartId]);
+    return result.rows;
+  }
+
+  private pricing(lines: Line[], method: Method) {
+    if (lines.length === 0) throw new BadRequestException('Giỏ hàng đang trống.');
+    const unavailable = lines.find((line) => line.status !== 'ACTIVE' ||
+      line.available < line.quantity || line.quantity <= 0);
+    if (unavailable) throw new ConflictException('Giỏ có sản phẩm ngừng bán hoặc không đủ tồn.');
+    const subtotalCents = lines.reduce((sum, line) =>
+      sum + this.cents(line.unit_price) * BigInt(line.quantity), 0n);
+    const taxSetting = process.env.CHECKOUT_TAX_RATE_PERCENT;
+    const deliverySetting = process.env.CHECKOUT_DELIVERY_FEE_VND;
+    if (process.env.NODE_ENV === 'production' &&
+      (taxSetting === undefined || deliverySetting === undefined)) {
+      throw new ServiceUnavailableException('Chính sách thuế và phí giao hàng chưa được cấu hình.');
+    }
+    const taxRate = Number(taxSetting ?? '0');
+    const deliveryFee = Number(deliverySetting ?? '0');
+    if (!Number.isInteger(taxRate) || taxRate < 0 || taxRate > 100 ||
+      !Number.isSafeInteger(deliveryFee) || deliveryFee < 0) {
+      throw new ServiceUnavailableException('Chính sách thuế hoặc phí giao hàng không hợp lệ.');
+    }
+    const shippingCents = method === 'DELIVERY' ? BigInt(deliveryFee) * 100n : 0n;
+    const pricedItems = lines.map((line) => {
+      const lineCents = this.cents(line.unit_price) * BigInt(line.quantity);
+      const lineTax = ((lineCents * BigInt(taxRate) + 5000n) / 10000n) * 100n;
+      return { sku: line.sku, name: line.name, quantity: line.quantity,
+        unitPrice: line.unit_price, lineTotal: this.amount(lineCents),
+        taxAmount: this.amount(lineTax) };
+    });
+    const taxCents = pricedItems.reduce((sum, item) =>
+      sum + this.cents(item.taxAmount), 0n);
+    const quote = { fulfillmentMethod: method,
+      items: pricedItems,
+      subtotal: this.amount(subtotalCents), shippingFee: this.amount(shippingCents),
+      taxAmount: this.amount(taxCents), total: this.amount(subtotalCents + shippingCents + taxCents) };
+    const quoteHash = createHash('sha256').update(JSON.stringify(quote)).digest('hex');
+    return { ...quote, quoteHash, note: taxSetting === undefined || deliverySetting === undefined
+      ? 'Giá và tồn được kiểm tra lại khi xác nhận. Thuế/phí đang là 0 trong môi trường phát triển; chưa sẵn sàng triển khai.'
+      : 'Giá và tồn được kiểm tra lại khi xác nhận; thuế và phí theo cấu hình cửa hàng.' };
+  }
+
+  async quote(identity: CartIdentity, method: Method) {
+    const id = await this.cartId(identity);
+    if (!id) throw new BadRequestException('Giỏ hàng đang trống.');
+    return this.pricing(await this.lines(id), method);
+  }
+
+  private async holdMinutes(client: PoolClient) {
+    const setting = await client.query<{ setting_value: string }>(`SELECT setting_value
+      FROM system_settings WHERE setting_key='HOLD_TTL_MINUTES'`);
+    const minutes = Number(setting.rows[0]?.setting_value);
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 120) {
+      throw new ConflictException('Cấu hình thời gian giữ hàng không hợp lệ.');
+    }
+    return minutes;
+  }
+
+  private async releaseExpiredForProduct(client: PoolClient, productId: string) {
+    const expired = await client.query<{ id: string; quantity: number; order_id: string }>(`
+      SELECT r.id,r.quantity,oi.order_id FROM inventory_reservations r
+      JOIN order_items oi ON oi.id=r.order_item_id
+      WHERE oi.product_id=$1 AND r.status='HELD' AND r.expires_at<=now()
+      ORDER BY r.id FOR UPDATE OF r`, [productId]);
+    if (expired.rows.length === 0) return;
+    const ids = expired.rows.map((row) => row.id);
+    const released = await client.query<{ quantity: number }>(`
+      UPDATE inventory_reservations SET status='RELEASED',released_at=now()
+      WHERE id=ANY($1::bigint[]) AND status='HELD' RETURNING quantity`, [ids]);
+    const quantity = released.rows.reduce((sum, row) => sum + row.quantity, 0);
+    const inventory = await client.query(`UPDATE inventories SET reserved_quantity=reserved_quantity-$2,
+      version=version+1 WHERE product_id=$1 AND reserved_quantity>=$2`, [productId, quantity]);
+    if (inventory.rowCount !== 1) {
+      throw new ConflictException('Tồn giữ hàng không khớp; cần đối soát trước khi đặt tiếp.');
+    }
+    for (const orderId of new Set(expired.rows.map((row) => row.order_id))) {
+      await client.query(`UPDATE orders SET status='CANCELED',cancel_reason='Hold expired',
+        version=version+1 WHERE id=$1 AND status='PLACED' AND payment_status='UNPAID'
+        AND hold_expires_at<=now() AND NOT EXISTS (
+          SELECT 1 FROM order_items oi JOIN inventory_reservations r
+          ON r.order_item_id=oi.id WHERE oi.order_id=$1 AND r.status='HELD')`, [orderId]);
+    }
+  }
+
+  async releaseExpiredBatch(limit = 50, productId: string | null = null) {
+    const candidates = await this.database.query<{ product_id: string }>(`
+      SELECT DISTINCT oi.product_id FROM inventory_reservations r
+      JOIN order_items oi ON oi.id=r.order_item_id
+      WHERE r.status='HELD' AND r.expires_at<=now()
+        AND ($2::bigint IS NULL OR oi.product_id=$2)
+      ORDER BY oi.product_id LIMIT $1`, [limit, productId]);
+    for (const row of candidates.rows) {
+      await this.transactions.run(async (client) => {
+        await client.query(`SELECT product_id FROM inventories
+          WHERE product_id=$1 FOR UPDATE`, [row.product_id]);
+        await this.releaseExpiredForProduct(client, row.product_id);
+      });
+    }
+    return candidates.rows.length;
+  }
+
+  async place(identity: CartIdentity, input: PlaceOrderDto, key: string) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) {
+      throw new BadRequestException('Cần Idempotency-Key dạng UUID.');
+    }
+    const name = input.receiverName.trim();
+    const phone = input.receiverPhone.trim();
+    const address = input.shippingAddress?.trim() || null;
+    const email = input.receiverEmail?.trim().toLowerCase() || null;
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!name || phoneDigits.length < 8 || phoneDigits.length > 15 ||
+      (input.fulfillmentMethod === 'DELIVERY' && !address) ||
+      (input.fulfillmentMethod === 'PICKUP' && address) ||
+      (input.fulfillmentMethod === 'DELIVERY' && input.paymentPreference !== 'COD') ||
+      (input.fulfillmentMethod === 'PICKUP' && input.paymentPreference !== 'PAY_AT_PICKUP')) {
+      throw new BadRequestException('Thông tin nhận hàng hoặc cách thanh toán không hợp lệ.');
+    }
+    const owner = identity.guest ? `guest:${createHash('sha256').update(identity.token).digest('hex')}`
+      : `customer:${identity.customerId}`;
+    const checkoutKey = `UC11:${createHash('sha256').update(owner).digest('hex').slice(0, 32)}:${key}`;
+    const fingerprint = createHash('sha256').update(JSON.stringify({
+      name, phone, address, email, fulfillmentMethod: input.fulfillmentMethod,
+      paymentPreference: input.paymentPreference, quoteHash: input.quoteHash,
+    })).digest('hex');
+    return this.transactions.run(async (client) => {
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [checkoutKey]);
+      const previous = await client.query<{ id: string; code: string; status: string;
+        payment_status: string; total_amount: string; hold_expires_at: Date;
+        after_json: { fingerprint: string } }>(`SELECT o.id,o.code,o.status,o.payment_status,o.total_amount,
+        o.hold_expires_at,a.after_json FROM orders o JOIN audit_logs a
+        ON a.entity='orders' AND a.entity_id=o.id AND a.action='CHECKOUT_PLACED'
+        WHERE o.checkout_key=$1 LIMIT 1`, [checkoutKey]);
+      if (previous.rows[0]) {
+        if (previous.rows[0].after_json.fingerprint !== fingerprint) {
+          throw new ConflictException('Khóa checkout đã dùng với dữ liệu khác.');
+        }
+        const order = previous.rows[0];
+        return { id: order.id, code: order.code, status: order.status,
+          paymentStatus: order.payment_status, total: order.total_amount,
+          holdExpiresAt: order.hold_expires_at };
+      }
+      const cartId = await this.cartId(identity, client);
+      if (!cartId) throw new BadRequestException('Giỏ hàng đang trống.');
+      await client.query('SELECT id FROM carts WHERE id=$1 FOR UPDATE', [cartId]);
+      const lines = await this.lines(cartId, client);
+      if (lines.length === 0) throw new BadRequestException('Giỏ hàng đang trống.');
+      // The cart and inventory rows are locked in stable product order.
+      for (const line of lines) {
+        const locked = await client.query<Line>(`SELECT p.id,p.sku,p.name,p.list_price AS unit_price,
+          p.status,$2::int AS quantity,
+          (i.quantity_on_hand-i.reserved_quantity-i.quarantine_quantity)::int AS available
+          FROM products p JOIN inventories i ON i.product_id=p.id
+          WHERE p.id=$1 FOR UPDATE OF p,i`, [line.id, line.quantity]);
+        if (!locked.rows[0]) throw new ConflictException('Sản phẩm không còn tồn kho.');
+        Object.assign(line, locked.rows[0]);
+        await this.releaseExpiredForProduct(client, line.id);
+        const available = await client.query<{ available: number }>(`
+          SELECT (quantity_on_hand-reserved_quantity-quarantine_quantity)::int AS available
+          FROM inventories WHERE product_id=$1`, [line.id]);
+        line.available = available.rows[0].available;
+      }
+      const quote = this.pricing(lines, input.fulfillmentMethod);
+      if (quote.quoteHash !== input.quoteHash) {
+        throw new ConflictException('Báo giá đã thay đổi. Vui lòng xác nhận lại.');
+      }
+      const minutes = await this.holdMinutes(client);
+      const expires = await client.query<{ expires_at: Date }>(
+        `SELECT now()+($1::int * interval '1 minute') AS expires_at`, [minutes]);
+      const orderId = (await client.query<{ id: string }>(
+        `SELECT nextval(pg_get_serial_sequence('orders','id'))::text AS id`)).rows[0].id;
+      const code = `ORD${orderId}`;
+      const order = await client.query<{ id: string; hold_expires_at: Date }>(`
+        INSERT INTO orders(id,code,customer_id,channel,status,payment_status,receiver_name,
+          receiver_phone,receiver_email,shipping_address,subtotal,discount_amount,shipping_fee,
+          tax_amount,total_amount,placed_at,checkout_key,fulfillment_method,hold_expires_at)
+        VALUES ($1,$2,$3,'ONLINE','PLACED','UNPAID',$4,$5,$6,$7,$8,0,$9,$10,$11,now(),$12,$13,$14)
+        RETURNING id,hold_expires_at`, [orderId, code, identity.customerId, name, phone, email,
+        address, quote.subtotal, quote.shippingFee, quote.taxAmount, quote.total,
+        checkoutKey, input.fulfillmentMethod, expires.rows[0].expires_at]);
+      for (const [index, line] of lines.entries()) {
+        const item = await client.query<{ id: string }>(`INSERT INTO order_items(order_id,
+          product_id,quantity,unit_price,discount_amount,tax_amount,sku_snapshot,
+          name_snapshot,policy_version) VALUES ($1,$2,$3,$4,0,$5,$6,$7,$8) RETURNING id`,
+        [orderId, line.id, line.quantity, line.unit_price, quote.items[index].taxAmount,
+          line.sku, line.name, null]);
+        await client.query(`UPDATE inventories SET reserved_quantity=reserved_quantity+$2,
+          version=version+1 WHERE product_id=$1`, [line.id, line.quantity]);
+        await client.query(`INSERT INTO inventory_reservations(order_item_id,quantity,status,
+          expires_at,operation_key) VALUES ($1,$2,'HELD',$3,$4)`,
+        [item.rows[0].id, line.quantity, expires.rows[0].expires_at,
+          `${checkoutKey}:${line.id}`]);
+      }
+      await client.query(`INSERT INTO audit_logs(action,entity,entity_id,after_json)
+        VALUES ('CHECKOUT_PLACED','orders',$1,$2::json)`, [orderId,
+        JSON.stringify({ fingerprint, paymentPreference: input.paymentPreference,
+          quoteHash: input.quoteHash })]);
+      await client.query('DELETE FROM cart_items WHERE cart_id=$1', [cartId]);
+      return { id: order.rows[0].id, code, status: 'PLACED', paymentStatus: 'UNPAID',
+        total: quote.total, holdExpiresAt: order.rows[0].hold_expires_at };
+    });
+  }
+}
