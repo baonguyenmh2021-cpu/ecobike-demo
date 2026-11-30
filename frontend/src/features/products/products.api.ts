@@ -1,0 +1,37 @@
+import { getJson } from '../../services/http-client';
+
+export type CatalogItem = {
+  id: number; sku: string; name: string; list_price: number; stock_status: string;
+  primary_image_url: string | null; can_add_to_cart: boolean; product_kind: string;
+};
+export type CatalogPage = { items: CatalogItem[]; meta: {
+  page: number; limit: number; totalItems: number; totalPages: number;
+  hasNext: boolean; hasPrevious: boolean;
+} };
+export type ProductDetail = {
+  sku: string; name: string; listPrice: number; description: string | null;
+  stockStatus: string; canAddToCart: boolean; categoryName: string;
+  brandName: string | null; vehicleTypeName: string | null; color: string | null;
+  warrantyMonths: number | null; batteryWarrantyMonths: number | null;
+  warrantyPolicyVersion: string | null;
+  bicycleSpecs: Record<string, string | number | null> | null;
+  electricSpecs: Record<string, string | number | boolean | null> | null;
+  images: { url: string; alt: string; isPrimary: boolean }[];
+};
+export type Option = { id: string; name: string; children?: Option[] };
+
+export const money = (value: number) => `${new Intl.NumberFormat('vi-VN').format(value)} ₫`;
+export const stockLabel = (value: string) => ({
+  IN_STOCK: 'Còn hàng', LOW_STOCK: 'Sắp hết hàng',
+  OUT_OF_STOCK: 'Hết hàng', UNKNOWN: 'Đang cập nhật',
+}[value] ?? 'Đang cập nhật');
+
+export function fetchCatalog(params: URLSearchParams) {
+  return getJson<CatalogPage>(`/products?${params.toString()}`);
+}
+export function fetchProduct(sku: string) {
+  return getJson<{ data: ProductDetail }>(`/products/${encodeURIComponent(sku)}`);
+}
+export function fetchOptions(path: string) {
+  return getJson<{ data: Option[] }>(path);
+}

@@ -3,6 +3,8 @@ import SystemCheckPage from '../features/health/SystemCheckPage';
 import LoginPage from '../features/auth/LoginPage';
 import AccountPage from '../features/auth/AccountPage';
 import ChangePasswordPage from '../features/auth/ChangePasswordPage';
+import ProductListPage from '../features/products/ProductListPage';
+import ProductDetailPage from '../features/products/ProductDetailPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -11,6 +13,8 @@ export default function AppRouter() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/account" element={<AccountPage />} />
       <Route path="/change-password" element={<ChangePasswordPage />} />
+      <Route path="/products" element={<ProductListPage />} />
+      <Route path="/products/:sku" element={<ProductDetailPage />} />
     </Routes>
   </BrowserRouter>;
 }

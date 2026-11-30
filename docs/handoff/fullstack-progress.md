@@ -9,6 +9,8 @@
 - Batch 01 work in progress: POST `/api/auth/login`, GET `/api/auth/me`, POST `/api/auth/logout`, POST `/api/auth/change-password`; React login, account and change-password pages using those APIs. Commits `e209588` and `bb215c2` pushed. Effective role permissions now resolve through `role_inheritance`; a limited session only exposes UC02/UC03. `SessionGuard` protects `/auth/me`; `SessionGuard` and `PermissionGuard` protect password change. Full build PASS and backend regression 68/68 PASS on the isolated DB. Playwright against FE+BE+isolated PostgreSQL: 3/3 PASS after the permission change; layout measured at 390, 768, 1024, 1440 and 1920px with no horizontal overflow or browser console errors. Login, account and change-password screenshots were inspected.
 - Current branch `codex/toan/03-catalog-reference` starts from the auth checkpoint and adds public read-only `GET /api/categories`, `/api/brands`, and `/api/vehicle-types` for UC04/UC05 dependencies. Categories form a checked tree; only ACTIVE brands are exposed. Full build PASS; backend regression 71/71 PASS on the isolated DB. The corresponding product listing and storefront integration have not been implemented, so UC04/UC05 remain NOT_STARTED.
 
+- Product batch `codex/my/04-products-public`, commit `2e1af05`, draft PR <https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/4> stacks on catalog reference: public list/search/detail APIs and React listing/filter/detail pages. Full build PASS; backend regression 72/72 PASS; Playwright FE+BE+isolated PostgreSQL 5/5 PASS at 390, 768, 1024, 1440 and 1920px. Screenshots inspected. Demo image URLs fail and display a fallback. UC04/05 are IN_PROGRESS; promotion preview, real imagery and complete workflow acceptance remain.
+
 ## Use case status
 
 | UC | Owner | Backend | Frontend | Database | Integration test | E2E | Workflow | Main | Evidence / blocker |
@@ -16,7 +18,8 @@
 | UC01 Login | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Opaque cookie login, failed-attempt blocking and effective permission loading tested; pending verification challenge and broader rate limiting remain. |
 | UC02 Logout | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | CSRF rejection, all-session revocation and idempotent no-cookie logout tested; draft handling remains. |
 | UC03 Change password | Nguyên / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Limited session, scrypt, shared counter, CSRF, revocation and queued notice tested; actual email delivery and browser submit flow remain. |
-| UC04–UC64 | Assigned per source RTM | NOT_STARTED | NOT_STARTED | Baseline present | NOT_STARTED | NOT_STARTED | NOT_STARTED | NOT_STARTED | See `docs/context/BACKEND_TASKS_64UC.csv` locally for per-UC owner and batch. |
+| UC04/05 Public catalog and search | My / Toàn | IN_PROGRESS | IN_PROGRESS | Baseline present | PARTIAL | PARTIAL | NOT_STARTED | NOT_STARTED | Live list/detail/search/filter; promotion preview and full workflow pending. |
+| UC06–UC64 | Assigned per source RTM | NOT_STARTED | NOT_STARTED | Baseline present | NOT_STARTED | NOT_STARTED | NOT_STARTED | NOT_STARTED | See `docs/context/BACKEND_TASKS_64UC.csv` locally. |
 
 No business UC is VERIFIED. Foundation test count does not count as UC completion. The 36 business modules and 16 workflows have not been accepted.
 
