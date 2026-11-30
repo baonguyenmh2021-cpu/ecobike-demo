@@ -1,6 +1,6 @@
 # EcoBike Manager
 
-Monorepo for the EcoBike retail and store management system. The current source contains a tested technical foundation; business use cases are still in development.
+Monorepo for the EcoBike retail and store management system. The tested foundation, partial authentication, and public product discovery are implemented; most business use cases are still in development.
 
 ## Requirements
 
@@ -17,6 +17,8 @@ Run commands from the repository root on Windows with `npm.cmd`.
 4. Run `npm.cmd run dev:backend` and `npm.cmd run dev:frontend` in separate terminals.
 
 The frontend is at <http://127.0.0.1:5175>. Backend health endpoints are <http://127.0.0.1:3000/api/health> and <http://127.0.0.1:3000/api/health/database>. The Vite development server proxies `/api` to the backend.
+
+The storefront home is `/`, the product catalog is `/products`, and the technical connection check is `/system-check`.
 
 ## Verification
 
