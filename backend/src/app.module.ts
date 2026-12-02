@@ -14,6 +14,7 @@ import { PaymentsModule } from './modules/payments/payments.module';
 import { InvoicesModule } from './modules/invoices/invoices.module';
 import { DebtsModule } from './modules/debts/debts.module';
 import { CashModule } from './modules/cash/cash.module';
+import { ShippingModule } from './modules/shipping/shipping.module';
 import { ReconciliationModule } from './modules/reconciliation/reconciliation.module';
 
 @Module({
@@ -35,6 +36,7 @@ import { ReconciliationModule } from './modules/reconciliation/reconciliation.mo
     InvoicesModule,
     DebtsModule,
     CashModule,
+    ShippingModule,
     ReconciliationModule,
   ],
 })
