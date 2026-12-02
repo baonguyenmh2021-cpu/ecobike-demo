@@ -30,7 +30,7 @@
 "UC29","Theo dõi / cảnh báo tồn thấp","my","inventory","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC30","Kiểm kê kho","my","stock-counts","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC31","Lập đơn đặt hàng nhập","my","procurement","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
-"UC32","Theo dõi vận chuyển","my","shipping","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
+"UC32","Theo dõi vận chuyển","nguyen","shipping","IN_PROGRESS","IN_PROGRESS","IN_PROGRESS","NOT_STARTED","TESTED","TESTED","NOT_STARTED","codex/fullstack-integration","a2088c6","N/A - pushed directly to codex/fullstack-integration","Partial inbound, recovery/returns, vehicle/warranty activation and full WF01/WF03 acceptance pending","docs/api/shipping.md; docs/testing/shipping.md; backend/test/shipping.integration.test.cjs; frontend/test/e2e/shipping.spec.ts; backend 106/106; Chrome 1/1; five widths and viewed 390/1440 screenshots; https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/a2088c6"
 "UC33","Tiếp nhận yêu cầu bảo hành","hang","warranties","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC34","Kiểm tra điều kiện bảo hành","hang","warranties","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC35","Lập và xử lý phiếu sửa chữa","hang","repairs","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""

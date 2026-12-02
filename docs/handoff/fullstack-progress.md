@@ -165,4 +165,12 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 
 ## Parallel assignment decision — 2 December 2026
 
-- The user's current direction assigns only UC22 to Nguyên and all other UC IDs to two full-stack Codex agents: My 31, Hằng 32. This supersedes historical owner labels for future work without changing past commit authors. The exact non-overlapping UC partition, module boundaries, order and QA contract are in `docs/handoff/parallel-agent-brief.md`. My and Hằng must use independent worktrees, test databases, ports and draft PRs; the supervisor reviews shared-file changes and integrates sequentially.
+- Historical decision, subsequently superseded: UC22 was assigned to Nguyên and the other UCs to My/Hằng. The user later reassigned all remaining work to the Nguyên session. The old partition remains in `docs/handoff/parallel-agent-brief.md` for history; it does not constrain current implementation ownership.
+
+## Current integrated checkpoint — 2 December 2026
+
+- Current workspace/remote branch: `codex/fullstack-integration`. Finance follow-ups and UC38 lookup are integrated; see `docs/handoff/finance-review-checkpoint.md` for detailed evidence. No final merge to main or production deployment occurred.
+- UC32 shipping implemented in `a2088c6`: source-linked inbound/outbound creation, active carrier/tracking validation, expected-status transitions with proof, failure/retry, idempotency and transactional audit. Actual UC28 issue is checked before outbound creation. Delivered outbound orders stay UNPAID when COD is unconfirmed; shipping does not post cash or restore inventory. Inbound delivery does not create receipt/QC/debt.
+- Backend/frontend builds PASS; sequential PostgreSQL backend regression **106/106 PASS**, zero failures/skips (116905ms). UC32 Chrome E2E **1/1 PASS** after fixing the status-label assertion; five viewport overflow checks pass and 390/1440px screenshots were viewed. The test database was `ecobike_test_codex_nguyen_finance_20261202`; development `ecobike_db` and baseline schema remain untouched.
+- Tracker: **28 IN_PROGRESS**, **36 NOT_STARTED**, **0 VERIFIED**. UC32 remains pending partial inbound, recovery/returns, vehicle/warranty activation and complete WF01/WF03 acceptance. Other UC blockers remain in their tracker rows. Source is integrated for ongoing development, not final acceptance.
+- Next: close shipping-to-vehicle/warranty lifecycle gaps and finish the remaining order, inventory, procurement, aftersales, authorization and reporting UCs, preserving verified slices and adding workflow evidence. Development servers used for the UC32 check have been stopped.
