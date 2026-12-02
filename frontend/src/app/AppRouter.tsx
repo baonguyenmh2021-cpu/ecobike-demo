@@ -39,6 +39,7 @@ import DebtDetailPage from '../features/debts/DebtDetailPage';
 import CashPage from '../features/cash/CashPage';
 import AccountingInvoicesPage from '../features/invoices/AccountingInvoicesPage';
 import ShipmentsPage from '../features/shipping/ShipmentsPage';
+import InventoryAlertsPage from '../features/inventory/InventoryAlertsPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -69,6 +70,7 @@ export default function AppRouter() {
         <Route path="orders" element={<StaffOrdersPage />} />
         <Route path="orders/:id" element={<StaffOrderDetailPage />} />
         <Route path="inventory/reservations" element={<InventoryReservationsPage />} />
+        <Route path="inventory/alerts" element={<InventoryAlertsPage />} />
         <Route path="inventory/reservations/:id" element={<InventoryReservationDetailPage />} />
         <Route path="payments" element={<StaffPaymentsPage />} />
         <Route path="payments/:id" element={<StaffPaymentDetailPage />} />
