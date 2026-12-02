@@ -37,6 +37,18 @@ test('UC40/41 accountant pays a supplier and linked cash is posted once', async 
       if(width===390 || width===1440) await page.screenshot({path:`test-results/debts-${width}.png`,fullPage:true});
     }
     expect(errors).toEqual([]);
+    await page.getByRole('link',{name:'Sổ thu chi',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Sổ thu chi',exact:true})).toBeVisible();
+    const source=(await db.query('SELECT id FROM debt_payments WHERE debt_id=$1',[debt])).rows[0].id;
+    const cashRow=page.getByRole('row').filter({hasText:`DEBT_PAYMENT #${source}`});
+    await expect(cashRow).toHaveCount(1);
+    await expect(cashRow.getByRole('cell',{name:'Chi',exact:true})).toBeVisible();
+    for(const width of [390,768,1024,1440,1920]) {
+      await page.setViewportSize({width,height:900});
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if(width===390 || width===1440) await page.screenshot({path:`test-results/cash-${width}.png`,fullPage:true});
+    }
+    await page.goto('/management/debts');
     await row.getByRole('link',{name:label,exact:true}).click();
     await expect(page.getByRole('heading',{name:'Lịch sử thanh toán'})).toBeVisible();
     await expect(page.getByRole('cell',{name:'demo_accountant',exact:true})).toBeVisible();
