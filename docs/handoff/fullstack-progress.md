@@ -138,5 +138,5 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 
 ## UC28 serial and multi-line follow-up — 2 December 2026
 
-- On `codex/my/28-inventory-issue`, the reservation detail now returns and shows the real vehicle frame number after issue. Accessory lines with an erroneous serial link are rejected. A new integration case proves a two-line order remains `CONFIRMED` until both lines issue.
+- On `codex/my/28-inventory-issue`, commit `252dfa2` is pushed to draft PR [#22](https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/22). The reservation detail now returns and shows the real vehicle frame number after issue. Accessory lines with an erroneous serial link are rejected. A new integration case proves a two-line order remains `CONFIRMED` until both lines issue.
 - Backend and frontend builds pass; isolated PostgreSQL backend regression **98/98 passes**. Targeted live Chrome UC28 E2E **2/2 passes**, including vehicle serial selection, database allocation and inspected 390px/1440px screenshots. Full cross-origin Chrome regression **21/21 passes**. A time-dependent seeded temporary account made the first run fail; its browser test now creates a fresh account only on the verified test DB, with all assertions preserved.
