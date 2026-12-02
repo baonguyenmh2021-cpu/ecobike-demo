@@ -12,6 +12,7 @@ import { FeedbackModule } from './modules/feedback/feedback.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { InvoicesModule } from './modules/invoices/invoices.module';
+import { DebtsModule } from './modules/debts/debts.module';
 import { ReconciliationModule } from './modules/reconciliation/reconciliation.module';
 
 @Module({
@@ -31,6 +32,7 @@ import { ReconciliationModule } from './modules/reconciliation/reconciliation.mo
     InventoryModule,
     PaymentsModule,
     InvoicesModule,
+    DebtsModule,
     ReconciliationModule,
   ],
 })
