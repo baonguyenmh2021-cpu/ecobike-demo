@@ -33,6 +33,7 @@ import StaffRefundDetailPage from '../features/refunds/StaffRefundDetailPage';
 import NewRefundPage from '../features/refunds/NewRefundPage';
 import IssueInvoicePage from '../features/invoices/IssueInvoicePage';
 import InvoiceDetailPage from '../features/invoices/InvoiceDetailPage';
+import ReconciliationPage from '../features/reconciliation/ReconciliationPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -71,6 +72,7 @@ export default function AppRouter() {
         <Route path="refunds/:id" element={<StaffRefundDetailPage />} />
         <Route path="invoices/new" element={<IssueInvoicePage />} />
         <Route path="invoices/:id" element={<InvoiceDetailPage />} />
+        <Route path="reconciliations" element={<ReconciliationPage />} />
       </Route>
     </Routes>
   </BrowserRouter>;
