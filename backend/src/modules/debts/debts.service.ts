@@ -1,5 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { TransactionService } from '../../database/transaction.service';
 import { SessionService } from '../auth/session.service';
@@ -63,13 +62,29 @@ export class DebtsService {
         }
         return { debtPaymentId: prior.rows[0].id, amount: prior.rows[0].amount, changed: false };
       }
-      const debt = await client.query<{ party_type: string; total_amount: string; paid_amount: string; status: string }>(
-        `SELECT party_type,total_amount,paid_amount,status FROM debts WHERE id=$1 FOR UPDATE`, [id]);
+      const debt = await client.query<{ party_type: string; supplier_id:string; source_type:string; source_id:string; total_amount: string; paid_amount: string; status: string }>(
+        `SELECT party_type,supplier_id,source_type,source_id,total_amount,paid_amount,status FROM debts WHERE id=$1 FOR UPDATE`, [id]);
       if (!debt.rows[0]) throw new ConflictException('Không tìm thấy công nợ.');
       if (debt.rows[0].party_type !== 'SUPPLIER') throw new ConflictException('UC41 chỉ thanh toán công nợ nhà cung cấp.');
       const total = parseCents(debt.rows[0].total_amount);
       const paid = parseCents(debt.rows[0].paid_amount);
       const requested = parseCents(amount);
+      const source = debt.rows[0].source_type === 'PURCHASE_ORDER'
+        ? await client.query(`SELECT id FROM purchase_orders WHERE id=$1 AND supplier_id=$2 FOR SHARE`, [debt.rows[0].source_id,debt.rows[0].supplier_id])
+        : debt.rows[0].source_type === 'GOODS_RECEIPT'
+          ? await client.query(`SELECT g.id FROM goods_receipts g JOIN purchase_orders p ON p.id=g.purchase_order_id
+              WHERE g.id=$1 AND p.supplier_id=$2 FOR SHARE OF g,p`,[debt.rows[0].source_id,debt.rows[0].supplier_id])
+          : null;
+      if (!source?.rowCount) throw new ConflictException('Chứng từ nguồn không hợp lệ hoặc không thuộc nhà cung cấp.');
+      const actor = await client.query(`SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' FOR SHARE`,[actorId]);
+      if (!actor.rowCount) throw new ConflictException('Nhân viên không còn hoạt động.');
+      const ledger=await client.query<{paid:string;invalid:number}>(`SELECT COALESCE(sum(p.amount),0)::text AS paid,
+        count(*) FILTER (WHERE c.id IS NULL OR c.source_type<>'DEBT_PAYMENT' OR c.source_id<>p.id
+          OR c.txn_type<>'OUT' OR c.status<>'POSTED' OR c.amount<>p.amount)::int AS invalid
+        FROM debt_payments p LEFT JOIN cash_transactions c ON c.id=p.cash_transaction_id WHERE p.debt_id=$1`,[id]);
+      if (parseCents(ledger.rows[0].paid)!==paid || ledger.rows[0].invalid>0) {
+        throw new ConflictException('Sổ thanh toán và công nợ không khớp; cần đối chiếu trước khi chi tiếp.');
+      }
       if (requested <= 0n || requested > total - paid) throw new ConflictException('Số tiền vượt số dư công nợ.');
       const payment = await client.query<{ id: string }>(
         `INSERT INTO debt_payments(debt_id,amount,paid_by,paid_at) VALUES ($1,$2,$3,now()) RETURNING id`,
@@ -78,7 +93,7 @@ export class DebtsService {
         VALUES ('OUT',$1,now(),$2,'DEBT_PAYMENT',$3,$4,'POSTED',$5)`,
       [amount, input.cashAccount, payment.rows[0].id, operationKey, actorId]);
       const nextPaid = paid + requested;
-      const nextStatus = nextPaid === total ? 'PAID' : 'PARTIAL';
+      const nextStatus = nextPaid === total ? 'PAID' : 'PARTIALLY_PAID';
       await client.query(`UPDATE debts SET paid_amount=$2,status=$3 WHERE id=$1`, [id, amountNumber(nextPaid), nextStatus]);
       const cash = await client.query<{ id: string }>(`SELECT id FROM cash_transactions WHERE operation_key=$1`, [operationKey]);
       await client.query(`UPDATE debt_payments SET cash_transaction_id=$2 WHERE id=$1`, [payment.rows[0].id, cash.rows[0].id]);

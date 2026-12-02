@@ -22,7 +22,12 @@ test('UC40/41 accountant pays a supplier and linked cash is posted once', async 
     const row=page.getByRole('row').filter({hasText:label});
     await row.getByRole('button',{name:'Thanh toán',exact:true}).click();
     await page.getByLabel('Số tiền thanh toán',{exact:true}).fill('125000');
+    const posted=page.waitForResponse(response=>response.url().endsWith(`/api/debts/${debt}/payments`) && response.request().method()==='POST');
     await row.getByRole('button',{name:'Xác nhận',exact:true}).click();
+    const response=await posted;
+    expect(response.status()).toBe(201);
+    expect((await response.json()).changed).toBe(true);
+    await expect(row.getByRole('cell',{name:'PAID',exact:true})).toBeVisible();
     await expect(row.getByRole('button',{name:'Thanh toán',exact:true})).toHaveCount(0);
     const result=(await db.query("SELECT d.paid_amount,d.status,count(c.id)::int cash_count FROM debts d JOIN debt_payments p ON p.debt_id=d.id JOIN cash_transactions c ON c.id=p.cash_transaction_id WHERE d.id=$1 GROUP BY d.id",[debt])).rows[0];
     expect(result).toEqual({paid_amount:'125000.00',status:'PAID',cash_count:1});
