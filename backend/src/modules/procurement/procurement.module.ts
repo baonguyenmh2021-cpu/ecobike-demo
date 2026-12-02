@@ -4,5 +4,6 @@ import { AuthModule } from '../auth/auth.module';
 import { ProcurementController } from './procurement.controller';
 import { ProcurementService } from './procurement.service';
 import { ApprovalsModule } from '../approvals/approvals.module';
-@Module({imports: [DatabaseModule, AuthModule, ApprovalsModule], controllers: [ProcurementController], providers: [ProcurementService]})
+import { PurchaseBudgetModule } from '../settings/purchase-budget.module';
+@Module({imports: [DatabaseModule, AuthModule, ApprovalsModule,PurchaseBudgetModule], controllers: [ProcurementController], providers: [ProcurementService]})
 export class ProcurementModule {}

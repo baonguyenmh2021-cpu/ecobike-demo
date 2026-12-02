@@ -13,3 +13,5 @@ Scope: DRAFT creation, read/list/options, transactional submission and UC50/UC58
 Tests guard local host and `ecobike_test_codex_*`, verify `current_database()` before fixtures and clean only their own supplier/product/PO rows. Immutable audit rows are retained. Config failure tests restore the existing threshold in finally. Test database: `ecobike_test_codex_nguyen_finance_20261202`; no writes to `ecobike_db`, schema changes, reseed, or disabled constraints/triggers.
 
 No approval decisions, external supplier transmission, receipt/QC, debt posting, production activation or complete WF03 acceptance is claimed. Unit/component acceptance and comprehensive accessibility audit remain pending. Status IN_PROGRESS; not VERIFIED.
+
+Follow-up: decision and safe-release evidence is now in docs/testing/purchase-approvals.md, with policy in docs/requirements/purchase-budget-business-rules.md. The paragraph above describes the initial UC31 gate; it does not override the later UC50/58 implementation. Supplier sending, receipt/QC and complete workflow acceptance are still pending.

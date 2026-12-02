@@ -1,0 +1,16 @@
+import {useEffect,useRef,useState} from 'react';import {getSession} from '../auth/auth.api';
+import {readBudget,configureBudget,type MonthlyBudget} from './approvals.api';import BudgetSummary from './BudgetSummary';import '../procurement/procurement.css';
+export default function PurchaseBudgetPage(){
+ const[period,setPeriod]=useState(''),[data,setData]=useState<MonthlyBudget|null>(null),[amount,setAmount]=useState(''),[reason,setReason]=useState('');
+ const[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState(''),[retry,setRetry]=useState(0);
+ const running=useRef(false),operation=useRef<{fingerprint:string;key:string}|null>(null);
+ useEffect(()=>{let active=true;setLoading(true);setError('');setData(null);readBudget(period||'current').then(value=>{if(active){setData(value);setAmount(value.allocated??'');}}).catch(cause=>{if(active)setError(cause instanceof Error?cause.message:'Không thể tải ngân sách.');}).finally(()=>{if(active)setLoading(false)});return()=>{active=false};},[period,retry]);
+ async function save(event:React.FormEvent){event.preventDefault();if(!data||running.current)return;running.current=true;setBusy(true);setError('');setSuccess('');try{
+  const input={amount,expectedAmount:data.state==='INVALID'?'INVALID':data.allocated,reason:reason.trim()},fingerprint=JSON.stringify({period:data.period,...input});if(operation.current?.fingerprint!==fingerprint)operation.current={fingerprint,key:crypto.randomUUID()};const session=await getSession();const result=await configureBudget(data.period,input,session.csrfToken,operation.current.key);setData(result);setSuccess('Đã cập nhật ngân sách và ghi audit.');operation.current=null;
+ }catch(cause){setError(cause instanceof Error?cause.message:'Không thể lưu ngân sách.');}finally{running.current=false;setBusy(false);}}
+ return <main className="management-main purchase-order-page"><h1>Ngân sách nhập hàng tháng</h1><p>Chủ cửa hàng cấu hình từng kỳ. Không tự tạo ngân sách mặc định; thay đổi được ghi audit và không được thấp hơn cam kết.</p>
+  <div className="reconciliation-filters"><label htmlFor="budget-period">Kỳ ngân sách</label><input id="budget-period" type="month" disabled={busy} value={period||data?.period||''} onChange={e=>{setPeriod(e.target.value);setSuccess('');}}/><button disabled={busy||loading} onClick={()=>setRetry(value=>value+1)}>Tải lại</button></div>
+  {loading&&<p role="status">Đang tải ngân sách…</p>}{error&&<p role="alert" className="form-error">{error}</p>}{success&&<p role="status" className="form-success">{success}</p>}
+  {data&&<><BudgetSummary budget={data}/><section className="management-section"><h2>Cấu hình kỳ {data.period}</h2><form className="management-form" onSubmit={save}><label htmlFor="budget-amount">Ngân sách được cấp (₫)</label><input id="budget-amount" inputMode="decimal" required disabled={busy} value={amount} onChange={e=>setAmount(e.target.value)}/><label htmlFor="budget-reason">Lý do cập nhật ngân sách</label><textarea id="budget-reason" minLength={5} maxLength={1000} required disabled={busy} value={reason} onChange={e=>setReason(e.target.value)}/><button className="primary-button" disabled={busy||reason.trim().length<5}>{busy?'Đang lưu…':'Lưu ngân sách tháng'}</button></form></section></>}
+ </main>;
+}

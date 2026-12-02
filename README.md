@@ -38,8 +38,15 @@ and remaining procurement/workflow scope.
 UC31 staff can create purchase order drafts and submit them at
 `/management/purchase-orders`. Submission saves exact prices and routes one
 versioned approval request using `MANAGER_PO_LIMIT`; it does not send the order
-to a supplier. UC50/UC58 decisions and receipt/QC remain pending. See
-`docs/api/procurement.md` and `docs/testing/procurement.md`.
+to a supplier. Managers decide ordinary requests at `/management/purchase-approvals`;
+Owners decide large requests at `/management/large-purchase-approvals` and configure
+each month's allocation at `/management/purchase-budgets`. Both decision paths lock
+the same `PO_MONTHLY_BUDGET:YYYY-MM` setting before committing funds. There is no
+automatic allocation: the development illustration is an explicitly configured
+300,000,000 VND for each intended month. Safe cancellation before sending/receiving
+can release the whole commitment. Supplier sending, receipt/QC and full acceptance
+remain pending. See `docs/api/procurement.md`, `docs/api/purchase-approvals.md` and
+`docs/requirements/purchase-budget-business-rules.md`.
 
 ## Verification
 

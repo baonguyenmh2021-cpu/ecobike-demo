@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsInt, IsString, Matches, Max, Min, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsInt, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 
 class PurchaseLineDto {
   @IsString() @Matches(/^[1-9]\d{0,18}$/) productId!: string;
@@ -13,4 +13,7 @@ export class CreatePurchaseOrderDto {
 }
 export class SubmitPurchaseOrderDto {
   @IsInt() @Min(1) @Max(2147483647) expectedVersion!: number;
+}
+export class CancelApprovedPurchaseOrderDto extends SubmitPurchaseOrderDto {
+  @IsString() @MinLength(5) @MaxLength(1000) reason!:string;
 }

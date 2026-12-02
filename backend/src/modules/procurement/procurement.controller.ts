@@ -3,7 +3,7 @@ import { SessionGuard } from '../auth/session.guard';
 import { PermissionGuard } from '../auth/permission.guard';
 import { Permissions } from '../auth/permissions.decorator';
 import { SessionService } from '../auth/session.service';
-import { CreatePurchaseOrderDto, SubmitPurchaseOrderDto } from './procurement.dto';
+import { CreatePurchaseOrderDto, SubmitPurchaseOrderDto,CancelApprovedPurchaseOrderDto } from './procurement.dto';
 import { ProcurementService, purchaseId } from './procurement.service';
 
 @Controller('purchase-orders')
@@ -21,7 +21,7 @@ export class ProcurementController {
   list(@Query() q: Record<string, string>) {
     const {page = '1', status = ''} = q;
     if (Object.keys(q).some(key => !['page', 'status'].includes(key)) || typeof page !== 'string' || !/^[1-9]\d{0,5}$/.test(page) ||
-      !['', 'DRAFT', 'SUBMITTED', 'APPROVED', 'SENT', 'PARTIALLY_RECEIVED', 'RECEIVED', 'REJECTED', 'CANCELED'].includes(status)) throw new BadRequestException('Bộ lọc không hợp lệ.');
+      !['', 'DRAFT', 'SUBMITTED', 'APPROVED', 'SENT', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CLOSED', 'REJECTED', 'CANCELED'].includes(status)) throw new BadRequestException('Bộ lọc không hợp lệ.');
     return this.procurement.list(Number(page), status);
   }
   @Get(':id') detail(@Param('id') id: string) { return this.procurement.detail(purchaseId(id)); }
@@ -36,5 +36,11 @@ export class ProcurementController {
     @Headers('cookie') cookie: string | undefined, @Headers('x-csrf-token') csrf: string | undefined, @Headers('idempotency-key') key = '') {
     this.sessions.requireCsrf(this.sessions.tokenFromCookie(cookie), csrf);
     return this.procurement.submit(purchaseId(id), body.expectedVersion, key, request.auth.user.id);
+  }
+  @Post(':id/cancel-approved')
+  cancel(@Param('id') id:string,@Body() body:CancelApprovedPurchaseOrderDto,@Req() request:{auth:{user:{id:string}}},
+    @Headers('cookie') cookie:string|undefined,@Headers('x-csrf-token') csrf:string|undefined,@Headers('idempotency-key') key=''){
+    this.sessions.requireCsrf(this.sessions.tokenFromCookie(cookie),csrf);
+    return this.procurement.cancelApproved(purchaseId(id),body.expectedVersion,body.reason,key,request.auth.user.id);
   }
 }

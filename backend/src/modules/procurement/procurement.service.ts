@@ -5,6 +5,7 @@ import { DatabaseService } from '../../database/database.service';
 import { TransactionService } from '../../database/transaction.service';
 import { CreatePurchaseOrderDto } from './procurement.dto';
 import { PurchaseApprovalRequestsService } from '../approvals/purchase-approval-requests.service';
+import { PurchaseBudgetService } from '../settings/purchase-budget.service';
 
 const MAX_MONEY = 999999999999999999n;
 function cents(value: string) { const [whole, fraction = ''] = value.split('.'); return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0')); }
@@ -17,7 +18,7 @@ export function purchaseId(value: string) {
 @Injectable()
 export class ProcurementService {
   constructor(private readonly db: DatabaseService, private readonly tx: TransactionService,
-    private readonly approvals: PurchaseApprovalRequestsService) {}
+    private readonly approvals: PurchaseApprovalRequestsService,private readonly budgets:PurchaseBudgetService) {}
 
   async options(productQuery: string, supplierQuery: string) {
     const [products, suppliers, setting] = await Promise.all([
@@ -65,6 +66,7 @@ export class ProcurementService {
     const operationKey = `UC31:${key.toLowerCase()}`;
     const fingerprint = createHash('sha256').update(JSON.stringify({actor, payload})).digest('hex');
     return this.tx.run(async client => {
+      await client.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [operationKey]);
       const prior = (await client.query<{data: {fingerprint: string; result: unknown}}>(`SELECT after_json AS data FROM audit_logs
         WHERE action='PROCUREMENT_OPERATION' AND after_json->>'operationKey'=$1 ORDER BY id DESC LIMIT 1`, [operationKey])).rows[0];
@@ -123,6 +125,29 @@ export class ProcurementService {
         lines: lines.rows.map(line => ({productId: line.product_id, sku: line.sku, name: line.name, quantity: line.quantity_ordered, unitCost: line.unit_cost}))});
       await client.query("UPDATE purchase_orders SET status='SUBMITTED',version=$2 WHERE id=$1", [id, version]);
       return {id, status: 'SUBMITTED', version, total: money(total), ...approval};
+    });
+  }
+
+  async cancelApproved(id:string,expectedVersion:number,reason:string,key:string,actor:string){
+    reason=reason.trim();if(reason.length<5)throw new BadRequestException('Cần lý do hủy.');
+    return this.operation(key,actor,{action:'CANCEL_APPROVED',id,expectedVersion,reason},async client=>{
+      const po=(await client.query<{status:string;version:number;period:string|null}>(`SELECT status,version,
+        to_char(approved_at AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM') AS period FROM purchase_orders WHERE id=$1 FOR UPDATE`,[id])).rows[0];
+      if(!po)throw new NotFoundException();
+      // SENT requires a supplier cancellation workflow. Partial receipts are never reversed here.
+      if(po.status!=='APPROVED'||po.version!==expectedVersion||!po.period||po.version>=2147483647)throw new ConflictException('Không thể hủy đơn ở trạng thái này.');
+      const budget=await this.budgets.summary(client,po.period,'0.00',true);
+      if(budget.state!=='CONFIGURED')throw new ConflictException('Cần ngân sách hợp lệ để giải phóng cam kết.');
+      const blocked=await client.query(`SELECT 1 WHERE
+        EXISTS(SELECT 1 FROM purchase_order_items WHERE purchase_order_id=$1 AND quantity_received>0)
+        OR EXISTS(SELECT 1 FROM goods_receipts WHERE purchase_order_id=$1)
+        OR EXISTS(SELECT 1 FROM debts WHERE source_type='PURCHASE_ORDER' AND source_id=$1)
+        OR EXISTS(SELECT 1 FROM cash_transactions WHERE source_type='PURCHASE_ORDER' AND source_id=$1)
+        OR EXISTS(SELECT 1 FROM stock_movements WHERE source_type='PURCHASE_ORDER' AND source_id=$1)
+        OR EXISTS(SELECT 1 FROM shipments WHERE purchase_order_id=$1 AND status<>'CANCELED')`,[id]);
+      if(blocked.rowCount)throw new ConflictException('Đơn còn nhận hàng, thanh toán hoặc nghĩa vụ liên quan.');
+      await client.query("UPDATE purchase_orders SET status='CANCELED',version=version+1 WHERE id=$1",[id]);
+      return {id,status:'CANCELED',version:po.version+1,budget:await this.budgets.summary(client,po.period)};
     });
   }
 }

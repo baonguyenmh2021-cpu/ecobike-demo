@@ -6,6 +6,10 @@ import {
 import { ErrorCode } from '../enums/error-code.enum';
 
 const BUSINESS_ERRORS = {
+    [ErrorCode.PURCHASE_BUDGET_MISSING]: {status: HttpStatus.UNPROCESSABLE_ENTITY, message: 'Chưa cấu hình ngân sách nhập hàng cho tháng này.'},
+    [ErrorCode.PURCHASE_BUDGET_INVALID]: {status: HttpStatus.UNPROCESSABLE_ENTITY, message: 'Ngân sách nhập hàng không hợp lệ.'},
+    [ErrorCode.PURCHASE_BUDGET_EXCEEDED]: {status: HttpStatus.CONFLICT, message: 'Giá trị đơn vượt ngân sách nhập hàng còn lại.'},
+    [ErrorCode.PURCHASE_BUDGET_BELOW_COMMITTED]: {status: HttpStatus.CONFLICT, message: 'Không thể giảm ngân sách dưới số tiền đã cam kết.'},
     [ErrorCode.INSUFFICIENT_STOCK]: {
         status: HttpStatus.CONFLICT,
         message: 'Số lượng tồn kho khả dụng không đủ.',

@@ -44,6 +44,9 @@ import StockNotificationsPage from '../features/inventory/StockNotificationsPage
 import PurchaseOrdersPage from '../features/procurement/PurchaseOrdersPage';
 import NewPurchaseOrderPage from '../features/procurement/NewPurchaseOrderPage';
 import PurchaseOrderDetailPage from '../features/procurement/PurchaseOrderDetailPage';
+import PurchaseApprovalsPage from '../features/approvals/PurchaseApprovalsPage';
+import PurchaseApprovalDetailPage from '../features/approvals/PurchaseApprovalDetailPage';
+import PurchaseBudgetPage from '../features/approvals/PurchaseBudgetPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -79,6 +82,11 @@ export default function AppRouter() {
         <Route path="purchase-orders" element={<PurchaseOrdersPage />} />
         <Route path="purchase-orders/new" element={<NewPurchaseOrderPage />} />
         <Route path="purchase-orders/:id" element={<PurchaseOrderDetailPage />} />
+        <Route path="purchase-approvals" element={<PurchaseApprovalsPage />} />
+        <Route path="purchase-approvals/:id" element={<PurchaseApprovalDetailPage />} />
+        <Route path="large-purchase-approvals" element={<PurchaseApprovalsPage large />} />
+        <Route path="large-purchase-approvals/:id" element={<PurchaseApprovalDetailPage large />} />
+        <Route path="purchase-budgets" element={<PurchaseBudgetPage />} />
         <Route path="inventory/reservations/:id" element={<InventoryReservationDetailPage />} />
         <Route path="payments" element={<StaffPaymentsPage />} />
         <Route path="payments/:id" element={<StaffPaymentDetailPage />} />

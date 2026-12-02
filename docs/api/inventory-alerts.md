@@ -20,6 +20,6 @@ Set `INVENTORY_ALERT_WORKER_ENABLED=true` in the intended runtime environment to
 
 ## Remaining scope
 
-UC31 procurement proposal integration and complete WF03 acceptance remain pending. Worker activation in a deployment must be configured for that environment; no production runtime was activated. The UI shows snapshots separately from live stock. No automatic PO/proposal is created. UC29 remains IN_PROGRESS.
+UC29 now links a low-stock SKU hint into UC31 draft creation/submission, followed by the protected UC50/UC58 budget decision paths. Complete WF03 acceptance remains pending. Worker activation in a deployment must be configured for that environment; no production runtime was activated. The UI shows snapshots separately from live stock. No automatic PO/proposal is created. UC29 remains IN_PROGRESS.
 
 The baseline constraints already prevent negative inventory. This change neither alters the 57-table schema nor bypasses constraints.

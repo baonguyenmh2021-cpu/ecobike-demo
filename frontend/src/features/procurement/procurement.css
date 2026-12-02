@@ -7,6 +7,8 @@
 .purchase-order-summary { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px 24px; }
 .purchase-order-summary dt { color: #526457; }
 .purchase-order-summary dd { margin: 0; font-weight: 600; }
+.approval-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 16px; }
+.approval-actions button { padding: 8px 12px; border: 1px solid #c9d4c8; border-radius: 4px; background: #fff; }
 @media (max-width: 620px) {
   .purchase-order-page .reconciliation-filters { grid-template-columns: minmax(0, 1fr); }
   .purchase-order-page .reconciliation-filters button { grid-column: 1; }
