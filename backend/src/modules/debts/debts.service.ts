@@ -33,7 +33,7 @@ export class DebtsService {
         AND ($3::boolean IS NULL OR (d.due_at IS NOT NULL AND d.due_at < now() AND d.total_amount>d.paid_amount)=$3)
         AND d.paid_amount <= d.total_amount
     ), total AS (SELECT count(*)::int AS total_count FROM rows), page AS (
-      SELECT * FROM rows ORDER BY overdue DESC,d.due_at NULLS LAST,d.id DESC LIMIT 20 OFFSET $4
+      SELECT * FROM rows ORDER BY overdue DESC,due_at NULLS LAST,id DESC LIMIT 20 OFFSET $4
     ) SELECT page.*,total.total_count FROM total LEFT JOIN page ON true`,
     [partyType, status, overdue, (page - 1) * 20]);
     return { page, pageSize: 20, total: result.rows[0]?.total_count ?? 0,
@@ -52,10 +52,17 @@ export class DebtsService {
     const amount = input.amount;
     return this.transactions.run(async (client) => {
       const operationKey = `debt-payment:${id}:${key.toLowerCase()}`;
-      const prior = await client.query<{ id: string; amount: string }>(
-        `SELECT id,amount FROM debt_payments WHERE cash_transaction_id IN
-          (SELECT source_id FROM cash_transactions WHERE operation_key=$1)`, [operationKey]);
-      if (prior.rows[0]) return { debtPaymentId: prior.rows[0].id, amount: prior.rows[0].amount, changed: false };
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [operationKey]);
+      const prior = await client.query<{ id: string; amount: string; cash_account: string }>(
+        `SELECT p.id,p.amount,c.cash_account FROM debt_payments p JOIN cash_transactions c
+          ON c.id=p.cash_transaction_id WHERE c.operation_key=$1 AND c.source_type='DEBT_PAYMENT'
+          AND c.source_id=p.id AND p.debt_id=$2`, [operationKey, id]);
+      if (prior.rows[0]) {
+        if (parseCents(prior.rows[0].amount) !== parseCents(amount) || prior.rows[0].cash_account !== input.cashAccount) {
+          throw new ConflictException('Khóa thanh toán đã dùng với dữ liệu khác.');
+        }
+        return { debtPaymentId: prior.rows[0].id, amount: prior.rows[0].amount, changed: false };
+      }
       const debt = await client.query<{ party_type: string; total_amount: string; paid_amount: string; status: string }>(
         `SELECT party_type,total_amount,paid_amount,status FROM debts WHERE id=$1 FOR UPDATE`, [id]);
       if (!debt.rows[0]) throw new ConflictException('Không tìm thấy công nợ.');
@@ -75,6 +82,11 @@ export class DebtsService {
       await client.query(`UPDATE debts SET paid_amount=$2,status=$3 WHERE id=$1`, [id, amountNumber(nextPaid), nextStatus]);
       const cash = await client.query<{ id: string }>(`SELECT id FROM cash_transactions WHERE operation_key=$1`, [operationKey]);
       await client.query(`UPDATE debt_payments SET cash_transaction_id=$2 WHERE id=$1`, [payment.rows[0].id, cash.rows[0].id]);
+      await client.query(`INSERT INTO audit_logs(user_id,action,entity,entity_id,before_json,after_json)
+        VALUES ($1,'SUPPLIER_DEBT_PAID','debts',$2,$3::json,$4::json)`, [actorId,id,
+        JSON.stringify({paidAmount:debt.rows[0].paid_amount,status:debt.rows[0].status}),
+        JSON.stringify({paidAmount:amountNumber(nextPaid),status:nextStatus,
+          debtPaymentId:payment.rows[0].id,cashTransactionId:cash.rows[0].id})]);
       return { debtPaymentId: payment.rows[0].id, amount, status: nextStatus, changed: true };
     });
   }

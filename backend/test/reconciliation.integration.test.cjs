@@ -7,7 +7,7 @@ const { AppModule } = require('../dist/app.module.js');
 const { DatabaseService } = require('../dist/database/database.service.js');
 const { configureHttpApp } = require('../dist/common/bootstrap/configure-http-app.js');
 
-if (!/^ecobike_test_codex_hang_[a-z0-9_]+$/.test(process.env.DB_NAME ?? '') ||
+if (!/^ecobike_test_codex_(hang|nguyen)_[a-z0-9_]+$/.test(process.env.DB_NAME ?? '') ||
   !['127.0.0.1', 'localhost'].includes(process.env.DB_HOST ?? '127.0.0.1')) {
   throw new Error('UC39 tests require a local ecobike_test_codex_hang_* database');
 }

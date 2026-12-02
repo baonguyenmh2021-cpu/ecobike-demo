@@ -5,7 +5,7 @@ import { Pool } from 'pg';
 test('UC39 accountant reconciles a real payment without changing it', async ({ page, request }) => {
   const dbName = process.env.DB_NAME ?? '';
   const dbHost = process.env.DB_HOST ?? '';
-  if (!/^ecobike_test_codex_hang_[a-z0-9_]+$/.test(dbName) ||
+  if (!/^ecobike_test_codex_(hang|nguyen)_[a-z0-9_]+$/.test(dbName) ||
     !['127.0.0.1', 'localhost'].includes(dbHost) || !process.env.DB_PASSWORD) {
     throw new Error('UC39 browser test requires isolated local DB');
   }

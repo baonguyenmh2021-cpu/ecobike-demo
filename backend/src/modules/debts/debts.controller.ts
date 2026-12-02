@@ -12,12 +12,13 @@ export class DebtsController {
   constructor(private readonly debts: DebtsService) {}
 
   @Post(':id/payments')
+  @Permissions('UC41')
   pay(@Param('id') id: string, @Body() input: PayDebtDto,
     @Req() request: { auth: { user: { id: string } } },
     @Headers('cookie') cookie: string | undefined,
     @Headers('x-csrf-token') csrf: string | undefined,
     @Headers('idempotency-key') key: string | undefined) {
-    if (!/^[1-9]\d{0,18}$/.test(id)) throw new BadRequestException('ID công nợ không hợp lệ.');
+    if (!/^[1-9]\d{0,18}$/.test(id) || BigInt(id)>9223372036854775807n) throw new BadRequestException('ID công nợ không hợp lệ.');
     const token = this.debts.tokenFromCookie(cookie);
     if (!token) throw new UnauthorizedException();
     this.debts.requireCsrf(token, csrf);
