@@ -4,6 +4,10 @@ Backend and frontend builds pass. Tests used `ecobike_test_codex_nguyen_finance_
 
 `backend/test/debts.integration.test.cjs` passes 1/1 with real PostgreSQL: list SQL, UC41 permission metadata, simultaneous identical-key requests, conflicting payload, overpayment rollback, decimal amounts, linked cash rows and audit events. It creates a new supplier and purchase source on each run.
 
-The sequential backend regression (`node --test --test-concurrency=1`, with the isolated DB environment) passed 102/103; the single failure was this test reusing a fixed purchase source from an earlier run. The fixture was corrected and the targeted test passed 1/1 afterward. This is not a claim of an uninterrupted 103/103 run. An earlier run was invalidated by a concurrent rebuild of `dist` and is not acceptance evidence.
+Latest sequential backend regression (`node --test --test-concurrency=1`, with the isolated DB environment): **103/103 PASS**, zero failures/skips, 146216ms. Earlier fixture reuse and concurrent rebuild failures were resolved before this clean run. Output is retained locally in ignored `finance-regression.log`.
 
-Browser E2E, screenshots, HTTP-level security coverage and complete WF13 acceptance remain pending. UC40/41 remain IN_PROGRESS.
+Follow-up: the PostgreSQL test now also exercises HTTP anonymous/customer denial, CSRF, invalid keys, invalid amounts, invalid filters and a successful payment through the controller. Targeted HTTP/PostgreSQL run: 1/1 PASS.
+
+Chrome E2E (`debts.spec.ts --workers=1`) passed 1/1, then passed 1/1 again after correcting mobile menu wrapping. The test follows accountant login, the real debt list, payment submission and SQL verification of exactly one linked cash entry. Overflow checks passed at 390/768/1024/1440/1920px. Screenshots at 390px and 1440px were viewed; the corrected 390px screenshot was viewed again. No browser page errors were recorded.
+
+UC40/41 remain IN_PROGRESS pending source-document validation, evidence handling, complete exception-flow coverage and WF13 acceptance.
