@@ -23,6 +23,7 @@ Fixtures configure budgets explicitly through the audited Owner API; missing/inv
 Final gate:
 
 - Backend/frontend builds PASS. Full sequential backend/PostgreSQL **122/122 PASS**, zero failures/skips (151989ms), including the configuration-vs-approval race. After adding the audited malformed-setting repair assertion, targeted UC31 + approvals/budget **10/10 PASS** (21500ms) on unchanged application code.
+- Pre-publish approvals/budget rerun **7/7 PASS** (15455ms) after strengthening the approval/rejection assertion to compare complete inventory and stock/debt/cash/receipt ledger counts. No application code changed after the full gate.
 - After the spacing fix, Chrome stock monitoring + UC31 + UC50/UC58/budget **4/4 PASS** (26.7s). Budget and both approval screens pass all five viewport overflow checks. Initial six 390/1440 screenshots were inspected; final budget-390 and Manager-1440 screenshots were inspected again after the spacing correction. Source stock/debt remains unchanged on decisions, and safe cancellation returns budget usage to its pre-approval amount.
 - Baseline 57 tables, Foundation filter behavior and existing permissions/triggers are preserved. Four explicit budget BusinessException codes are the user-authorized API extension. The Owner can repair invalid configuration via expectedAmount=INVALID with audit and the same commitment floor check.
 
