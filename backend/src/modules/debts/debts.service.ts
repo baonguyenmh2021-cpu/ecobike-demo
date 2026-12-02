@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { TransactionService } from '../../database/transaction.service';
 import { SessionService } from '../auth/session.service';
@@ -18,6 +18,36 @@ export class DebtsService {
 
   tokenFromCookie(cookie: string | undefined) { return this.sessions.tokenFromCookie(cookie); }
   requireCsrf(token: string, csrf: string | undefined) { this.sessions.requireCsrf(token, csrf); }
+
+  async detail(id: string, page: number) {
+    const result=await this.database.query<DebtRow & {payments:unknown[]; payment_count:number;ledger_paid:string;ledger_valid:boolean}>(`
+      SELECT d.*,COALESCE(c.full_name,s.name) AS party_name,
+        d.total_amount-d.paid_amount AS outstanding,
+        (d.due_at IS NOT NULL AND d.due_at<now() AND d.total_amount>d.paid_amount) AS overdue,
+        (SELECT count(*)::int FROM debt_payments WHERE debt_id=d.id) AS payment_count,
+        (SELECT COALESCE(sum(amount),0)::text FROM debt_payments WHERE debt_id=d.id) AS ledger_paid,
+        NOT EXISTS (SELECT 1 FROM debt_payments p LEFT JOIN cash_transactions x ON x.id=p.cash_transaction_id
+          WHERE p.debt_id=d.id AND (x.id IS NULL OR x.source_type<>'DEBT_PAYMENT' OR x.source_id<>p.id
+            OR x.amount<>p.amount OR x.status<>'POSTED'
+            OR x.txn_type<>CASE WHEN d.party_type='SUPPLIER' THEN 'OUT' ELSE 'IN' END)) AS ledger_valid,
+        COALESCE((SELECT json_agg(history ORDER BY history."paidAt" DESC,history.id::bigint DESC) FROM (
+          SELECT p.id::text AS id,p.amount::text AS amount,p.paid_at AS "paidAt",
+            u.username AS "paidBy",x.id::text AS "cashTransactionId",x.cash_account AS "cashAccount",x.status AS "cashStatus"
+          FROM debt_payments p LEFT JOIN users u ON u.id=p.paid_by
+          LEFT JOIN cash_transactions x ON x.id=p.cash_transaction_id
+          WHERE p.debt_id=d.id ORDER BY p.paid_at DESC,p.id DESC LIMIT 20 OFFSET $2
+        ) history),'[]'::json) AS payments
+      FROM debts d LEFT JOIN customers c ON c.id=d.customer_id LEFT JOIN suppliers s ON s.id=d.supplier_id
+      WHERE d.id=$1`,[id,(page-1)*20]);
+    const row=result.rows[0];
+    if (!row) throw new NotFoundException('Không tìm thấy khoản công nợ.');
+    return {id:row.id,partyType:row.party_type,partyName:row.party_name,
+      sourceType:row.source_type,sourceId:row.source_id,dueAt:row.due_at,status:row.status,
+      totalAmount:row.total_amount,paidAmount:row.paid_amount,outstanding:row.outstanding,
+      overdue:row.overdue,ledgerPaid:row.ledger_paid,
+      ledgerConsistent:row.ledger_valid && parseCents(row.ledger_paid)===parseCents(row.paid_amount),
+      page,pageSize:20,total:row.payment_count,payments:row.payments};
+  }
 
   async list(page: number, partyType: string | null, status: string | null, overdue: boolean | null) {
     if (!Number.isInteger(page) || page < 1) throw new BadRequestException('Trang không hợp lệ.');

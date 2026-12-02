@@ -11,6 +11,15 @@ import { PayDebtDto } from './dto/pay-debt.dto';
 export class DebtsController {
   constructor(private readonly debts: DebtsService) {}
 
+  @Get(':id')
+  detail(@Param('id') id: string, @Query() query: Record<string,string|undefined>) {
+    if (!/^[1-9]\d{0,18}$/.test(id) || BigInt(id)>9223372036854775807n) throw new BadRequestException('ID công nợ không hợp lệ.');
+    if (Object.keys(query).some(key=>key!=='page') || (query.page!==undefined && !/^[1-9]\d{0,5}$/.test(query.page))) {
+      throw new BadRequestException('Trang lịch sử không hợp lệ.');
+    }
+    return this.debts.detail(id,Number(query.page??1));
+  }
+
   @Post(':id/payments')
   @Permissions('UC41')
   pay(@Param('id') id: string, @Body() input: PayDebtDto,

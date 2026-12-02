@@ -1,5 +1,14 @@
 import { requestJson } from '../../services/http-client';
 
+export interface DebtDetail {
+  id:string;partyType:string;partyName:string;sourceType:string;sourceId:string;
+  dueAt:string|null;status:string;totalAmount:string;paidAmount:string;outstanding:string;
+  overdue:boolean;ledgerPaid:string;ledgerConsistent:boolean;page:number;pageSize:number;total:number;
+  payments:Array<{id:string;amount:string;paidAt:string;paidBy:string|null;
+    cashTransactionId:string|null;cashAccount:string|null;cashStatus:string|null}>;
+}
+export const getDebt = (id:string,page:number) => requestJson<DebtDetail>(`/debts/${id}?page=${page}`);
+
 export interface Debt { id: string; partyType: 'CUSTOMER'|'SUPPLIER'; partyId: string;
   partyName: string; sourceType: string; sourceId: string; dueAt: string|null;
   totalAmount: string; paidAmount: string; outstanding: string; status: string; overdue: boolean; }

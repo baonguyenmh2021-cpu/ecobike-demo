@@ -30,10 +30,17 @@ test('UC40/41 PostgreSQL ledger, concurrent retries, precision and overpayment r
       assert.equal(response.status,200);return response.headers.get('set-cookie').split(';')[0];
     }
     const customer=await login('demo_user');
+    assert.equal((await fetch(`${base}/debts/${debt}`,{headers:{cookie:customer}})).status,403);
     assert.equal((await fetch(`${base}/debts`,{headers:{cookie:customer}})).status,403);
     assert.equal((await fetch(`${base}/debts/${debt}/payments`,{method:'POST',headers:{cookie:customer,'content-type':'application/json'},body:JSON.stringify({amount:'1',cashAccount:'BANK'})})).status,403);
     const cookie=await login('demo_accountant');
     const session=await (await fetch(`${base}/auth/me`,{headers:{cookie}})).json();
+    assert.equal((await fetch(`${base}/debts/9223372036854775807`,{headers:{cookie}})).status,404);
+    assert.equal((await fetch(`${base}/debts/${debt}?page=0`,{headers:{cookie}})).status,400);
+    assert.equal((await fetch(`${base}/debts/${debt}?secret=1`,{headers:{cookie}})).status,400);
+    const emptyDetail=await (await fetch(`${base}/debts/${debt}`,{headers:{cookie}})).json();
+    assert.equal(emptyDetail.ledgerConsistent,true);
+    assert.deepEqual(emptyDetail.payments,[]);
     for(const query of ['page=0','partyType=UNKNOWN','overdue=maybe','unexpected=1']) {
       assert.equal((await fetch(`${base}/debts?${query}`,{headers:{cookie}})).status,400);
     }
@@ -49,6 +56,7 @@ test('UC40/41 PostgreSQL ledger, concurrent retries, precision and overpayment r
     assert.deepEqual(results.map(row=>row.changed).sort(),[false,true]);
     assert.equal((await db.query('SELECT status FROM debts WHERE id=$1',[debt])).rows[0].status,'PARTIALLY_PAID');
     await db.query('UPDATE debts SET paid_amount=40.26 WHERE id=$1',[debt]);
+    assert.equal((await service.detail(debt,1)).ledgerConsistent,false);
     await assert.rejects(service.pay(debt,{...input,amount:'1'},randomUUID(),actor),error=>error.status===409);
     await db.query('UPDATE debts SET paid_amount=40.25 WHERE id=$1',[debt]);
     await db.query('UPDATE debts SET source_id=9223372036854775807 WHERE id=$1',[debt]);
@@ -72,6 +80,13 @@ test('UC40/41 PostgreSQL ledger, concurrent retries, precision and overpayment r
     assert.deepEqual(row,{paid_amount:'100.55',status:'PAID'});
     const cash=(await db.query("SELECT count(*)::int n,sum(c.amount)::text total FROM cash_transactions c JOIN debt_payments p ON p.id=c.source_id AND c.source_type='DEBT_PAYMENT' AND p.cash_transaction_id=c.id WHERE p.debt_id=$1",[debt])).rows[0];
     assert.deepEqual(cash,{n:2,total:'100.55'});
+    const history=await (await fetch(`${base}/debts/${debt}`,{headers:{cookie}})).json();
+    assert.equal(history.total,2);assert.equal(history.ledgerConsistent,true);
+    assert.equal(history.ledgerPaid,'100.55');
+    assert.equal(history.payments[0].amount,'60.30');
+    assert.equal(history.payments[0].paidBy,'demo_accountant');
+    assert.equal(history.payments[0].cashStatus,'POSTED');
+    assert.equal((await service.detail(debt,2)).payments.length,0);
     assert.equal((await db.query("SELECT count(*)::int n FROM audit_logs WHERE entity='debts' AND entity_id=$1 AND action='SUPPLIER_DEBT_PAID'",[debt])).rows[0].n,2);
   } finally {await app.close();}
 });

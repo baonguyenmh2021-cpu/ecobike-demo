@@ -37,5 +37,16 @@ test('UC40/41 accountant pays a supplier and linked cash is posted once', async 
       if(width===390 || width===1440) await page.screenshot({path:`test-results/debts-${width}.png`,fullPage:true});
     }
     expect(errors).toEqual([]);
+    await row.getByRole('link',{name:label,exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Lịch sử thanh toán'})).toBeVisible();
+    await expect(page.getByRole('cell',{name:'demo_accountant',exact:true})).toBeVisible();
+    await expect(page.getByRole('cell',{name:'BANK',exact:true})).toBeVisible();
+    await expect(page.getByRole('cell').filter({hasText:'POSTED'})).toHaveCount(1);
+    for(const width of [390,768,1024,1440,1920]) {
+      await page.setViewportSize({width,height:900});
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if(width===390 || width===1440) await page.screenshot({path:`test-results/debt-history-${width}.png`,fullPage:true});
+    }
+    expect(errors).toEqual([]);
   } finally {await db.end();}
 });
