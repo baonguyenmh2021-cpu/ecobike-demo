@@ -63,12 +63,25 @@ test('UC22 issues one immutable original and one linked return adjustment', asyn
       WHERE id=$1`, [orderId]);
     assert.equal((await post(randomUUID(), originalBody)).status, 409);
     await db.query(`UPDATE orders SET payment_status='PAID' WHERE id=$1`, [orderId]);
+    // Simulate an imported invoice whose printed code belongs to a future ID.
+    const importedOrder=(await db.query(`INSERT INTO orders(code,channel,status,payment_status,receiver_name,receiver_phone,
+      subtotal,total_amount,placed_at,fulfillment_method) VALUES ($1,'ONLINE','COMPLETED','PAID','Imported buyer','0900000001',1,1,now(),'PICKUP') RETURNING id`,
+    [`IMPORT${randomUUID().replaceAll('-','').slice(0,12)}`])).rows[0].id;
+    let reservedId,collisionCode;
+    do {
+      reservedId=(await db.query("SELECT nextval(pg_get_serial_sequence('invoices','id'))::text AS id")).rows[0].id;
+      collisionCode=`INV${BigInt(reservedId)+1n}`;
+    } while((await db.query('SELECT 1 FROM invoices WHERE code=$1',[collisionCode])).rowCount);
+    await db.query(`INSERT INTO invoices(id,code,order_id,invoice_type,total_amount,issued_at,status)
+      VALUES ($1,$2,$3,'ORIGINAL',1,now(),'ISSUED')`,[reservedId,collisionCode,importedOrder]);
     const [first, retry] = await Promise.all([post(key, originalBody),
       post(key, originalBody)]);
     assert.equal(first.status, 201); assert.equal(retry.status, 201);
     const created = [await first.json(), await retry.json()];
     assert.deepEqual(created.map((result) => result.changed).sort(), [false, true]);
     const invoice = created[0].invoice;
+    assert.notEqual(invoice.code,collisionCode);
+    assert.equal((await db.query('SELECT code FROM invoices WHERE id=$1',[reservedId])).rows[0].code,collisionCode);
     assert.equal(invoice.invoiceType, 'ORIGINAL');
     assert.equal(Number(invoice.totalAmount), 300);
     assert.equal((await post(key, { ...originalBody,

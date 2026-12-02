@@ -74,5 +74,21 @@ test('UC22 sales issues original and linked adjustment without changing the orig
         parent_invoice_id: original.rows[0].id },
     ]);
     expect(errors).toEqual([]);
+    expect((await page.request.post('/api/auth/login',{data:{identifier:'demo_accountant',password:'Demo@1234'}})).ok()).toBeTruthy();
+    await page.goto('/management/accounting/invoices');
+    await page.getByLabel('Mã chứng từ hoặc đơn hàng').fill(code);
+    await page.getByRole('button',{name:'Tìm kiếm',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'2 chứng từ',exact:true})).toBeVisible();
+    for(const width of [390,768,1024,1440,1920]) {
+      await page.setViewportSize({width,height:900});
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if(width===390 || width===1440) await page.screenshot({path:`test-results/accounting-invoices-${width}.png`,fullPage:true});
+    }
+    const adjusted=page.getByRole('row').filter({hasText:'Điều chỉnh'});
+    await adjusted.getByRole('link').first().click();
+    await expect(page.getByRole('button',{name:'In chứng từ'})).toBeVisible();
+    await page.getByRole('link',{name:`#${original.rows[0].id}`,exact:true}).click();
+    await expect(page.getByText('BROWSER-INVOICE')).toBeVisible();
+    expect(errors).toEqual([]);
   } finally { await pool.end(); }
 });

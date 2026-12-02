@@ -17,6 +17,25 @@ export class InvoicesService {
   constructor(private readonly database: DatabaseService,
     private readonly transactions: TransactionService) {}
 
+  async list(page:number,search:string,type:string|null) {
+    const result=await this.database.query<{total:number;invoices:unknown[]}>(`
+      WITH filtered AS (
+        SELECT i.id,i.code,i.order_id,COALESCE(i.snapshot->'order'->>'code',i.snapshot->>'orderCode',o.code) AS order_code,
+          i.invoice_type,i.parent_invoice_id,i.total_amount,i.vat_amount,i.discount_amount,i.issued_at,i.status
+        FROM invoices i JOIN orders o ON o.id=i.order_id WHERE i.status='ISSUED'
+          AND ($1::text IS NULL OR i.invoice_type=$1)
+          AND ($2::text='' OR strpos(lower(i.code),lower($2))>0 OR
+            strpos(lower(COALESCE(i.snapshot->'order'->>'code',i.snapshot->>'orderCode',o.code)),lower($2))>0)
+      ) SELECT (SELECT count(*)::int FROM filtered) AS total,
+        COALESCE((SELECT json_agg(p ORDER BY p."issuedAt" DESC NULLS LAST,p.id::bigint DESC) FROM (
+          SELECT id::text AS id,code,order_id::text AS "orderId",order_code AS "orderCode",
+            invoice_type AS "invoiceType",parent_invoice_id::text AS "parentInvoiceId",total_amount::text AS "totalAmount",
+            vat_amount::text AS "vatAmount",discount_amount::text AS "discountAmount",issued_at AS "issuedAt",status
+          FROM filtered ORDER BY issued_at DESC NULLS LAST,id DESC LIMIT 20 OFFSET $3
+        ) p),'[]'::json) AS invoices`,[type,search,(page-1)*20]);
+    return {...result.rows[0],page,pageSize:20};
+  }
+
   async detail(id: string) {
     const result = await this.database.query<InvoiceRow>(`SELECT id,code,order_id,
       invoice_type,parent_invoice_id,vat_amount,total_amount,discount_amount,
@@ -150,9 +169,15 @@ export class InvoicesService {
           originalInvoiceId: parentId, returnRequestId: request.id,
           return: request, operationKey, fingerprint };
       }
-      const invoiceId = (await client.query<{ id: string }>(`
-        SELECT nextval(pg_get_serial_sequence('invoices','id'))::text AS id`)).rows[0].id;
-      const code = `INV${invoiceId}`;
+      // Imported/seeded codes need not match their row IDs. Reserve another
+      // sequence value when its printable code is already in use.
+      let invoiceId: string;
+      let code: string;
+      do {
+        invoiceId = (await client.query<{ id: string }>(`
+          SELECT nextval(pg_get_serial_sequence('invoices','id'))::text AS id`)).rows[0].id;
+        code = `INV${invoiceId}`;
+      } while ((await client.query('SELECT 1 FROM invoices WHERE code=$1',[code])).rowCount);
       const issued = await client.query<InvoiceRow>(`INSERT INTO invoices(id,code,
         order_id,invoice_type,parent_invoice_id,vat_amount,total_amount,
         discount_amount,issued_at,status,snapshot)

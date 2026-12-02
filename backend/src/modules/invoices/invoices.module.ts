@@ -3,7 +3,8 @@ import { DatabaseModule } from '../../database/database.module';
 import { AuthModule } from '../auth/auth.module';
 import { InvoicesController } from './invoices.controller';
 import { InvoicesService } from './invoices.service';
+import { AccountingInvoicesController } from './accounting-invoices.controller';
 
 @Module({ imports: [DatabaseModule, AuthModule],
-  controllers: [InvoicesController], providers: [InvoicesService] })
+  controllers: [InvoicesController,AccountingInvoicesController], providers: [InvoicesService] })
 export class InvoicesModule {}

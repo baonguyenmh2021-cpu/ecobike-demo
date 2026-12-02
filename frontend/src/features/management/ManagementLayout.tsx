@@ -18,7 +18,7 @@ export default function ManagementLayout() {
         !value.permissions.includes('UC20') && !value.permissions.includes('UC28') &&
         !value.permissions.includes('UC12') && !value.permissions.includes('UC42') &&
         !value.permissions.includes('UC22') && !value.permissions.includes('UC39') &&
-        !value.permissions.includes('UC40') && !value.permissions.includes('UC43')) {
+        !value.permissions.includes('UC40') && !value.permissions.includes('UC43') && !value.permissions.includes('UC38')) {
         setError('Tài khoản không có quyền truy cập quản lý.'); return;
       }
       setSession(value);
@@ -36,6 +36,8 @@ export default function ManagementLayout() {
       <Link className="brand" to="/">ECOBIKE<span> / ÁI NGHĨA</span></Link>
       <p className="management-nav-label">Vận hành cửa hàng</p>
       <nav aria-label="Quản lý">
+        {session?.permissions.includes('UC38') && <NavLink to="/management/accounting/invoices"
+          className={({isActive})=>isActive?'active':''}>Hóa đơn</NavLink>}
         {session?.permissions.includes('UC43') && <NavLink to="/management/cash"
           className={({isActive})=>isActive?'active':''}>Sổ thu chi</NavLink>}
         {session?.permissions.includes('UC24') && <NavLink to="/management/customers"

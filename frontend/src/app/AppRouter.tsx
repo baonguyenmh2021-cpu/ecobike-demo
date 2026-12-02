@@ -37,6 +37,7 @@ import ReconciliationPage from '../features/reconciliation/ReconciliationPage';
 import DebtsPage from '../features/debts/DebtsPage';
 import DebtDetailPage from '../features/debts/DebtDetailPage';
 import CashPage from '../features/cash/CashPage';
+import AccountingInvoicesPage from '../features/invoices/AccountingInvoicesPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -79,6 +80,8 @@ export default function AppRouter() {
         <Route path="debts" element={<DebtsPage />} />
         <Route path="debts/:id" element={<DebtDetailPage />} />
         <Route path="cash" element={<CashPage />} />
+        <Route path="accounting/invoices" element={<AccountingInvoicesPage />} />
+        <Route path="accounting/invoices/:id" element={<InvoiceDetailPage accounting />} />
       </Route>
     </Routes>
   </BrowserRouter>;
