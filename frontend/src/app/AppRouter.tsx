@@ -40,6 +40,7 @@ import CashPage from '../features/cash/CashPage';
 import AccountingInvoicesPage from '../features/invoices/AccountingInvoicesPage';
 import ShipmentsPage from '../features/shipping/ShipmentsPage';
 import InventoryAlertsPage from '../features/inventory/InventoryAlertsPage';
+import StockNotificationsPage from '../features/inventory/StockNotificationsPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -71,6 +72,7 @@ export default function AppRouter() {
         <Route path="orders/:id" element={<StaffOrderDetailPage />} />
         <Route path="inventory/reservations" element={<InventoryReservationsPage />} />
         <Route path="inventory/alerts" element={<InventoryAlertsPage />} />
+        <Route path="inventory/alerts/notifications" element={<StockNotificationsPage />} />
         <Route path="inventory/reservations/:id" element={<InventoryReservationDetailPage />} />
         <Route path="payments" element={<StaffPaymentsPage />} />
         <Route path="payments/:id" element={<StaffPaymentDetailPage />} />

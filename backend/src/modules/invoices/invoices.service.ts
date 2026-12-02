@@ -31,7 +31,7 @@ export class InvoicesService {
           SELECT id::text AS id,code,order_id::text AS "orderId",order_code AS "orderCode",
             invoice_type AS "invoiceType",parent_invoice_id::text AS "parentInvoiceId",total_amount::text AS "totalAmount",
             vat_amount::text AS "vatAmount",discount_amount::text AS "discountAmount",issued_at AS "issuedAt",status
-          FROM filtered ORDER BY issued_at DESC NULLS LAST,id DESC LIMIT 20 OFFSET $3
+          FROM filtered ORDER BY issued_at DESC NULLS LAST,filtered.id DESC LIMIT 20 OFFSET $3
         ) p),'[]'::json) AS invoices`,[type,search,(page-1)*20]);
     return {...result.rows[0],page,pageSize:20};
   }

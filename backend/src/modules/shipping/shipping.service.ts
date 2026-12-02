@@ -18,7 +18,7 @@ export class ShippingService {
         SELECT id::text AS id,shipment_type AS "shipmentType",COALESCE(order_id,purchase_order_id)::text AS "sourceId",
           source_code AS "sourceCode",carrier_name AS "carrierName",tracking_code AS "trackingCode",status,
           delivered_at AS "deliveredAt",cod_collected::text AS "codCollected",proof_url AS "proofUrl",failure_reason AS "failureReason"
-        FROM filtered ORDER BY id DESC LIMIT 20 OFFSET $2) r),'[]'::json) AS shipments,
+        FROM filtered ORDER BY filtered.id DESC LIMIT 20 OFFSET $2) r),'[]'::json) AS shipments,
       COALESCE((SELECT json_agg(c ORDER BY c.name,c.id) FROM (SELECT id::text AS id,name FROM carriers WHERE status='ACTIVE') c),'[]'::json) AS carriers`,[status,(page-1)*20]);
     return {...result.rows[0],page,pageSize:20};
   }

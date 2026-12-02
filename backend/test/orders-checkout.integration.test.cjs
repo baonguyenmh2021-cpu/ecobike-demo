@@ -35,7 +35,7 @@ test('UC11 locks the last item, holds once and replays the same checkout key', a
     assert.equal(fixture.rowCount, 1);
     const productId = fixture.rows[0].id;
     await db.query(`INSERT INTO inventories(product_id,quantity_on_hand,reserved_quantity,
-      quarantine_quantity) VALUES ($1,1,0,0)`, [productId]);
+      quarantine_quantity,min_quantity) VALUES ($1,1,0,0,1)`, [productId]);
     const cart = async () => {
       const opened = await fetch(`${base}/carts`);
       const cookie = (opened.headers.get('set-cookie') ?? '').split(';')[0];
@@ -136,6 +136,9 @@ test('UC11 locks the last item, holds once and replays the same checkout key', a
     const final = await db.query(`SELECT reserved_quantity FROM inventories
       WHERE product_id=$1`, [productId]);
     assert.equal(final.rows[0].reserved_quantity, 1);
+    const alertsBeforeSweep = await db.query("SELECT id,status FROM notifications WHERE channel='INVENTORY' AND recipient=$1", [productId]);
+    assert.equal(alertsBeforeSweep.rows.length, 1, 'Replacing an expired hold in one transaction must not open another low-stock episode');
+    assert.equal(alertsBeforeSweep.rows[0].status, 'OPEN');
     await db.query(`UPDATE inventory_reservations SET created_at=now()-interval '2 minutes',
       expires_at=now()-interval '1 minute' WHERE order_item_id IN (
       SELECT id FROM order_items WHERE order_id=$1)`, [nextOrder.id]);
@@ -146,6 +149,8 @@ test('UC11 locks the last item, holds once and replays the same checkout key', a
     assert.equal(await sweeper.releaseExpiredBatch(5, productId), 0);
     assert.equal((await db.query(`SELECT reserved_quantity FROM inventories
       WHERE product_id=$1`, [productId])).rows[0].reserved_quantity, 0);
+    const recoveredAlert = await db.query('SELECT status FROM notifications WHERE id=$1', [alertsBeforeSweep.rows[0].id]);
+    assert.equal(recoveredAlert.rows[0].status, 'RESOLVED');
   } finally {
     if (priorTax === undefined) delete process.env.CHECKOUT_TAX_RATE_PERCENT;
     else process.env.CHECKOUT_TAX_RATE_PERCENT = priorTax;

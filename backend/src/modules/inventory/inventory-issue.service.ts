@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable,
   NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 import { TransactionService } from '../../database/transaction.service';
+import { StockNotificationsService } from '../notifications/stock-notifications.service';
 
 interface Reservation {
   id: string; status: string; quantity: number; order_item_id: string;
@@ -15,7 +16,8 @@ interface Reservation {
 @Injectable()
 export class InventoryIssueService {
   constructor(private readonly database: DatabaseService,
-    private readonly transactions: TransactionService) {}
+    private readonly transactions: TransactionService,
+    private readonly notifications: StockNotificationsService) {}
 
   async list(page: number) {
     const result = await this.database.query<Reservation & { total_count: number }>(`
@@ -134,6 +136,7 @@ export class InventoryIssueService {
         WHERE product_id=$1 AND quantity_on_hand>=$2 AND reserved_quantity>=$2`,
       [row.product_id, row.quantity]);
       if (inventory.rowCount !== 1) throw new ConflictException('Tồn kho và giữ hàng không khớp.');
+      await this.notifications.sync(client, row.product_id);
       if (selectedVehicle) {
         await client.query(`UPDATE vehicle_units SET status='ALLOCATED',
           reserved_order_id=$2 WHERE id=$1`, [selectedVehicle, row.order_id]);

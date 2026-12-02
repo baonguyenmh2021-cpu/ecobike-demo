@@ -22,7 +22,7 @@ export class CashService {
           SELECT id::text AS id,direction,amount::text AS amount,txn_date AS "occurredAt",cash_account AS account,
             source_type AS "sourceType",source_id::text AS "sourceId",status,
             reversal_of_id::text AS "reversalOfId",created_by AS "createdBy"
-          FROM filtered ORDER BY txn_date DESC,id DESC LIMIT 20 OFFSET $5
+          FROM filtered ORDER BY txn_date DESC,filtered.id DESC LIMIT 20 OFFSET $5
         ) p),'[]'::json) AS entries FROM totals`,[account,direction,from,to,(page-1)*20]);
     return {...result.rows[0],page,pageSize:20};
   }

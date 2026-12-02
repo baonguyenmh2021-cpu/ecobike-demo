@@ -29,7 +29,7 @@ export class InventoryAlertsService {
           SELECT id::text AS id,sku,name,quantity_on_hand AS "onHand",reserved_quantity AS reserved,
             quarantine_quantity AS quarantine,min_quantity AS minimum,available::text AS available,state,
             CASE WHEN state='LOW' THEN (min_quantity-available)::text ELSE NULL END AS shortfall
-          FROM filtered ORDER BY id DESC LIMIT 20 OFFSET $3
+          FROM filtered ORDER BY filtered.id DESC LIMIT 20 OFFSET $3
         ) row),'[]'::json) AS entries FROM filtered`, [search, state, (page - 1) * 20]);
     return { ...result.rows[0], page, pageSize: 20 };
   }

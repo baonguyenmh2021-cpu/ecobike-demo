@@ -9,8 +9,9 @@ import { OrderHistoryController } from './order-history.controller';
 import { OrderCancellationService } from './order-cancellation.service';
 import { StaffOrdersController } from './staff-orders.controller';
 import { StaffOrdersService } from './staff-orders.service';
+import { NotificationsModule } from '../notifications/notifications.module';
 
-@Module({ imports: [DatabaseModule, CartsModule, AuthModule],
+@Module({ imports: [DatabaseModule, CartsModule, AuthModule, NotificationsModule],
   controllers: [OrdersController, OrderHistoryController, StaffOrdersController],
   providers: [OrdersService, OrderTrackingService, OrderCancellationService,
     StaffOrdersService],

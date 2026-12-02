@@ -1,11 +1,13 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { TransactionService } from '../../database/transaction.service';
 import { OrderTrackingService } from './order-tracking.service';
+import { StockNotificationsService } from '../notifications/stock-notifications.service';
 
 @Injectable()
 export class OrderCancellationService {
   constructor(private readonly transactions: TransactionService,
-    private readonly tracking: OrderTrackingService) {}
+    private readonly tracking: OrderTrackingService,
+    private readonly notifications: StockNotificationsService) {}
 
   async cancel(code: string, cookie: string | undefined, csrf: string | undefined,
     reason: string) {
@@ -57,6 +59,7 @@ export class OrderCancellationService {
           WHERE product_id=$1 AND reserved_quantity>=$2`,
         [item.product_id, item.quantity]);
         if (inventory.rowCount !== 1) throw new ConflictException('Số lượng giữ kho không khớp.');
+        await this.notifications.sync(client, item.product_id);
       }
       if (units.rows.length && !reservation.rows.length) {
         throw new ConflictException('Xe đã gán nhưng thiếu giữ kho; cần đối soát.');

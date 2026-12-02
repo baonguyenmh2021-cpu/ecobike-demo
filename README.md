@@ -26,6 +26,15 @@ OTP email requires a stable `OTP_SECRET` and a configured SMTP worker; the local
 example keeps the worker disabled. See `docs/architecture/deployment.md` for
 the Render, Neon and static frontend configuration checkpoint.
 
+Warehouse staff with UC29 permission can review live stock at
+`/management/inventory/alerts` and recorded episodes at
+`/management/inventory/alerts/notifications`. Existing checkout, issue,
+cancellation and expiry flows record internal stock alerts transactionally.
+Set `INVENTORY_ALERT_WORKER_ENABLED=true` in the intended environment to enable
+periodic reconciliation; the example leaves it disabled. No SMTP is needed for
+this internal channel. See `docs/api/inventory-alerts.md` for episode semantics
+and remaining procurement/workflow scope.
+
 ## Verification
 
 Run `npm.cmd run build` and `npm.cmd run test:backend` from the repository root. The backend test command builds the backend before running Node's test runner. Set `DB_NAME` to a separate local database named `ecobike_test_codex_*` before running the backend tests; the transaction test enforces this and never uses the populated development database. See `docs/testing/auth.md` for the browser test setup.

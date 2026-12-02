@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { requestJson } from '../../services/http-client';
 
 interface StockAlert {
@@ -23,6 +24,7 @@ export default function InventoryAlertsPage() {
   }, [page, state, search, retry]);
   return <main className="management-main"><h1>Cảnh báo tồn kho</h1>
     <p>Tồn khả dụng = tồn thực tế − đang giữ − cách ly. Ngưỡng nội bộ áp dụng riêng cho từng SKU.</p>
+    <Link to="/management/inventory/alerts/notifications">Lịch sử cảnh báo tồn thấp</Link>
     <section className="management-section"><form className="reconciliation-filters" onSubmit={event => {
       event.preventDefault(); setPage(1); setSearch(draft.trim());
     }}>

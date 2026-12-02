@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 
 test('UC11 guest confirms a quote and creates one held unpaid order', async ({ page, request }) => {
+  test.setTimeout(60_000);
   const dbName = process.env.DB_NAME ?? '';
   const dbHost = process.env.DB_HOST ?? '';
   if (!/^ecobike_test_codex_[a-z0-9_]+$/.test(dbName) ||
@@ -28,7 +29,7 @@ test('UC11 guest confirms a quote and creates one held unpaid order', async ({ p
       FROM products WHERE status='ACTIVE' ORDER BY id LIMIT 1 RETURNING id`, [sku]);
     expect(product.rowCount).toBe(1);
     await pool.query(`INSERT INTO inventories(product_id,quantity_on_hand,reserved_quantity,
-      quarantine_quantity) VALUES ($1,2,0,0)`, [product.rows[0].id]);
+      quarantine_quantity,min_quantity) VALUES ($1,2,0,0,2)`, [product.rows[0].id]);
     await page.goto(`/products/${sku}`);
     await page.getByRole('button', { name: 'Thêm vào giỏ' }).click();
     await expect(page.getByRole('status')).toContainText('Đã thêm vào giỏ');
@@ -65,6 +66,22 @@ test('UC11 guest confirms a quote and creates one held unpaid order', async ({ p
     expect(order.rows[0]).toMatchObject({ status: 'PLACED', payment_status: 'UNPAID',
       reserved_quantity: 1, hold_status: 'HELD' });
     expect(order.rows[0].receiver_email).toMatch(/@example\.test$/);
+    const notifications = await pool.query("SELECT status,body FROM notifications WHERE channel='INVENTORY' AND recipient=$1", [product.rows[0].id]);
+    expect(notifications.rows).toHaveLength(1);
+    expect(notifications.rows[0].status).toBe('OPEN');
+    expect(JSON.parse(notifications.rows[0].body).available).toBe('1');
+    expect((await page.request.post('/api/auth/login', {data: {identifier: 'demo_warehouse', password: 'Demo@1234'}})).ok()).toBeTruthy();
+    await page.goto('/management/inventory/alerts');
+    await page.getByRole('link', {name: 'Lịch sử cảnh báo tồn thấp', exact: true}).click();
+    await page.getByLabel('Trạng thái cảnh báo', {exact: true}).selectOption('OPEN');
+    const notice = page.getByRole('row').filter({hasText: sku});
+    await expect(notice).toHaveCount(1);
+    await expect(notice.getByRole('cell', {name: 'Đang cảnh báo', exact: true})).toBeVisible();
+    for (const width of [390,768,1024,1440,1920]) {
+      await page.setViewportSize({width,height:900});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if (width===390 || width===1440) await page.screenshot({path:`test-results/stock-notifications-${width}.png`,fullPage:true});
+    }
     expect(errors).toEqual([]);
   } finally { await pool.end(); }
 });

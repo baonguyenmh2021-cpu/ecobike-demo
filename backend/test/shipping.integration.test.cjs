@@ -58,6 +58,8 @@ test('UC32 links real UC28 issue to shipping, handles failure/retry and leaves C
     assert.equal((await db.query('SELECT count(*)::int n FROM goods_receipts WHERE purchase_order_id=$1',[po])).rows[0].n,0);
     assert.deepEqual((await db.query('SELECT quantity_on_hand,reserved_quantity FROM inventories WHERE product_id=$1',[product])).rows[0],stock);
     const listing=await (await fetch(`${base}/shipments?status=DELIVERED`,{headers:{cookie}})).json();assert.ok(listing.shipments.some(s=>s.id===id));
+    assert.equal(listing.shipments[0].id,received.shipmentId,'Newest numeric ID must lead the first page, including across 99/100');
+    assert.equal(listing.shipments[1].id,id);
   } finally{await app.close();}
 });
 

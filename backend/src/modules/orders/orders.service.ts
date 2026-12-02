@@ -6,6 +6,7 @@ import { DatabaseService } from '../../database/database.service';
 import { TransactionService } from '../../database/transaction.service';
 import { CartsService, type CartIdentity } from '../carts/carts.service';
 import { PlaceOrderDto } from './dto/place-order.dto';
+import { StockNotificationsService } from '../notifications/stock-notifications.service';
 
 type Method = 'PICKUP' | 'DELIVERY';
 interface Line { id: string; sku: string; name: string; quantity: number;
@@ -17,7 +18,8 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   private sweepTimer?: ReturnType<typeof setInterval>;
   constructor(private readonly database: DatabaseService,
     private readonly transactions: TransactionService,
-    private readonly carts: CartsService) {}
+    private readonly carts: CartsService,
+    private readonly notifications: StockNotificationsService) {}
 
   onModuleInit() {
     if (process.env.HOLD_SWEEP_ENABLED !== 'true') return;
@@ -185,6 +187,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         await client.query(`SELECT product_id FROM inventories
           WHERE product_id=$1 FOR UPDATE`, [row.product_id]);
         await this.releaseExpiredForProduct(client, row.product_id);
+        await this.notifications.sync(client, row.product_id);
       });
     }
     return candidates.rows.length;
@@ -278,6 +281,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
           line.sku, line.name, null]);
         await client.query(`UPDATE inventories SET reserved_quantity=reserved_quantity+$2,
           version=version+1 WHERE product_id=$1`, [line.id, line.quantity]);
+        await this.notifications.sync(client, line.id);
         await client.query(`INSERT INTO inventory_reservations(order_item_id,quantity,status,
           expires_at,operation_key) VALUES ($1,$2,'HELD',$3,$4)`,
         [item.rows[0].id, line.quantity, expires.rows[0].expires_at,

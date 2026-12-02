@@ -36,6 +36,9 @@ test('UC43 cash ledger is read only, guarded, paged and uses half-open Vietnam d
     assert.ok(first.entries.every(row=>!('operation_key' in row)));
     const second=await (await get(q+'&page=2')).json();assert.equal(second.entries.length,3);
     assert.equal(new Set([...first.entries,...second.entries].map(row=>row.id)).size,23);
+    const paged=[...first.entries,...second.entries];
+    for(let index=1;index<paged.length;index++)if(paged[index-1].occurredAt===paged[index].occurredAt)
+      assert.ok(BigInt(paged[index-1].id)>BigInt(paged[index].id),'Equal timestamps must retain numeric ID order across page boundaries');
     const bank=await (await get(q+'&account=BANK&direction=OUT')).json();
     assert.equal(bank.total,1);assert.equal(bank.net,'-2.00');
     assert.equal((await (await get(q+'&page=999')).json()).entries.length,0);

@@ -35,6 +35,7 @@ test('UC29 internal stock monitoring uses SKU thresholds, separates missing inve
     const first=await firstResponse.json();assert.equal(first.total,22);assert.equal(first.low,21);assert.equal(first.inconsistent,1);assert.equal(first.entries.length,20);
     const second=await (await get(`q=${prefix}&page=2`)).json();assert.equal(second.entries.length,2);
     assert.equal(new Set([...first.entries,...second.entries].map(row=>row.id)).size,22);
+    assert.deepEqual([...first.entries,...second.entries].map(row=>row.id),[ids[23],...ids.slice(0,21).reverse()],'Pages must follow numeric product ID descending');
     const low=await (await get(`q=${prefix}&state=LOW`)).json();assert.equal(low.total,21);
     for(const row of low.entries){assert.equal(row.available,'3');assert.equal(row.shortfall,'2');assert.equal(row.minimum,5);assert.ok(!('average_unit_cost' in row));}
     const inconsistent=await (await get(`q=${prefix}&state=INCONSISTENT`)).json();assert.equal(inconsistent.total,1);
