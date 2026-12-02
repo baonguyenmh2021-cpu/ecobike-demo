@@ -158,6 +158,7 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 
 ## UC22 internal invoice checkpoint — 2 December 2026
 
+- Code commit `c92d803` is pushed; draft PR [#25](https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/25) targets UC42 for Technical Lead review.
 - Branch `codex/nguyen/22-internal-invoices` stacks on UC42. UC22 adds permission/CSRF guarded original and return adjustment issuance. The original requires a handed-over/delivered/completed order with successful payments covering the total, snapshots order lines and is unique per order. An adjustment requires a completed, QC-passed, approved return, links the original and leaves it unchanged. Matching retries return the same document; duplicate originals/returns are refused. Staff can view and print an internal document; it is not a legal electronic invoice.
 - Backend and frontend builds pass. Isolated PostgreSQL backend regression **101/101 passes**. All **24/24 Chrome E2E cases pass** across three groups (8/8, 7/7, 9/9). UC22 screenshots at 390px and 1440px were inspected, and the mobile table was corrected after visual review. See `docs/api/invoices.md` and `docs/testing/invoices.md`.
 - UC22 remains `IN_PROGRESS` pending UC32 handoff, UC38 management and full business acceptance. At this checkpoint, 22 UCs are `IN_PROGRESS`, 42 `NOT_STARTED`, zero `VERIFIED`.
