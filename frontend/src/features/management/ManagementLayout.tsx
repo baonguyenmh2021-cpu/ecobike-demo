@@ -16,7 +16,8 @@ export default function ManagementLayout() {
       if (!active) return;
       if (!value.permissions.includes('UC24') && !value.permissions.includes('UC49') &&
         !value.permissions.includes('UC20') && !value.permissions.includes('UC28') &&
-        !value.permissions.includes('UC12') && !value.permissions.includes('UC42')) {
+        !value.permissions.includes('UC12') && !value.permissions.includes('UC42') &&
+        !value.permissions.includes('UC22')) {
         setError('Tài khoản không có quyền truy cập quản lý.'); return;
       }
       setSession(value);
@@ -46,6 +47,8 @@ export default function ManagementLayout() {
           className={({ isActive }) => isActive ? 'active' : ''}>Thanh toán</NavLink>}
         {session?.permissions.includes('UC42') && <NavLink to="/management/refunds"
           className={({ isActive }) => isActive ? 'active' : ''}>Hoàn tiền</NavLink>}
+        {session?.permissions.includes('UC22') && <NavLink to="/management/invoices/new"
+          className={({ isActive }) => isActive ? 'active' : ''}>Chứng từ</NavLink>}
       </nav>
       <Link className="management-back" to="/account">Tài khoản của tôi ↗</Link>
     </aside>

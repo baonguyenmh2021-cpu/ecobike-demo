@@ -1,0 +1,6 @@
+# UC22 verification — 2 December 2026
+
+- `backend/test/invoices.integration.test.cjs` runs against isolated local `ecobike_test_codex_6d74e745`, checking `current_database()` before fixture writes. It covers anonymous/customer denial, CSRF, premature or unpaid order rejection, concurrent identical-key issuance, changed-key conflict, duplicate original refusal, original detail snapshot, approved completed return adjustment, duplicate adjustment refusal and original immutability.
+- `frontend/test/e2e/invoices.spec.ts` uses Chrome against the live frontend, backend and isolated PostgreSQL. Sales staff issues an original, views snapshotted items, then issues a linked adjustment. SQL checks both documents and the unchanged original. It measures overflow at 390, 768, 1024, 1440 and 1920px and captures 390px/1440px screenshots.
+- UC22 remains `IN_PROGRESS` until UC32 handoff, UC38 management, full workflow acceptance and real electronic invoice integration exist.
+- Backend regression 101/101 passed. Chrome E2E 24/24 passed across three runs (8/8, 7/7, 9/9). The updated mobile invoice table screenshot was inspected at 390px; the desktop screenshot was inspected at 1440px. The print button is visible in browser E2E, but actual printed-paper output was not rendered or accepted.
