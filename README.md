@@ -30,6 +30,8 @@ the Render, Neon and static frontend configuration checkpoint.
 
 Run `npm.cmd run build` and `npm.cmd run test:backend` from the repository root. The backend test command builds the backend before running Node's test runner. Set `DB_NAME` to a separate local database named `ecobike_test_codex_*` before running the backend tests; the transaction test enforces this and never uses the populated development database. See `docs/testing/auth.md` for the browser test setup.
 
+My and Hằng use separate test databases and ports. See `docs/testing/parallel-postgres-setup.md` for the Windows PowerShell commands, private password entry, schema/seed setup, and full-stack test gate.
+
 ## Repository layout
 
 - `backend/`: NestJS API, PostgreSQL connection, shared HTTP foundation, and tests
