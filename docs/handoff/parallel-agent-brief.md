@@ -1,5 +1,7 @@
 # EcoBike parallel Full Stack assignments — 2 December 2026
 
+> Historical assignment. The user subsequently assigned all remaining implementation to the Nguyên session. Current development and review take place on `codex/fullstack-integration`; My/Hằng ownership and branch queues below are retained as historical context. PostgreSQL setup and evidence requirements still apply. See `finance-review-checkpoint.md` for the latest finance work.
+
 This assignment supersedes historical owner labels in `uc-tracker.csv` for work beginning after commit `5e2efd9`. Historical commits and PRs retain their actual authors. My and Hằng implement their assigned UCs end to end, including frontend. Nguyên implements UC22 only and supervises cross-branch integration. The three sets below partition UC01–UC64 exactly once.
 
 | Agent | UC IDs | Count |
