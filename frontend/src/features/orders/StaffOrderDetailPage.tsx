@@ -59,6 +59,9 @@ export default function StaffOrderDetailPage() {
           {busy ? 'Đang kiểm tra…' : 'Xác nhận đơn'}</button>
       </section>}
       {detail.status === 'CONFIRMED' && <p>Đã xác nhận. Gán số khung và xuất kho tiếp tục tại UC28/32.</p>}
+      {session.permissions.includes('UC22') && detail.paymentStatus === 'PAID' &&
+        ['HANDED_OVER','DELIVERED','COMPLETED'].includes(detail.status) &&
+        <p><Link to={`/management/invoices/new?orderId=${id}`}>Phát hành chứng từ nội bộ</Link></p>}
     </>}
   </main>;
 }
