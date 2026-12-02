@@ -28,6 +28,9 @@ import InventoryReservationsPage from '../features/inventory/InventoryReservatio
 import InventoryReservationDetailPage from '../features/inventory/InventoryReservationDetailPage';
 import StaffPaymentsPage from '../features/payments/StaffPaymentsPage';
 import StaffPaymentDetailPage from '../features/payments/StaffPaymentDetailPage';
+import StaffRefundsPage from '../features/refunds/StaffRefundsPage';
+import StaffRefundDetailPage from '../features/refunds/StaffRefundDetailPage';
+import NewRefundPage from '../features/refunds/NewRefundPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -61,6 +64,9 @@ export default function AppRouter() {
         <Route path="inventory/reservations/:id" element={<InventoryReservationDetailPage />} />
         <Route path="payments" element={<StaffPaymentsPage />} />
         <Route path="payments/:id" element={<StaffPaymentDetailPage />} />
+        <Route path="refunds" element={<StaffRefundsPage />} />
+        <Route path="refunds/new" element={<NewRefundPage />} />
+        <Route path="refunds/:id" element={<StaffRefundDetailPage />} />
       </Route>
     </Routes>
   </BrowserRouter>;

@@ -81,6 +81,8 @@ export default function StaffPaymentDetailPage() {
         {!detail.payments.length && <p>Chưa có khoản chuyển nào được xác nhận.</p>}
         {detail.payments.map((payment) => <p key={payment.id}>
           {formatVnd(payment.amount)} · {payment.bankReference} · {new Date(payment.paidAt).toLocaleString('vi-VN')}
+          {session.permissions.includes('UC42') && detail.status === 'CANCEL_REQUESTED' &&
+            <> · <Link to={`/management/refunds/new?paymentId=${payment.id}`}>Tạo yêu cầu hoàn</Link></>}
         </p>)}</section>
       {detail.paymentStatus === 'PAID' && session.permissions.includes('UC20') &&
         <p><Link to={`/management/orders/${id}`}>Tiếp tục xác nhận đơn hàng</Link></p>}

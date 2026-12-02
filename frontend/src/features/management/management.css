@@ -49,6 +49,11 @@
 .management-form select { min-height: 44px; min-width: 0; width: 100%; max-width: 100%; border: 1px solid #c9d4c8; background: #fff; color: #213329; padding: 8px; }
 .management-form textarea { min-height: 96px; resize: vertical; }
 .management-form .primary-button { justify-self: start; margin-top: 10px; }
+.management-form fieldset { border: 0; margin: 0; padding: 0; }
+.management-form fieldset legend { margin-bottom: 8px; }
+.management-radio-options { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.management-radio-options label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .95rem; font-weight: 500; }
+.management-radio-options input[type="radio"] { min-height: 0; margin: 0; }
 .management-back-link { display: inline-block; margin-bottom: 34px; }
 @media (max-width: 900px) { .management-layout { display: block; } .management-sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 20px 24px; border-right: 0; border-bottom: 1px solid #dce3dc; } .management-sidebar .management-nav-label { display: none; } .management-sidebar nav { display: block; } .management-back { margin-left: auto; } .management-main { padding-top: 36px; } }
 @media (max-width: 620px) { .management-title-row, .management-section-head { display: block; } .management-count { display: inline-block; margin-top: 18px; } .management-search { margin-top: 20px; } .management-search > div { width: 100%; } .management-search input { width: 100%; flex: 1; } .management-header { min-height: 56px; } .management-sidebar .management-back { margin-left: 0; } .management-pagination { justify-content: space-between; gap: 6px; } }
