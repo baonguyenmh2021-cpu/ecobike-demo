@@ -125,7 +125,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       JOIN order_items oi ON oi.id=r.order_item_id
       JOIN orders o ON o.id=oi.order_id
       WHERE oi.product_id=$1 AND r.status='HELD' AND r.expires_at<=now()
-        AND o.status='PLACED' AND o.payment_status='UNPAID'
+        AND o.status='PLACED'
       ORDER BY r.id FOR UPDATE OF r`, [productId]);
     if (expired.rows.length === 0) return;
     const ids = expired.rows.map((row) => row.id);
@@ -139,11 +139,35 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       throw new ConflictException('Tồn giữ hàng không khớp; cần đối soát trước khi đặt tiếp.');
     }
     for (const orderId of new Set(expired.rows.map((row) => row.order_id))) {
-      await client.query(`UPDATE orders SET status='CANCELED',cancel_reason='Hold expired',
-        version=version+1 WHERE id=$1 AND status='PLACED' AND payment_status='UNPAID'
-        AND hold_expires_at<=now() AND NOT EXISTS (
-          SELECT 1 FROM order_items oi JOIN inventory_reservations r
-          ON r.order_item_id=oi.id WHERE oi.order_id=$1 AND r.status='HELD')`, [orderId]);
+      const order = await client.query<{ status: string; payment_status: string;
+        hold_expires_at: Date }>(`SELECT status,payment_status,hold_expires_at
+        FROM orders WHERE id=$1 FOR UPDATE`, [orderId]);
+      if (order.rows[0]?.status !== 'PLACED' ||
+        order.rows[0].hold_expires_at > new Date()) continue;
+      const stillHeld = await client.query(`SELECT 1 FROM order_items oi
+        JOIN inventory_reservations r ON r.order_item_id=oi.id
+        WHERE oi.order_id=$1 AND r.status='HELD' LIMIT 1`, [orderId]);
+      if (stillHeld.rowCount) continue;
+      const captured = await client.query<{ id: string; amount: string }>(`
+        SELECT id,amount FROM payments WHERE order_id=$1 AND status='SUCCESS'
+        ORDER BY id FOR UPDATE`, [orderId]);
+      if (captured.rows.length || order.rows[0].payment_status !== 'UNPAID') {
+        if (!captured.rows.length) throw new ConflictException(
+          'Thanh toán chưa đối soát; cần xử lý thủ công trước khi giải phóng giữ hàng.');
+        for (const payment of captured.rows) {
+          await client.query(`INSERT INTO refunds(order_id,payment_id,amount,status,refund_key)
+            VALUES ($1,$2,$3,'PENDING',$4) ON CONFLICT(refund_key) DO NOTHING`,
+          [orderId, payment.id, payment.amount, `hold-expired:${orderId}:${payment.id}`]);
+        }
+        await client.query(`UPDATE orders SET status='CANCEL_REQUESTED',
+          cancel_reason='Hold expired; refund pending',version=version+1 WHERE id=$1`, [orderId]);
+        await client.query(`INSERT INTO audit_logs(action,entity,entity_id,after_json)
+          VALUES ('HOLD_EXPIRED_REFUND_PENDING','orders',$1,$2::json)`,
+        [orderId, JSON.stringify({ paymentIds: captured.rows.map((payment) => payment.id) })]);
+      } else {
+        await client.query(`UPDATE orders SET status='CANCELED',cancel_reason='Hold expired',
+          version=version+1 WHERE id=$1`, [orderId]);
+      }
     }
   }
 
@@ -153,7 +177,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       JOIN order_items oi ON oi.id=r.order_item_id
       JOIN orders o ON o.id=oi.order_id
       WHERE r.status='HELD' AND r.expires_at<=now()
-        AND o.status='PLACED' AND o.payment_status='UNPAID'
+        AND o.status='PLACED'
         AND ($2::bigint IS NULL OR oi.product_id=$2)
       ORDER BY oi.product_id LIMIT $1`, [limit, productId]);
     for (const row of candidates.rows) {
@@ -178,8 +202,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     if (!name || !email || phoneDigits.length < 8 || phoneDigits.length > 15 ||
       (input.fulfillmentMethod === 'DELIVERY' && !address) ||
       (input.fulfillmentMethod === 'PICKUP' && address) ||
-      (input.fulfillmentMethod === 'DELIVERY' && input.paymentPreference !== 'COD') ||
-      (input.fulfillmentMethod === 'PICKUP' && input.paymentPreference !== 'PAY_AT_PICKUP')) {
+      (input.fulfillmentMethod === 'DELIVERY' &&
+        !['COD', 'BANK_TRANSFER'].includes(input.paymentPreference)) ||
+      (input.fulfillmentMethod === 'PICKUP' &&
+        !['PAY_AT_PICKUP', 'BANK_TRANSFER'].includes(input.paymentPreference))) {
       throw new BadRequestException('Thông tin nhận hàng hoặc cách thanh toán không hợp lệ.');
     }
     const owner = identity.guest ? `guest:${createHash('sha256').update(identity.token).digest('hex')}`

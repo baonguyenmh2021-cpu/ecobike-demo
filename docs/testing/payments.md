@@ -1,0 +1,6 @@
+# UC12 verification — 2 December 2026
+
+- Backend integration: `backend/test/payments.integration.test.cjs`, isolated local PostgreSQL `ecobike_test_codex_6d74e745`. Checks anonymous/customer denial, permission and CSRF, invalid evidence, concurrent same-key idempotency, partial/full amounts, duplicate key and reference, overpayment, one posted cash transaction per payment, and paid hold expiry with two pending refunds created once.
+- Browser E2E: `frontend/test/e2e/payments.spec.ts`, real Chrome and frontend/backend on separate local ports. Guest checkout chooses bank transfer, accountant reconciles via the management UI, SQL verifies payment and posted cash, and sales confirms the paid order. Viewports 390, 768, 1024, 1440 and 1920px are checked for horizontal overflow. Screenshots at 390px and 1440px were inspected.
+- Backend and frontend production builds pass. UC12 stays `IN_PROGRESS`: a real bank statement and bank account configuration are external, gateway/webhook and full refund execution are not implemented, and the complete business workflow has not been accepted.
+- Regression: backend 99/99. Chrome E2E 22/22 across three separate runs (9/9, 7/7, 6/6). A single uninterrupted run lost its backend test process during UC09; subsequent failures were proxy connection errors. No application assertion was weakened.

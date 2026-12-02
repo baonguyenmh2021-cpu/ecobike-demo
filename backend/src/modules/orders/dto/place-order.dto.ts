@@ -19,6 +19,6 @@ export class PlaceOrderDto {
   @IsString() @Matches(/^[a-f0-9]{64}$/)
   quoteHash!: string;
 
-  @IsIn(['PAY_AT_PICKUP', 'COD'])
-  paymentPreference!: 'PAY_AT_PICKUP' | 'COD';
+  @IsIn(['PAY_AT_PICKUP', 'COD', 'BANK_TRANSFER'])
+  paymentPreference!: 'PAY_AT_PICKUP' | 'COD' | 'BANK_TRANSFER';
 }

@@ -19,7 +19,7 @@ export interface PlaceOrderInput {
   receiverEmail: string;
   fulfillmentMethod: FulfillmentMethod;
   shippingAddress?: string;
-  paymentPreference: 'PAY_AT_PICKUP' | 'COD';
+  paymentPreference: 'PAY_AT_PICKUP' | 'COD' | 'BANK_TRANSFER';
   quoteHash: string;
 }
 
