@@ -21,7 +21,7 @@ test('UC29 warehouse reviews real stock thresholds, filters, empty and retry sta
     await page.getByLabel('SKU hoặc tên sản phẩm', { exact: true }).fill(prefix);
     await page.getByRole('button', { name: 'Tìm tồn kho', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Kết quả · 2 SKU', exact: true })).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'Tồn thấp · thiếu 2 so với ngưỡng', exact: true })).toBeVisible();
+    await expect(page.getByText('Tồn thấp · thiếu 2 so với ngưỡng', { exact: true })).toBeVisible();
     for (const width of [390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

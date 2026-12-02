@@ -53,7 +53,7 @@ export default function InventoryAlertsPage() {
             <td data-label="Cách ly">{row.quarantine ?? 'Chưa có'}</td>
             <td data-label="Khả dụng">{row.available ?? 'Chưa có'}</td>
             <td data-label="Ngưỡng">{row.minimum ?? 'Chưa có'}</td>
-            <td data-label="Xử lý">{row.state === 'LOW' ? `Tồn thấp · thiếu ${row.shortfall} so với ngưỡng` : 'Cần đối soát dữ liệu'}</td>
+            <td data-label="Xử lý">{row.state === 'LOW' ? <><span>{`Tồn thấp · thiếu ${row.shortfall} so với ngưỡng`}</span><br/><Link to={`/management/purchase-orders/new?${new URLSearchParams({sku:row.sku})}`}>Xem xét đặt nhập {row.sku}</Link></> : 'Cần đối soát dữ liệu'}</td>
           </tr>)}</tbody>
         </table></div>}
       {data.total > 20 && <nav className="management-pagination" aria-label="Phân trang cảnh báo">

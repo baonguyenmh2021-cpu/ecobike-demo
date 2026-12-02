@@ -1,0 +1,128 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import type { PoolClient } from 'pg';
+import { DatabaseService } from '../../database/database.service';
+import { TransactionService } from '../../database/transaction.service';
+import { CreatePurchaseOrderDto } from './procurement.dto';
+import { PurchaseApprovalRequestsService } from '../approvals/purchase-approval-requests.service';
+
+const MAX_MONEY = 999999999999999999n;
+function cents(value: string) { const [whole, fraction = ''] = value.split('.'); return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0')); }
+function money(value: bigint) { return `${value / 100n}.${(value % 100n).toString().padStart(2, '0')}`; }
+export function purchaseId(value: string) {
+  if (!/^[1-9]\d{0,18}$/.test(value) || BigInt(value) > 9223372036854775807n) throw new BadRequestException('ID không hợp lệ.');
+  return value;
+}
+
+@Injectable()
+export class ProcurementService {
+  constructor(private readonly db: DatabaseService, private readonly tx: TransactionService,
+    private readonly approvals: PurchaseApprovalRequestsService) {}
+
+  async options(productQuery: string, supplierQuery: string) {
+    const [products, suppliers, setting] = await Promise.all([
+      this.db.query(`SELECT id::text AS id,sku,name FROM products WHERE status='ACTIVE'
+        AND (strpos(lower(sku),lower($1))>0 OR strpos(lower(name),lower($1))>0) ORDER BY products.id DESC LIMIT 20`, [productQuery]),
+      this.db.query(`SELECT id::text AS id,name FROM suppliers WHERE status='ACTIVE'
+        AND strpos(lower(name),lower($1))>0 ORDER BY name,suppliers.id LIMIT 20`, [supplierQuery]),
+      this.db.query("SELECT setting_value FROM system_settings WHERE setting_key='MANAGER_PO_LIMIT'"),
+    ]);
+    return {products: products.rows, suppliers: suppliers.rows, managerLimit: setting.rows[0]?.setting_value ?? null};
+  }
+
+  async list(page: number, status: string) {
+    const result = await this.db.query(`WITH filtered AS (
+      SELECT po.id,po.code,po.status,po.total_amount,po.version,po.created_at,s.name AS supplier
+      FROM purchase_orders po JOIN suppliers s ON s.id=po.supplier_id WHERE ($1::text='' OR po.status=$1)
+    ) SELECT count(*)::int AS total,COALESCE((SELECT json_agg(row ORDER BY row.id::bigint DESC) FROM (
+      SELECT id::text AS id,code,status,total_amount::text AS total,version,created_at AS "createdAt",supplier
+      FROM filtered ORDER BY filtered.id DESC LIMIT 20 OFFSET $2
+    ) row),'[]'::json) AS orders FROM filtered`, [status, (page - 1) * 20]);
+    return {...result.rows[0], page, pageSize: 20};
+  }
+
+  async detail(id: string) {
+    const result = await this.db.query(`SELECT po.id::text AS id,po.code,po.status,po.version,
+      po.total_amount::text AS total,po.supplier_id::text AS "supplierId",s.name AS supplier,
+      po.approved_at AS "approvedAt",po.created_at AS "createdAt",
+      COALESCE((SELECT json_agg(row ORDER BY row.id::bigint) FROM (
+        SELECT i.id::text AS id,i.product_id::text AS "productId",p.sku,p.name,
+          i.quantity_ordered AS quantity,i.quantity_received AS received,i.unit_cost::text AS "unitCost",
+          (i.unit_cost*i.quantity_ordered)::text AS total FROM purchase_order_items i
+          JOIN products p ON p.id=i.product_id WHERE i.purchase_order_id=po.id
+      ) row),'[]'::json) AS lines,
+      (SELECT json_build_object('id',a.id::text,'status',a.status,'requestedVersion',a.requested_version,
+        'approvalUseCase',a.request_payload->>'approvalUseCase') FROM approval_requests a
+        WHERE a.approval_type='PURCHASE_ORDER' AND a.ref_type='purchase_orders' AND a.ref_id=po.id
+        ORDER BY a.id DESC LIMIT 1) AS approval
+      FROM purchase_orders po JOIN suppliers s ON s.id=po.supplier_id WHERE po.id=$1`, [id]);
+    if (!result.rows[0]) throw new NotFoundException('Không tìm thấy đơn nhập.');
+    return result.rows[0];
+  }
+
+  private async operation(key: string, actor: string, payload: unknown, work: (client: PoolClient) => Promise<unknown>) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) throw new BadRequestException('Cần Idempotency-Key dạng UUID.');
+    const operationKey = `UC31:${key.toLowerCase()}`;
+    const fingerprint = createHash('sha256').update(JSON.stringify({actor, payload})).digest('hex');
+    return this.tx.run(async client => {
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [operationKey]);
+      const prior = (await client.query<{data: {fingerprint: string; result: unknown}}>(`SELECT after_json AS data FROM audit_logs
+        WHERE action='PROCUREMENT_OPERATION' AND after_json->>'operationKey'=$1 ORDER BY id DESC LIMIT 1`, [operationKey])).rows[0];
+      if (prior) {
+        if (prior.data.fingerprint !== fingerprint) throw new ConflictException('Khóa thao tác đã dùng với dữ liệu khác.');
+        return prior.data.result;
+      }
+      if (!(await client.query("SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' FOR SHARE", [actor])).rowCount) throw new ConflictException('Nhân viên chưa hợp lệ.');
+      const result = await work(client);
+      await client.query(`INSERT INTO audit_logs(user_id,action,entity,after_json)
+        VALUES ($1,'PROCUREMENT_OPERATION','purchase_orders',$2::jsonb)`, [actor, JSON.stringify({operationKey, fingerprint, result, payload})]);
+      return result;
+    });
+  }
+
+  async create(input: CreatePurchaseOrderDto, key: string, actor: string) {
+    purchaseId(input.supplierId);
+    const lines = input.lines.map(line => ({...line, productId: purchaseId(line.productId), unitCost: money(cents(line.unitCost))}))
+      .sort((a, b) => BigInt(a.productId) < BigInt(b.productId) ? -1 : 1);
+    if (new Set(lines.map(line => line.productId)).size !== lines.length) throw new BadRequestException('Mỗi SKU chỉ được có một dòng.');
+    const total = lines.reduce((sum, line) => sum + cents(line.unitCost) * BigInt(line.quantity), 0n);
+    if (total > MAX_MONEY) throw new BadRequestException('Tổng tiền vượt giới hạn lưu trữ.');
+    return this.operation(key, actor, {action: 'CREATE', supplierId: input.supplierId, lines}, async client => {
+      if (!(await client.query("SELECT id FROM suppliers WHERE id=$1 AND status='ACTIVE' FOR SHARE", [input.supplierId])).rowCount) throw new ConflictException('Nhà cung cấp không còn hoạt động.');
+      const products = await client.query("SELECT id FROM products WHERE id=ANY($1::bigint[]) AND status='ACTIVE' ORDER BY id FOR SHARE", [lines.map(line => line.productId)]);
+      if (products.rowCount !== lines.length) throw new ConflictException('Có sản phẩm không còn hoạt động hoặc không tồn tại.');
+      let order: {id: string; code: string} | undefined;
+      for (let attempt = 0; attempt < 100 && !order; attempt++) {
+        const id = (await client.query<{id: string}>("SELECT nextval(pg_get_serial_sequence('purchase_orders','id'))::text AS id")).rows[0].id;
+        order = (await client.query<{id: string; code: string}>(`INSERT INTO purchase_orders(id,code,supplier_id,created_by,status,total_amount)
+          VALUES ($1,$2,$3,$4,'DRAFT',$5) ON CONFLICT DO NOTHING RETURNING id,code`, [id, `PO${id}`, input.supplierId, actor, money(total)])).rows[0];
+      }
+      if (!order) throw new ConflictException('Không thể cấp mã đơn nhập, cần kiểm tra dữ liệu mã hiện có.');
+      for (const line of lines) await client.query(`INSERT INTO purchase_order_items(purchase_order_id,product_id,quantity_ordered,unit_cost)
+        VALUES ($1,$2,$3,$4)`, [order.id, line.productId, line.quantity, line.unitCost]);
+      return {id: order.id, code: order.code, status: 'DRAFT', version: 1, total: money(total)};
+    });
+  }
+
+  async submit(id: string, expectedVersion: number, key: string, actor: string) {
+    return this.operation(key, actor, {action: 'SUBMIT', id, expectedVersion}, async client => {
+      const po = (await client.query<{supplier_id: string; status: string; version: number; total_amount: string}>(
+        'SELECT supplier_id,status,version,total_amount FROM purchase_orders WHERE id=$1 FOR UPDATE', [id])).rows[0];
+      if (!po) throw new NotFoundException('Không tìm thấy đơn nhập.');
+      if (po.status !== 'DRAFT' || po.version !== expectedVersion) throw new ConflictException('Đơn không còn là bản nháp hoặc phiên bản đã thay đổi.');
+      const supplier = (await client.query<{id: string; name: string}>("SELECT id,name FROM suppliers WHERE id=$1 AND status='ACTIVE' FOR SHARE", [po.supplier_id])).rows[0];
+      if (!supplier) throw new ConflictException('Nhà cung cấp không còn hoạt động.');
+      const lines = await client.query<{product_id: string; quantity_ordered: number; quantity_received: number; unit_cost: string; sku: string; name: string; status: string}>(`
+        SELECT i.*,p.sku,p.name,p.status FROM purchase_order_items i JOIN products p ON p.id=i.product_id
+        WHERE i.purchase_order_id=$1 ORDER BY i.product_id FOR SHARE OF i,p`, [id]);
+      if (!lines.rows.length || lines.rows.some(line => line.status !== 'ACTIVE' || line.quantity_received !== 0)) throw new ConflictException('Dòng hàng không còn hợp lệ để trình duyệt.');
+      const total = lines.rows.reduce((sum, line) => sum + cents(line.unit_cost) * BigInt(line.quantity_ordered), 0n);
+      if (total !== cents(po.total_amount) || total > MAX_MONEY || new Set(lines.rows.map(line => line.product_id)).size !== lines.rows.length) throw new ConflictException('Tổng tiền hoặc dòng hàng không nhất quán.');
+      const version = po.version + 1;
+      const approval = await this.approvals.create(client, {id, actor, total: money(total), version, supplier,
+        lines: lines.rows.map(line => ({productId: line.product_id, sku: line.sku, name: line.name, quantity: line.quantity_ordered, unitCost: line.unit_cost}))});
+      await client.query("UPDATE purchase_orders SET status='SUBMITTED',version=$2 WHERE id=$1", [id, version]);
+      return {id, status: 'SUBMITTED', version, total: money(total), ...approval};
+    });
+  }
+}

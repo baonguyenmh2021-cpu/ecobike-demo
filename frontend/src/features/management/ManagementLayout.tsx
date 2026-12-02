@@ -15,7 +15,7 @@ export default function ManagementLayout() {
     getSession().then((value) => {
       if (!active) return;
       if (!value.permissions.includes('UC24') && !value.permissions.includes('UC49') &&
-        !value.permissions.includes('UC20') && !value.permissions.includes('UC28') && !value.permissions.includes('UC29') &&
+        !value.permissions.includes('UC20') && !value.permissions.includes('UC28') && !value.permissions.includes('UC29') && !value.permissions.includes('UC31') &&
         !value.permissions.includes('UC12') && !value.permissions.includes('UC42') &&
         !value.permissions.includes('UC22') && !value.permissions.includes('UC39') &&
         !value.permissions.includes('UC40') && !value.permissions.includes('UC43') && !value.permissions.includes('UC38') && !value.permissions.includes('UC32')) {
@@ -36,6 +36,7 @@ export default function ManagementLayout() {
       <Link className="brand" to="/">ECOBIKE<span> / ÁI NGHĨA</span></Link>
       <p className="management-nav-label">Vận hành cửa hàng</p>
       <nav aria-label="Quản lý">
+        {session?.permissions.includes('UC31') && <NavLink to="/management/purchase-orders" className={({isActive})=>isActive?'active':''}>Đặt hàng nhập</NavLink>}
         {session?.permissions.includes('UC29') && <NavLink to="/management/inventory/alerts" className={({isActive})=>isActive?'active':''}>Cảnh báo tồn</NavLink>}
         {session?.permissions.includes('UC32') && <NavLink to="/management/shipments" className={({isActive})=>isActive?'active':''}>Vận chuyển</NavLink>}
         {session?.permissions.includes('UC38') && <NavLink to="/management/accounting/invoices"

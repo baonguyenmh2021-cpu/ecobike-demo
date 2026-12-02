@@ -1,0 +1,40 @@
+import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { SessionGuard } from '../auth/session.guard';
+import { PermissionGuard } from '../auth/permission.guard';
+import { Permissions } from '../auth/permissions.decorator';
+import { SessionService } from '../auth/session.service';
+import { CreatePurchaseOrderDto, SubmitPurchaseOrderDto } from './procurement.dto';
+import { ProcurementService, purchaseId } from './procurement.service';
+
+@Controller('purchase-orders')
+@UseGuards(SessionGuard, PermissionGuard)
+@Permissions('UC31')
+export class ProcurementController {
+  constructor(private readonly procurement: ProcurementService, private readonly sessions: SessionService) {}
+  @Get('options')
+  options(@Query() q: Record<string, string>) {
+    if (Object.keys(q).some(key => !['productQuery', 'supplierQuery'].includes(key)) ||
+      Object.values(q).some(value => typeof value !== 'string' || value.length > 100)) throw new BadRequestException('Từ khóa không hợp lệ.');
+    return this.procurement.options(q.productQuery?.trim() ?? '', q.supplierQuery?.trim() ?? '');
+  }
+  @Get()
+  list(@Query() q: Record<string, string>) {
+    const {page = '1', status = ''} = q;
+    if (Object.keys(q).some(key => !['page', 'status'].includes(key)) || typeof page !== 'string' || !/^[1-9]\d{0,5}$/.test(page) ||
+      !['', 'DRAFT', 'SUBMITTED', 'APPROVED', 'SENT', 'PARTIALLY_RECEIVED', 'RECEIVED', 'REJECTED', 'CANCELED'].includes(status)) throw new BadRequestException('Bộ lọc không hợp lệ.');
+    return this.procurement.list(Number(page), status);
+  }
+  @Get(':id') detail(@Param('id') id: string) { return this.procurement.detail(purchaseId(id)); }
+  @Post()
+  create(@Body() body: CreatePurchaseOrderDto, @Req() request: {auth: {user: {id: string}}},
+    @Headers('cookie') cookie: string | undefined, @Headers('x-csrf-token') csrf: string | undefined, @Headers('idempotency-key') key = '') {
+    this.sessions.requireCsrf(this.sessions.tokenFromCookie(cookie), csrf);
+    return this.procurement.create(body, key, request.auth.user.id);
+  }
+  @Post(':id/submit')
+  submit(@Param('id') id: string, @Body() body: SubmitPurchaseOrderDto, @Req() request: {auth: {user: {id: string}}},
+    @Headers('cookie') cookie: string | undefined, @Headers('x-csrf-token') csrf: string | undefined, @Headers('idempotency-key') key = '') {
+    this.sessions.requireCsrf(this.sessions.tokenFromCookie(cookie), csrf);
+    return this.procurement.submit(purchaseId(id), body.expectedVersion, key, request.auth.user.id);
+  }
+}

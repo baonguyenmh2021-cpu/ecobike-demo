@@ -35,6 +35,12 @@ periodic reconciliation; the example leaves it disabled. No SMTP is needed for
 this internal channel. See `docs/api/inventory-alerts.md` for episode semantics
 and remaining procurement/workflow scope.
 
+UC31 staff can create purchase order drafts and submit them at
+`/management/purchase-orders`. Submission saves exact prices and routes one
+versioned approval request using `MANAGER_PO_LIMIT`; it does not send the order
+to a supplier. UC50/UC58 decisions and receipt/QC remain pending. See
+`docs/api/procurement.md` and `docs/testing/procurement.md`.
+
 ## Verification
 
 Run `npm.cmd run build` and `npm.cmd run test:backend` from the repository root. The backend test command builds the backend before running Node's test runner. Set `DB_NAME` to a separate local database named `ecobike_test_codex_*` before running the backend tests; the transaction test enforces this and never uses the populated development database. See `docs/testing/auth.md` for the browser test setup.

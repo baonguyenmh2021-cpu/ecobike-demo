@@ -16,6 +16,7 @@ import { DebtsModule } from './modules/debts/debts.module';
 import { CashModule } from './modules/cash/cash.module';
 import { ShippingModule } from './modules/shipping/shipping.module';
 import { ReconciliationModule } from './modules/reconciliation/reconciliation.module';
+import { ProcurementModule } from './modules/procurement/procurement.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { ReconciliationModule } from './modules/reconciliation/reconciliation.mo
     CashModule,
     ShippingModule,
     ReconciliationModule,
+    ProcurementModule,
   ],
 })
 export class AppModule {}

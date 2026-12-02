@@ -1,0 +1,15 @@
+.purchase-order-page .reconciliation-filters { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; }
+.purchase-order-page .reconciliation-filters input,
+.purchase-order-page .reconciliation-filters select { width: 100%; min-width: 0; max-width: 100%; }
+.purchase-order-page .reconciliation-filters button { grid-column: 2; justify-self: start; padding: 8px 12px; border: 1px solid #c9d4c8; border-radius: 4px; background: #fff; }
+.purchase-order-page .purchase-lines input { min-width: 0; width: 100%; max-width: 100%; padding: 8px; border: 1px solid #c9d4c8; background: #fff; }
+.purchase-order-page button { min-height: 40px; }
+.purchase-order-summary { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px 24px; }
+.purchase-order-summary dt { color: #526457; }
+.purchase-order-summary dd { margin: 0; font-weight: 600; }
+@media (max-width: 620px) {
+  .purchase-order-page .reconciliation-filters { grid-template-columns: minmax(0, 1fr); }
+  .purchase-order-page .reconciliation-filters button { grid-column: 1; }
+  .purchase-order-summary { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .purchase-order-summary dd { margin-bottom: 12px; }
+}
