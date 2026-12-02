@@ -5,7 +5,9 @@ export interface ReservationRow {
   orderStatus: string; sku: string; name: string; productKind: string;
   expiresAt: string;
 }
-export interface ReservationDetail extends ReservationRow { vehicleUnitId: string | null }
+export interface ReservationDetail extends ReservationRow {
+  vehicleUnitId: string | null; vehicleFrameNumber: string | null;
+}
 export interface VehicleCandidate { id: string; frameNumber: string; status: string }
 export const statusLabel = (value: string) => ({
   CONFIRMED: 'Đã xác nhận', PICKED: 'Đã soạn hàng', HELD: 'Chờ xuất',

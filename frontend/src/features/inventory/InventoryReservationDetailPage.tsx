@@ -55,7 +55,8 @@ export default function InventoryReservationDetailPage() {
             {vehicles.map((unit) => <option key={unit.id} value={unit.id}>
               {unit.frameNumber} ({statusLabel(unit.status)})</option>)}</select>
           {!vehicles.length && <p>Không có số khung khả dụng cho sản phẩm này.</p>}</div>}
-      {detail.status === 'ISSUED' && <p>Đã xuất kho{detail.vehicleUnitId ? ` · Số khung ${detail.vehicleUnitId}` : ''}.</p>}
+      {detail.status === 'ISSUED' && <p>Đã xuất kho{detail.vehicleFrameNumber ?
+        ` · Số khung ${detail.vehicleFrameNumber}` : ''}.</p>}
       {detail.status === 'HELD' && detail.orderStatus === 'CONFIRMED' &&
         <button className="primary-button" disabled={busy ||
           (detail.productKind === 'VEHICLE' && !selected)} onClick={() => void issue()}>

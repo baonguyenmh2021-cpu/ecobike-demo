@@ -7,7 +7,8 @@ interface Reservation {
   id: string; status: string; quantity: number; order_item_id: string;
   order_id: string; order_code: string; order_status: string;
   product_id: string; sku: string; name: string; product_kind: string;
-  vehicle_unit_id: string | null; average_unit_cost: string | null;
+  vehicle_unit_id: string | null; frame_number: string | null;
+  average_unit_cost: string | null;
   expires_at: Date;
 }
 
@@ -43,10 +44,12 @@ export class InventoryIssueService {
     const result = await this.database.query<Reservation>(`SELECT r.id,r.status,
       r.quantity,r.expires_at,oi.id AS order_item_id,o.id AS order_id,
       o.code AS order_code,o.status AS order_status,p.id AS product_id,
-      p.sku,p.name,p.product_kind,oi.vehicle_unit_id,i.average_unit_cost
+      p.sku,p.name,p.product_kind,oi.vehicle_unit_id,v.frame_number,
+      i.average_unit_cost
       FROM inventory_reservations r JOIN order_items oi ON oi.id=r.order_item_id
       JOIN orders o ON o.id=oi.order_id JOIN products p ON p.id=oi.product_id
-      JOIN inventories i ON i.product_id=p.id WHERE r.id=$1`, [id]);
+      JOIN inventories i ON i.product_id=p.id
+      LEFT JOIN vehicle_units v ON v.id=oi.vehicle_unit_id WHERE r.id=$1`, [id]);
     if (!result.rows[0]) throw new NotFoundException('Không tìm thấy phiếu giữ.');
     return result.rows[0];
   }
@@ -56,7 +59,8 @@ export class InventoryIssueService {
     return { id: row.id, status: row.status, quantity: row.quantity,
       orderCode: row.order_code, orderStatus: row.order_status,
       sku: row.sku, name: row.name, productKind: row.product_kind,
-      vehicleUnitId: row.vehicle_unit_id, expiresAt: row.expires_at };
+      vehicleUnitId: row.vehicle_unit_id, vehicleFrameNumber: row.frame_number,
+      expiresAt: row.expires_at };
   }
 
   async vehicles(id: string) {
@@ -118,7 +122,7 @@ export class InventoryIssueService {
         if (linked.rowCount) throw new ConflictException('Số khung đã gắn dòng đơn khác.');
         unitCost = unit.rows[0].actual_cost;
         selectedVehicle = vehicleUnitId;
-      } else if (vehicleUnitId) {
+      } else if (vehicleUnitId || row.vehicle_unit_id) {
         throw new BadRequestException('Phụ kiện không dùng số khung.');
       }
       if (unitCost == null || !Number.isFinite(Number(unitCost)) || Number(unitCost) < 0) {

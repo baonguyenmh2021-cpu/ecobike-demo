@@ -155,5 +155,72 @@ test('UC28 assigns the selected vehicle serial and snapshots its actual cost', a
     assert.equal(issued.movement_vehicle, candidate.vehicle_id);
     assert.equal(issued.signed_qty, -1);
     assert.equal(Number(issued.cogs_amount), Number(candidate.actual_cost));
+    const detail = await (await fetch(url, { headers: { cookie } })).json();
+    const frame = (await db.query(`SELECT frame_number FROM vehicle_units WHERE id=$1`,
+      [candidate.vehicle_id])).rows[0].frame_number;
+    assert.equal(detail.vehicleFrameNumber, frame);
+  } finally { await app.close(); }
+});
+
+test('UC28 keeps a multi-line order confirmed until every reservation is issued', async () => {
+  const app = await NestFactory.create(AppModule, { logger: ['error'] });
+  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  const db = app.get(DatabaseService);
+  const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
+  try {
+    assert.equal((await db.query('SELECT current_database() AS name')).rows[0].name,
+      process.env.DB_NAME);
+    const stock = (await db.query(`SELECT i.product_id,i.quantity_on_hand,
+      i.reserved_quantity FROM inventories i JOIN products p ON p.id=i.product_id
+      WHERE p.product_kind='ACCESSORY' AND i.average_unit_cost IS NOT NULL
+      AND i.quantity_on_hand-i.reserved_quantity-i.quarantine_quantity>=2
+      ORDER BY i.quantity_on_hand-i.reserved_quantity-i.quarantine_quantity DESC
+      LIMIT 1`)).rows[0];
+    assert.ok(stock, 'test DB needs two available accessories');
+    const code = `ORD${randomUUID().replaceAll('-', '').slice(0, 12)}`;
+    const order = await db.query(`INSERT INTO orders(code,channel,status,payment_status,
+      receiver_name,receiver_phone,shipping_address,subtotal,total_amount,placed_at,
+      fulfillment_method,hold_expires_at)
+      VALUES ($1,'ONLINE','CONFIRMED','UNPAID','Test Buyer','0900000001','Test address',
+      200,200,now(),'DELIVERY',now()+interval '30 minutes') RETURNING id`, [code]);
+    const holds = [];
+    for (let index = 0; index < 2; index++) {
+      const item = await db.query(`INSERT INTO order_items(order_id,product_id,quantity,
+        unit_price,sku_snapshot,name_snapshot)
+        VALUES ($1,$2,1,100,'TEST','Test accessory') RETURNING id`,
+      [order.rows[0].id, stock.product_id]);
+      const hold = await db.query(`INSERT INTO inventory_reservations
+        (order_item_id,quantity,status,expires_at,operation_key)
+        VALUES ($1,1,'HELD',now()+interval '30 minutes',$2) RETURNING id`,
+      [item.rows[0].id, `hold:${code}:${index}`]);
+      holds.push(hold.rows[0].id);
+    }
+    assert.equal((await db.query(`UPDATE inventories SET reserved_quantity=reserved_quantity+2
+      WHERE product_id=$1 AND quantity_on_hand-reserved_quantity-quarantine_quantity>=2`,
+    [stock.product_id])).rowCount, 1);
+    const login = await fetch(`${base}/auth/login`, { method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ identifier: 'demo_warehouse', password: 'Demo@1234' }) });
+    assert.equal(login.status, 200);
+    const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0];
+    const session = await (await fetch(`${base}/auth/me`, { headers: { cookie } })).json();
+    const issue = (id) => fetch(`${base}/inventory/reservations/${id}/issue`, {
+      method: 'POST', headers: { cookie, 'x-csrf-token': session.csrfToken,
+        'content-type': 'application/json' }, body: '{}',
+    });
+    assert.equal((await issue(holds[0])).status, 201);
+    assert.equal((await db.query('SELECT status FROM orders WHERE id=$1',
+      [order.rows[0].id])).rows[0].status, 'CONFIRMED');
+    assert.equal((await issue(holds[1])).status, 201);
+    assert.equal((await db.query('SELECT status FROM orders WHERE id=$1',
+      [order.rows[0].id])).rows[0].status, 'PICKED');
+    const movements = (await db.query(`SELECT count(*)::int AS count FROM stock_movements
+      WHERE source_type='ORDER' AND source_id=$1 AND movement_type='SALE_ISSUE'`,
+    [order.rows[0].id])).rows[0];
+    assert.equal(movements.count, 2);
+    const inventory = (await db.query(`SELECT quantity_on_hand,reserved_quantity
+      FROM inventories WHERE product_id=$1`, [stock.product_id])).rows[0];
+    assert.equal(inventory.quantity_on_hand, stock.quantity_on_hand - 2);
+    assert.equal(inventory.reserved_quantity, stock.reserved_quantity);
   } finally { await app.close(); }
 });
