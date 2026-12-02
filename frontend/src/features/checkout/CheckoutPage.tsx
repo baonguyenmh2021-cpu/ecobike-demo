@@ -12,6 +12,8 @@ export default function CheckoutPage() {
   const [cart, setCart] = useState<Cart | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [method, setMethod] = useState<FulfillmentMethod>('PICKUP');
+  const [paymentPreference, setPaymentPreference] = useState<
+    'PAY_AT_PICKUP' | 'COD' | 'BANK_TRANSFER'>('PAY_AT_PICKUP');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -39,6 +41,7 @@ export default function CheckoutPage() {
 
   function changeMethod(value: FulfillmentMethod) {
     key.current = null; setMethod(value);
+    setPaymentPreference(value === 'DELIVERY' ? 'COD' : 'PAY_AT_PICKUP');
     if (value === 'PICKUP') setAddress('');
   }
 
@@ -51,7 +54,7 @@ export default function CheckoutPage() {
       const result = await placeOrder({ receiverName: name, receiverPhone: phone,
         receiverEmail: email.trim(), fulfillmentMethod: method,
         ...(method === 'DELIVERY' ? { shippingAddress: address } : {}),
-        paymentPreference: method === 'DELIVERY' ? 'COD' : 'PAY_AT_PICKUP',
+        paymentPreference,
         quoteHash: quote.quoteHash }, cart.csrfToken, key.current);
       setPlaced(result); key.current = null;
     } catch (cause) {
@@ -70,6 +73,7 @@ export default function CheckoutPage() {
     {placed ? <section className="checkout-success" role="status"><h2>Đã đặt đơn {placed.code}</h2>
       <p>Trạng thái: đã đặt, chưa thanh toán. Hàng được giữ đến {new Date(placed.holdExpiresAt).toLocaleString('vi-VN')}.</p>
       <p>Tổng tạm tính đã chốt: <strong>{money(Number(placed.total))}</strong>.</p>
+      {paymentPreference === 'BANK_TRANSFER' && <p>Đơn đang chờ đối chiếu chuyển khoản. Liên hệ cửa hàng để nhận thông tin thanh toán; chỉ nhân viên có quyền mới xác nhận đã thu tiền.</p>}
       <p><Link to={`/track-order?code=${encodeURIComponent(placed.code)}`}>
         Xác minh email và theo dõi đơn</Link></p></section> :
       cart && !cart.canCheckout ? <p>Giỏ có sản phẩm cần điều chỉnh. <Link to="/cart">Xem giỏ hàng</Link></p> :
@@ -77,9 +81,19 @@ export default function CheckoutPage() {
       quote && cart && <div className="checkout-layout"><form className="checkout-form" onSubmit={(event) => void submit(event)}>
         <fieldset><legend>Nhận hàng</legend>
           <label><input type="radio" name="fulfillment" checked={method === 'PICKUP'}
-            onChange={() => changeMethod('PICKUP')} /> Nhận tại cửa hàng, thanh toán khi nhận</label>
+            onChange={() => changeMethod('PICKUP')} /> Nhận tại cửa hàng</label>
           <label><input type="radio" name="fulfillment" checked={method === 'DELIVERY'}
-            onChange={() => changeMethod('DELIVERY')} /> Giao hàng, thanh toán khi nhận (COD)</label>
+            onChange={() => changeMethod('DELIVERY')} /> Giao hàng</label>
+        </fieldset>
+        <fieldset><legend>Thanh toán</legend>
+          <label><input type="radio" name="payment" checked={paymentPreference ===
+            (method === 'DELIVERY' ? 'COD' : 'PAY_AT_PICKUP')}
+            onChange={() => { key.current = null; setPaymentPreference(
+              method === 'DELIVERY' ? 'COD' : 'PAY_AT_PICKUP'); }} />
+            {method === 'DELIVERY' ? 'Thanh toán khi nhận (COD)' : 'Thanh toán tại cửa hàng'}</label>
+          <label><input type="radio" name="payment" checked={paymentPreference === 'BANK_TRANSFER'}
+            onChange={() => { key.current = null; setPaymentPreference('BANK_TRANSFER'); }} />
+            Chuyển khoản, chờ nhân viên đối chiếu</label>
         </fieldset>
         <label htmlFor="receiverName">Tên người nhận</label>
         <input id="receiverName" required minLength={2} maxLength={150} value={name}
