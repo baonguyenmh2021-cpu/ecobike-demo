@@ -10,3 +10,9 @@ export const listDebts = (page: number, partyType = '', status = '', overdue = '
   if (overdue) query.set('overdue', overdue);
   return requestJson<{ page:number; pageSize:number; total:number; debts:Debt[] }>(`/debts?${query}`);
 };
+
+export const payDebt = (id: string, amount: string, cashAccount: 'CASH'|'BANK', csrf: string) =>
+  requestJson<{ debtPaymentId:string; amount:string; status:string; changed:boolean }>(`/debts/${id}/payments`, {
+    method: 'POST', headers: { 'X-CSRF-Token': csrf, 'Idempotency-Key': crypto.randomUUID() },
+    body: JSON.stringify({ amount, cashAccount }),
+  });

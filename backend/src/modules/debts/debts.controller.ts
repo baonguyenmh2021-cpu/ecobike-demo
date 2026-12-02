@@ -1,14 +1,28 @@
-import { BadRequestException, Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { PermissionGuard } from '../auth/permission.guard';
 import { Permissions } from '../auth/permissions.decorator';
 import { SessionGuard } from '../auth/session.guard';
 import { DebtsService } from './debts.service';
+import { PayDebtDto } from './dto/pay-debt.dto';
 
 @Controller('debts')
 @UseGuards(SessionGuard, PermissionGuard)
 @Permissions('UC40')
 export class DebtsController {
   constructor(private readonly debts: DebtsService) {}
+
+  @Post(':id/payments')
+  pay(@Param('id') id: string, @Body() input: PayDebtDto,
+    @Req() request: { auth: { user: { id: string } } },
+    @Headers('cookie') cookie: string | undefined,
+    @Headers('x-csrf-token') csrf: string | undefined,
+    @Headers('idempotency-key') key: string | undefined) {
+    if (!/^[1-9]\d{0,18}$/.test(id)) throw new BadRequestException('ID công nợ không hợp lệ.');
+    const token = this.debts.tokenFromCookie(cookie);
+    if (!token) throw new UnauthorizedException();
+    this.debts.requireCsrf(token, csrf);
+    return this.debts.pay(id, input, key ?? '', request.auth.user.id);
+  }
 
   @Get()
   list(@Query() query: Record<string, string | undefined>) {
