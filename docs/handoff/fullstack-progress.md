@@ -143,6 +143,7 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 
 ## UC12 manual bank transfer checkpoint — 2 December 2026
 
+- Code commit `0a50179` is pushed; draft PR [#23](https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/23) targets the UC28 branch for Technical Lead review.
 - Branch `codex/nguyen/12-manual-bank-payments` stacks on the UC28 branch. Checkout now accepts a bank transfer preference for pickup or delivery while leaving the order unpaid. A UC12-guarded staff page lists outstanding transfers and records a transfer only after an employee checks actual bank evidence. The payment, BANK cash posting, order balance and audit are committed together. A repeated idempotency key cannot duplicate money. UC20 can confirm the paid held order.
 - The hold expiry path now places captured payments into `PENDING` refunds and sets the order to `CANCEL_REQUESTED` after releasing expired stock. It does not mark a refund as paid. No database schema or development database was changed.
 - Backend and frontend production builds pass; isolated PostgreSQL backend regression **99/99 passes**. All **22/22 Chrome E2E cases pass** when split into three groups (9/9, 7/7, 6/6) against the isolated database. The single long full-suite run was interrupted when its test backend process stopped; this is not a claim of an uninterrupted full-suite PASS. UC12 checks five widths, and its 390px and 1440px screenshots were inspected. See `docs/api/payments.md` and `docs/testing/payments.md`.
