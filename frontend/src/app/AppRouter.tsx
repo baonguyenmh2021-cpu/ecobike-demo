@@ -24,6 +24,8 @@ import StaffFeedbackDetailPage from '../features/feedback/StaffFeedbackDetailPag
 import CustomerFeedbackDetailPage from '../features/feedback/CustomerFeedbackDetailPage';
 import StaffOrdersPage from '../features/orders/StaffOrdersPage';
 import StaffOrderDetailPage from '../features/orders/StaffOrderDetailPage';
+import InventoryReservationsPage from '../features/inventory/InventoryReservationsPage';
+import InventoryReservationDetailPage from '../features/inventory/InventoryReservationDetailPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -53,6 +55,8 @@ export default function AppRouter() {
         <Route path="feedback/:id" element={<StaffFeedbackDetailPage />} />
         <Route path="orders" element={<StaffOrdersPage />} />
         <Route path="orders/:id" element={<StaffOrderDetailPage />} />
+        <Route path="inventory/reservations" element={<InventoryReservationsPage />} />
+        <Route path="inventory/reservations/:id" element={<InventoryReservationDetailPage />} />
       </Route>
     </Routes>
   </BrowserRouter>;

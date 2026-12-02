@@ -26,7 +26,7 @@
 "UC25","Tiếp nhận đổi trả","hang","returns","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC26","Quản lý dữ liệu kỹ thuật sản phẩm","my","products","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC27","Nhập hàng / kiểm tra QC","my","goods-receipts","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
-"UC28","Giữ hàng / xuất kho","my","inventory","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
+"UC28","Giữ hàng / xuất kho","my","inventory","IN_PROGRESS","IN_PROGRESS","IN_PROGRESS","NOT_STARTED","TESTED","TESTED","NOT_STARTED","codex/my/28-inventory-issue","252dfa2","https://github.com/baonguyenmh2021-cpu/ecobike-demo/pull/22","Repair parts/UC36; multi-vehicle line schema decision; UC32 handoff; full acceptance","backend 98/98; Chrome E2E 21/21; multi-line issue, real vehicle frame; docs/testing/inventory-issue.md"
 "UC29","Theo dõi / cảnh báo tồn thấp","my","inventory","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC30","Kiểm kê kho","my","stock-counts","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC31","Lập đơn đặt hàng nhập","my","procurement","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""

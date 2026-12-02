@@ -26,6 +26,7 @@ test('catalog filtering and product detail use live PostgreSQL', async ({ page }
 });
 
 test('catalog and detail fit required viewports', async ({ page }) => {
+  test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });

@@ -52,20 +52,48 @@ test('development account can sign in and revoke its session', async ({ page }) 
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test('temporary account reaches the change-password form', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto('/login');
-  await page.getByLabel('Tên tài khoản hoặc email').fill('demo_temp');
-  await page.getByLabel('Mật khẩu', { exact: true }).fill('Temp@1234');
-  await page.getByRole('button', { name: 'Đăng nhập' }).click();
-  await expect(page).toHaveURL(/\/change-password$/);
-  await expect(page.getByLabel('Mật khẩu hiện tại')).toBeVisible();
-  const width = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(width).toBeLessThanOrEqual(390);
-  await page.screenshot({ path: 'test-results/change-password-390.png', fullPage: true });
-  await page.goto('/account');
-  await page.getByRole('button', { name: 'Đăng xuất trên tất cả thiết bị' }).click();
-  await expect(page).toHaveURL(/\/login$/);
+test('temporary account reaches the change-password form', async ({ page, request }) => {
+  const dbName = process.env.DB_NAME ?? '';
+  const dbHost = process.env.DB_HOST ?? '';
+  if (!/^ecobike_test_codex_[a-z0-9_]+$/.test(dbName) ||
+    !['127.0.0.1', 'localhost'].includes(dbHost) || !process.env.DB_PASSWORD) {
+    throw new Error('Temporary-account browser fixture requires isolated local DB');
+  }
+  const health = await (await request.get('/api/health/database')).json() as {
+    database: { database: string };
+  };
+  expect(health.database.database).toBe(dbName);
+  const pool = new Pool({ host: dbHost, port: Number(process.env.DB_PORT ?? 5432),
+    database: dbName, user: process.env.DB_USER ?? 'postgres', password: process.env.DB_PASSWORD });
+  const username = `browser_temp_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
+  let userId: string | undefined;
+  try {
+    const fixture = await pool.query<{ id: string }>(`INSERT INTO users(username,email,
+      role_id,status,password_hash,verified_at,email_verified_at,must_change_password,
+      temporary_password_expires_at)
+      SELECT $1,$2,role_id,'ACTIVE',password_hash,now(),now(),true,
+        now()+interval '1 hour' FROM users WHERE username='demo_temp' RETURNING id`,
+    [username, `${username}@example.test`]);
+    expect(fixture.rowCount).toBe(1);
+    userId = fixture.rows[0].id;
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto('/login');
+    await page.getByLabel('Tên tài khoản hoặc email').fill(username);
+    await page.getByLabel('Mật khẩu', { exact: true }).fill('Temp@1234');
+    await page.getByRole('button', { name: 'Đăng nhập' }).click();
+    await expect(page).toHaveURL(/\/change-password$/);
+    await expect(page.getByLabel('Mật khẩu hiện tại')).toBeVisible();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(390);
+    await page.screenshot({ path: 'test-results/change-password-390.png', fullPage: true });
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Đăng xuất trên tất cả thiết bị' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  } finally {
+    if (userId) await pool.query(`UPDATE auth_sessions SET revoked_at=now()
+      WHERE user_id=$1 AND revoked_at IS NULL`, [userId]);
+    await pool.end();
+  }
 });
 
 test('UC03 changes password through the browser and requires a fresh login', async ({ page, request }) => {
