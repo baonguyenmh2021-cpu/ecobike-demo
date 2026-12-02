@@ -17,7 +17,8 @@ export default function ManagementLayout() {
       if (!value.permissions.includes('UC24') && !value.permissions.includes('UC49') &&
         !value.permissions.includes('UC20') && !value.permissions.includes('UC28') &&
         !value.permissions.includes('UC12') && !value.permissions.includes('UC42') &&
-        !value.permissions.includes('UC22') && !value.permissions.includes('UC39')) {
+        !value.permissions.includes('UC22') && !value.permissions.includes('UC39') &&
+        !value.permissions.includes('UC40')) {
         setError('Tài khoản không có quyền truy cập quản lý.'); return;
       }
       setSession(value);
@@ -51,6 +52,8 @@ export default function ManagementLayout() {
           className={({ isActive }) => isActive ? 'active' : ''}>Chứng từ</NavLink>}
         {session?.permissions.includes('UC39') && <NavLink to="/management/reconciliations"
           className={({ isActive }) => isActive ? 'active' : ''}>Đối soát</NavLink>}
+        {session?.permissions.includes('UC40') && <NavLink to="/management/debts"
+          className={({ isActive }) => isActive ? 'active' : ''}>Công nợ</NavLink>}
       </nav>
       <Link className="management-back" to="/account">Tài khoản của tôi ↗</Link>
     </aside>
