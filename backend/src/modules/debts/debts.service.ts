@@ -80,7 +80,11 @@ export class DebtsService {
   }
 }
 
-function amountNumber(value: bigint) { return (Number(value) / 100).toFixed(2); }
+function amountNumber(value: bigint) {
+  const whole = value / 100n;
+  const fraction = String(value % 100n).padStart(2, '0');
+  return `${whole}.${fraction}`;
+}
 function parseCents(value: string) {
   const [whole, fraction = ''] = value.split('.');
   return BigInt(whole) * 100n + BigInt((fraction + '00').slice(0, 2));
