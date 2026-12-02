@@ -58,3 +58,12 @@
 @media (max-width: 900px) { .management-layout { display: block; } .management-sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 20px 24px; border-right: 0; border-bottom: 1px solid #dce3dc; } .management-sidebar .management-nav-label { display: none; } .management-sidebar nav { display: block; } .management-back { margin-left: auto; } .management-main { padding-top: 36px; } }
 @media (max-width: 620px) { .management-title-row, .management-section-head { display: block; } .management-count { display: inline-block; margin-top: 18px; } .management-search { margin-top: 20px; } .management-search > div { width: 100%; } .management-search input { width: 100%; flex: 1; } .management-header { min-height: 56px; } .management-sidebar .management-back { margin-left: 0; } .management-pagination { justify-content: space-between; gap: 6px; } }
 @media print { .management-layout { display: block; background: #fff; } .management-sidebar, .management-header, .management-back-link, .invoice-print-button { display: none !important; } .management-main { width: 100%; padding: 0; } .management-section { break-inside: avoid; } }
+.reconciliation-form { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; column-gap: 20px; }
+.reconciliation-form .primary-button { grid-column: 1 / -1; }
+.reconciliation-filters { display: flex; flex-wrap: wrap; gap: 12px; }
+.reconciliation-filters label { display: grid; gap: 5px; color: #526457; font-size: .75rem; font-weight: 700; }
+.reconciliation-filters input, .reconciliation-filters select { min-height: 40px; border: 1px solid #c9d4c8; background: #fff; padding: 7px 9px; }
+.reconciliation-status { display: inline-block; padding: 4px 8px; border: 1px solid; font-size: .75rem; font-weight: 750; }
+.reconciliation-status.matched { border-color: #9fc7aa; background: #eff9f1; color: #245b33; }
+.reconciliation-status.mismatch { border-color: #e6b3ab; background: #fff3f1; color: #8b2e20; }
+@media (max-width: 620px) { .reconciliation-form { grid-template-columns: 1fr; } .reconciliation-form .primary-button { grid-column: auto; } .reconciliation-filters { margin-top: 16px; } }
