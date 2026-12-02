@@ -40,7 +40,7 @@
 "UC39","Đối soát giao dịch thanh toán","hang","reconciliation","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC40","Quản lý & đối soát công nợ","hang","debts","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC41","Thanh toán cho nhà cung cấp","hang","debts","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
-"UC42","Xử lý hoàn tiền","nguyen","payments","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
+"UC42","Xử lý hoàn tiền","nguyen","payments","IN_PROGRESS","IN_PROGRESS","IN_PROGRESS","NOT_STARTED","TESTED","TESTED","NOT_STARTED","codex/nguyen/42-manual-refunds","","","Actual bank payout and complete return approval workflow remain","docs/api/refunds.md; docs/testing/refunds.md; backend/test/refunds.integration.test.cjs; frontend/test/e2e/refunds.spec.ts"
 "UC43","Quản lý thu chi / sổ quỹ","hang","cash","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC44","Báo cáo doanh thu / tài chính nội bộ","hang","reporting","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""
 "UC45","Xuất báo cáo (Excel/PDF)","hang","reporting","NOT_STARTED","NOT_STARTED","IN_PROGRESS","NOT_STARTED","NOT_STARTED","NOT_STARTED","NOT_STARTED","","","","",""

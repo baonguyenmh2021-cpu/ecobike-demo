@@ -1,0 +1,6 @@
+# UC42 verification — 2 December 2026
+
+- `backend/test/refunds.integration.test.cjs` writes only to local `ecobike_test_codex_6d74e745` after checking `current_database()`. It covers anonymous/customer denial, CSRF, amount/evidence validation, create idempotency and changed-key conflict, over-refund refusal, concurrent settle idempotency, duplicate bank reference, failed payout without a cash entry, successful payout with one cash entry, and partial/full order payment status.
+- `frontend/test/e2e/refunds.spec.ts` uses real Chrome against frontend/backend and the isolated PostgreSQL database. Accountant creates a pending refund, verifies a successful payout, and SQL checks `refunds`, `cash_transactions` and `orders`. It checks overflow at 390, 768, 1024, 1440 and 1920px and captures 390px/1440px screenshots.
+- UC42 remains `IN_PROGRESS` until actual bank evidence and complete cancellation/return workflow acceptance are available. This implementation does not initiate an external bank payout.
+- Backend regression 100/100 passed on the final cancellation-state code. Chrome E2E 23/23 passed across three groups (9/9, 7/7, 7/7), and UC12/UC42 targeted retest passed 2/2 after the cancellation-state change. The updated radio alignment was visually inspected at 390px and 1440px.
