@@ -47,3 +47,49 @@ test('UC32 warehouse hands off, retries failed delivery and preserves unpaid COD
     expect(errors).toEqual([]);
   }finally{await db.end();}
 });
+
+test('UC32 inbound partial delivery is recorded separately from receipt and QC',async({page,request})=>{
+  const name=process.env.DB_NAME??'';if(!/^ecobike_test_codex_[a-z0-9_]+$/.test(name)||!['127.0.0.1','localhost'].includes(process.env.DB_HOST??''))throw Error('Isolated database required');
+  expect((await (await request.get('/api/health/database')).json()).database.database).toBe(name);
+  const db=new Pool({host:process.env.DB_HOST,port:Number(process.env.DB_PORT??5432),database:name,user:process.env.DB_USER,password:process.env.DB_PASSWORD});
+  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+  try{
+    expect((await db.query('SELECT current_database() name')).rows[0].name).toBe(name);
+    expect((await page.request.post('/api/auth/login',{data:{identifier:'demo_warehouse',password:'Demo@1234'}})).ok()).toBeTruthy();
+    const session=await (await page.request.get('/api/auth/me')).json();
+    const supplier=(await db.query('SELECT id FROM suppliers ORDER BY id LIMIT 1')).rows[0].id;
+    const po=(await db.query("INSERT INTO purchase_orders(code,supplier_id,created_by,status,total_amount,approved_at) VALUES ($1,$2,$3,'APPROVED',100,now()) RETURNING id",[randomUUID(),supplier,session.user.id])).rows[0].id;
+    const carrier=(await db.query("INSERT INTO carriers(name,status) VALUES ('Browser partial carrier','ACTIVE') RETURNING id")).rows[0].id;
+    const stock=(await db.query('SELECT * FROM inventories ORDER BY product_id')).rows;
+    const tracking=randomUUID();await page.goto('/management/shipments');
+    await page.getByLabel('Loại vận chuyển',{exact:true}).selectOption('INBOUND');
+    await page.getByLabel('ID đơn nguồn',{exact:true}).fill(po);
+    await page.getByLabel('Hãng vận chuyển',{exact:true}).selectOption(carrier);
+    await page.getByLabel('Mã vận đơn',{exact:true}).fill(tracking);
+    const created=page.waitForResponse(r=>r.url().endsWith('/api/shipments')&&r.request().method()==='POST');
+    await page.getByRole('button',{name:'Tạo vận đơn',exact:true}).click();
+    const response=await created;expect(response.status()).toBe(201);const {shipmentId}=await response.json();
+    const row=page.getByRole('row').filter({hasText:tracking});await expect(row).toHaveCount(1);
+    async function transition(status:string,suffix:string){
+      await row.getByRole('button',{name:'Cập nhật',exact:true}).click();
+      await page.getByLabel('Trạng thái mới',{exact:true}).selectOption(status);
+      await page.getByLabel('URL bằng chứng giao nhận (HTTPS)',{exact:true}).fill(`https://evidence.example.test/${suffix}`);
+      const posted=page.waitForResponse(r=>r.url().endsWith(`/api/shipments/${shipmentId}`)&&r.request().method()==='PATCH');
+      await page.getByRole('button',{name:'Lưu trạng thái',exact:true}).click();expect((await posted).status()).toBe(200);
+      await expect(page.getByRole('heading',{name:`Cập nhật ${tracking}`,exact:true})).toHaveCount(0);
+    }
+    await transition('HANDED_OVER','handoff');await expect(row.getByText('Đã bàn giao',{exact:true})).toBeVisible();
+    await transition('PARTIALLY_DELIVERED','partial');await expect(row.getByText('Đã giao một phần',{exact:true})).toBeVisible();
+    await page.getByLabel('Trạng thái vận chuyển',{exact:true}).selectOption('PARTIALLY_DELIVERED');
+    await expect(row.getByText('Đã giao một phần',{exact:true})).toBeVisible();
+    expect((await db.query('SELECT delivered_at FROM shipments WHERE id=$1',[shipmentId])).rows[0].delivered_at).toBeNull();
+    for(const width of [390,768,1024,1440,1920]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);if(width===390||width===1440)await page.screenshot({path:`test-results/shipping-partial-${width}.png`,fullPage:true});}
+    await page.getByLabel('Trạng thái vận chuyển',{exact:true}).selectOption('');
+    await expect(row.getByText('Đã giao một phần',{exact:true})).toBeVisible();
+    await transition('DELIVERED','completed');await expect(row.getByText('Đã giao',{exact:true})).toBeVisible();
+    expect((await db.query('SELECT status FROM purchase_orders WHERE id=$1',[po])).rows[0].status).toBe('APPROVED');
+    expect((await db.query('SELECT count(*)::int n FROM goods_receipts WHERE purchase_order_id=$1',[po])).rows[0].n).toBe(0);
+    expect((await db.query('SELECT * FROM inventories ORDER BY product_id')).rows).toEqual(stock);
+    expect(errors).toEqual([]);
+  }finally{await db.end();}
+});

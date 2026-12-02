@@ -71,7 +71,9 @@ export class ShippingService {
       const source=await this.lockSource(c,initial.shipment_type,sourceId!);
       const row=(await c.query<Shipment>('SELECT id,shipment_type,order_id,purchase_order_id,status FROM shipments WHERE id=$1 FOR UPDATE',[id])).rows[0];
       if(!source || row.status!==input.expectedStatus)throw new ConflictException('Vận đơn đã thay đổi, cần tải lại.');
-      const allowed:Record<string,string[]>={PENDING:['HANDED_OVER'],HANDED_OVER:['DELIVERED','FAILED'],FAILED:['HANDED_OVER']};
+      const allowed:Record<string,string[]>=row.shipment_type==='INBOUND'
+        ? {PENDING:['HANDED_OVER'],HANDED_OVER:['PARTIALLY_DELIVERED','DELIVERED','FAILED'],PARTIALLY_DELIVERED:['PARTIALLY_DELIVERED','DELIVERED','FAILED'],FAILED:['HANDED_OVER']}
+        : {PENDING:['HANDED_OVER'],HANDED_OVER:['DELIVERED','FAILED'],FAILED:['HANDED_OVER']};
       if(!allowed[row.status]?.includes(input.status))throw new ConflictException('Chuyển trạng thái không hợp lệ.');
       if(row.shipment_type==='OUTBOUND'){
         if(source.status!==(row.status==='PENDING'?'PICKED':'HANDED_OVER'))throw new ConflictException('Trạng thái đơn không khớp vận đơn.');

@@ -11,7 +11,7 @@ import {CreateShipmentDto,ShipmentEventDto} from './shipping.dto';
 export class ShippingController {
   constructor(private readonly shipping:ShippingService,private readonly sessions:SessionService){}
   @Get() list(@Query() q:Record<string,string|undefined>){
-    if(Object.keys(q).some(k=>!['page','status'].includes(k)) || Object.values(q).some(v=>typeof v!=='string') || (q.page!==undefined&&!/^[1-9]\d{0,5}$/.test(q.page)) || (q.status!==undefined&&!['PENDING','HANDED_OVER','DELIVERED','FAILED'].includes(q.status))) throw new BadRequestException('Bộ lọc vận chuyển không hợp lệ.');
+    if(Object.keys(q).some(k=>!['page','status'].includes(k)) || Object.values(q).some(v=>typeof v!=='string') || (q.page!==undefined&&!/^[1-9]\d{0,5}$/.test(q.page)) || (q.status!==undefined&&!['PENDING','HANDED_OVER','PARTIALLY_DELIVERED','DELIVERED','FAILED'].includes(q.status))) throw new BadRequestException('Bộ lọc vận chuyển không hợp lệ.');
     return this.shipping.list(Number(q.page??1),q.status??null);
   }
   @Post() create(@Body() body:CreateShipmentDto,@Req() req:{auth:{user:{id:string}}},@Headers('cookie') cookie:string|undefined,@Headers('x-csrf-token') csrf:string|undefined,@Headers('idempotency-key') key:string|undefined){

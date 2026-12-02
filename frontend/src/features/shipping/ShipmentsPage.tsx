@@ -3,7 +3,12 @@ import {useOutletContext} from 'react-router-dom';
 import type {AuthSession} from '../auth/auth.api';
 import {createShipment,getShipments,updateShipment,type Shipment,type ShippingList} from './shipping.api';
 
-const labels:Record<string,string>={PENDING:'Chờ bàn giao',HANDED_OVER:'Đã bàn giao',DELIVERED:'Đã giao',FAILED:'Giao thất bại'};
+const labels:Record<string,string>={PENDING:'Chờ bàn giao',HANDED_OVER:'Đã bàn giao',DELIVERED:'Đã giao',PARTIALLY_DELIVERED:'Đã giao một phần',FAILED:'Giao thất bại'};
+function nextStatuses(row:Shipment):string[]{
+  if(row.status==='HANDED_OVER')return row.shipmentType==='INBOUND'?['PARTIALLY_DELIVERED','DELIVERED','FAILED']:['DELIVERED','FAILED'];
+  if(row.status==='PARTIALLY_DELIVERED'&&row.shipmentType==='INBOUND')return ['PARTIALLY_DELIVERED','DELIVERED','FAILED'];
+  return ['PENDING','FAILED'].includes(row.status)?['HANDED_OVER']:[];
+}
 export default function ShipmentsPage(){
   const session=useOutletContext<AuthSession>();
   const [page,setPage]=useState(1),[filter,setFilter]=useState(''),[revision,setRevision]=useState(0);
@@ -32,14 +37,14 @@ export default function ShipmentsPage(){
       <label htmlFor="shipment-tracking">Mã vận đơn</label><input id="shipment-tracking" required minLength={3} maxLength={120} disabled={busy} value={tracking} onChange={e=>setTracking(e.target.value)}/>
       <button type="submit" disabled={busy||loading}>Tạo vận đơn</button></form></section>
     {selected&&<section className="management-section"><h2>Cập nhật {selected.trackingCode}</h2><form className="management-form" onSubmit={e=>void submit(e,'EVENT')}>
-      <label htmlFor="shipment-next">Trạng thái mới</label><select id="shipment-next" disabled={busy} value={next} onChange={e=>setNext(e.target.value)}>{(selected.status==='HANDED_OVER'?['DELIVERED','FAILED']:['HANDED_OVER']).map(s=><option key={s} value={s}>{labels[s]}</option>)}</select>
+      <label htmlFor="shipment-next">Trạng thái mới</label><select id="shipment-next" disabled={busy} value={next} onChange={e=>setNext(e.target.value)}>{nextStatuses(selected).map(s=><option key={s} value={s}>{labels[s]}</option>)}</select>
       <label htmlFor="shipment-proof">URL bằng chứng giao nhận (HTTPS)</label><input id="shipment-proof" type="url" required maxLength={1000} disabled={busy} value={proof} onChange={e=>setProof(e.target.value)}/>
       {next==='FAILED'&&<><label htmlFor="shipment-reason">Lý do giao thất bại</label><input id="shipment-reason" required minLength={5} maxLength={500} disabled={busy} value={reason} onChange={e=>setReason(e.target.value)}/></>}
       <button type="submit" disabled={busy}>Lưu trạng thái</button><button type="button" disabled={busy} onClick={()=>setSelected(null)}>Hủy</button></form></section>}
-    <section className="management-section"><h2>Danh sách vận đơn</h2><label>Trạng thái vận chuyển <select value={filter} onChange={e=>{setPage(1);setFilter(e.target.value)}}><option value="">Tất cả</option>{Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+    <section className="management-section"><h2>Danh sách vận đơn</h2><label htmlFor="shipment-filter">Trạng thái vận chuyển</label><select id="shipment-filter" value={filter} onChange={e=>{setPage(1);setFilter(e.target.value)}}><option value="">Tất cả</option>{Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select>
       {loading&&<p role="status">Đang tải vận đơn…</p>}{data&&!data.shipments.length&&<p className="management-empty">Chưa có vận đơn phù hợp.</p>}
       {data&&data.shipments.length>0&&<div className="management-table-scroll"><table className="management-table feedback-table"><thead><tr><th>Vận đơn</th><th>Nguồn</th><th>Hãng</th><th>Trạng thái</th><th>Bằng chứng</th><th>Thao tác</th></tr></thead><tbody>{data.shipments.map(row=><tr key={row.id}>
-        <td data-label="Vận đơn">{row.trackingCode}</td><td data-label="Nguồn">{row.shipmentType} · {row.sourceCode}</td><td data-label="Hãng">{row.carrierName}</td><td data-label="Trạng thái"><span>{labels[row.status]??row.status}</span>{row.failureReason&&<p>{row.failureReason}</p>}</td><td data-label="Bằng chứng">{row.proofUrl??'Chưa có'}</td><td data-label="Thao tác">{['PENDING','HANDED_OVER','FAILED'].includes(row.status)&&<button type="button" disabled={busy} onClick={()=>{setSelected(row);setNext(row.status==='HANDED_OVER'?'DELIVERED':'HANDED_OVER');setProof('');setReason('');}}>Cập nhật</button>}</td>
+        <td data-label="Vận đơn">{row.trackingCode}</td><td data-label="Nguồn">{row.shipmentType} · {row.sourceCode}</td><td data-label="Hãng">{row.carrierName}</td><td data-label="Trạng thái"><span>{labels[row.status]??row.status}</span>{row.failureReason&&<p>{row.failureReason}</p>}</td><td data-label="Bằng chứng">{row.proofUrl??'Chưa có'}</td><td data-label="Thao tác">{nextStatuses(row).length>0&&<button type="button" disabled={busy} onClick={()=>{setSelected(row);setNext(nextStatuses(row)[0]);setProof('');setReason('');}}>Cập nhật</button>}</td>
       </tr>)}</tbody></table></div>}
       {data&&data.total>20&&<nav className="management-pagination" aria-label="Phân trang vận đơn"><button disabled={page<=1||loading} onClick={()=>setPage(page-1)}>Trang trước</button><span>Trang {page} / {Math.ceil(data.total/20)}</span><button disabled={page*20>=data.total||loading} onClick={()=>setPage(page+1)}>Trang sau</button></nav>}
     </section></main>;

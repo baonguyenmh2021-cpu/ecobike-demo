@@ -6,8 +6,8 @@ export class CreateShipmentDto {
   @IsString() @Matches(/^[A-Za-z0-9][A-Za-z0-9._/-]{2,119}$/) trackingCode!:string;
 }
 export class ShipmentEventDto {
-  @IsIn(['PENDING','HANDED_OVER','FAILED']) expectedStatus!:string;
-  @IsIn(['HANDED_OVER','DELIVERED','FAILED']) status!:string;
+  @IsIn(['PENDING','HANDED_OVER','PARTIALLY_DELIVERED','FAILED']) expectedStatus!:string;
+  @IsIn(['HANDED_OVER','PARTIALLY_DELIVERED','DELIVERED','FAILED']) status!:string;
   @IsString() @MaxLength(1000) @Matches(/^https:\/\/[^\s]+$/) proofUrl!:string;
   @IsOptional() @IsString() @MinLength(5) @MaxLength(500) failureReason?:string;
 }

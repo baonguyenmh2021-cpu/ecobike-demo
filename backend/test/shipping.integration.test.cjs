@@ -36,6 +36,7 @@ test('UC32 links real UC28 issue to shipping, handles failure/retry and leaves C
     const handoff={expectedStatus:'PENDING',status:'HANDED_OVER',proofUrl},handoffKey=randomUUID();
     const handed=await Promise.all([send('/'+id,'PATCH',handoff,handoffKey),send('/'+id,'PATCH',handoff,handoffKey)]);assert.ok(handed.every(r=>r.status===200));
     assert.equal((await send('/'+id,'PATCH',handoff)).status,409);
+    assert.equal((await send('/'+id,'PATCH',{expectedStatus:'HANDED_OVER',status:'PARTIALLY_DELIVERED',proofUrl})).status,409);
     assert.equal((await send('/'+id,'PATCH',{expectedStatus:'HANDED_OVER',status:'FAILED',proofUrl})).status,400);
     assert.equal((await send('/'+id,'PATCH',{expectedStatus:'HANDED_OVER',status:'FAILED',proofUrl,failureReason:'Customer unavailable'})).status,200);
     assert.equal((await send('/'+id,'PATCH',{expectedStatus:'FAILED',status:'HANDED_OVER',proofUrl})).status,200);
@@ -58,4 +59,43 @@ test('UC32 links real UC28 issue to shipping, handles failure/retry and leaves C
     assert.deepEqual((await db.query('SELECT quantity_on_hand,reserved_quantity FROM inventories WHERE product_id=$1',[product])).rows[0],stock);
     const listing=await (await fetch(`${base}/shipments?status=DELIVERED`,{headers:{cookie}})).json();assert.ok(listing.shipments.some(s=>s.id===id));
   } finally{await app.close();}
+});
+
+test('UC32 inbound partial delivery preserves evidence and never receives stock',async()=>{
+  assert.match(process.env.DB_NAME??'',/^ecobike_test_codex_[a-z0-9_]+$/);assert.ok(['127.0.0.1','localhost'].includes(process.env.DB_HOST));
+  const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await app.listen(0,'127.0.0.1');
+  const db=app.get(DatabaseService),base=`http://127.0.0.1:${app.getHttpServer().address().port}/api`;
+  try{
+    assert.equal((await db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);
+    const login=await fetch(`${base}/auth/login`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identifier:'demo_warehouse',password:'Demo@1234'})});assert.equal(login.status,200);
+    const cookie=login.headers.get('set-cookie').split(';')[0],headers={cookie};
+    const session=await (await fetch(`${base}/auth/me`,{headers})).json();
+    const supplier=(await db.query('SELECT id FROM suppliers ORDER BY id LIMIT 1')).rows[0].id;
+    const po=(await db.query("INSERT INTO purchase_orders(code,supplier_id,created_by,status,total_amount,approved_at) VALUES ($1,$2,$3,'APPROVED',100,now()) RETURNING id",[randomUUID(),supplier,session.user.id])).rows[0].id;
+    const carrier=(await db.query("INSERT INTO carriers(name,status) VALUES ('Partial inbound carrier','ACTIVE') RETURNING id")).rows[0].id;
+    const stock=(await db.query('SELECT * FROM inventories ORDER BY product_id')).rows;
+    const cash=(await db.query('SELECT count(*)::int n FROM cash_transactions')).rows[0].n;
+    const send=(path,method,body,key=randomUUID())=>fetch(`${base}/shipments${path}`,{method,headers:{cookie,'content-type':'application/json','x-csrf-token':session.csrfToken,'idempotency-key':key},body:JSON.stringify(body)});
+    const input={shipmentType:'INBOUND',sourceId:po,carrierId:carrier,trackingCode:randomUUID()};
+    const created=await send('','POST',input);assert.equal(created.status,201);const {shipmentId}=await created.json();
+    const event=(expectedStatus,status,suffix,key)=>send('/'+shipmentId,'PATCH',{expectedStatus,status,proofUrl:`https://evidence.example.test/${suffix}`},key);
+    assert.equal((await event('PENDING','HANDED_OVER','handoff')).status,200);
+    const key=randomUUID(),replies=await Promise.all([event('HANDED_OVER','PARTIALLY_DELIVERED','part-1',key),event('HANDED_OVER','PARTIALLY_DELIVERED','part-1',key)]);
+    assert.ok(replies.every(r=>r.status===200));
+    assert.equal((await event('HANDED_OVER','PARTIALLY_DELIVERED','changed',key)).status,409);
+    assert.equal((await send('','POST',{...input,trackingCode:randomUUID()})).status,409);
+    const list=await (await fetch(`${base}/shipments?status=PARTIALLY_DELIVERED`,{headers})).json();assert.ok(list.shipments.some(row=>row.id===shipmentId));
+    assert.equal((await event('PARTIALLY_DELIVERED','PARTIALLY_DELIVERED','part-2')).status,200);
+    assert.equal((await db.query('SELECT delivered_at FROM shipments WHERE id=$1',[shipmentId])).rows[0].delivered_at,null);
+    assert.equal((await event('PARTIALLY_DELIVERED','DELIVERED','completed')).status,200);
+    assert.equal((await event('PARTIALLY_DELIVERED','PARTIALLY_DELIVERED','late')).status,409);
+    const events=(await db.query("SELECT after_json->'payload' AS payload FROM audit_logs WHERE action='SHIPMENT_OPERATION' AND after_json->'result'->>'shipmentId'=$1 ORDER BY id",[shipmentId])).rows;
+    assert.equal(events.length,5);assert.equal(events.filter(e=>e.payload.proofUrl==='https://evidence.example.test/part-1').length,1);
+    assert.ok(events.some(e=>e.payload.proofUrl==='https://evidence.example.test/part-2'));
+    assert.ok((await db.query('SELECT delivered_at FROM shipments WHERE id=$1',[shipmentId])).rows[0].delivered_at);
+    assert.equal((await db.query('SELECT count(*)::int n FROM goods_receipts WHERE purchase_order_id=$1',[po])).rows[0].n,0);
+    assert.equal((await db.query('SELECT status FROM purchase_orders WHERE id=$1',[po])).rows[0].status,'APPROVED');
+    assert.deepEqual((await db.query('SELECT * FROM inventories ORDER BY product_id')).rows,stock);
+    assert.equal((await db.query('SELECT count(*)::int n FROM cash_transactions')).rows[0].n,cash);
+  }finally{await app.close();}
 });
