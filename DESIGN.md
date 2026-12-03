@@ -13,3 +13,5 @@ New technical pages are lazy loaded with a visible loading fallback. Responsive 
 Public product prices prefer exact decimal strings and scale/wrap within cards/detail columns at the schema's maximum value. Reference-only images use the honest missing-image state; they are not fetched as if uploaded. No replacement product photo or certification is fabricated. Numeric legacy fields remain available for old clients.
 
 See [design system](docs/ui-ux/design-system.md), [references](docs/ui-ux/design-references.md) and [observed visual QA](docs/ui-ux/visual-qa-checklist.md). Browser overflow tests alone are insufficient: inspect generated screenshots at representative phone/desktop sizes, verify keyboard controls and record remaining accessibility/state coverage honestly.
+
+New warranty versions are proposed in the existing warehouse activation form, with explicit existing/new source selection, labelled month/terms/maintenance fields and unpublished status. Owner review distinguishes proposed, approved and rejected policy versions. Terms remain escaped multiline text; no customer warranty or retroactive application is implied.

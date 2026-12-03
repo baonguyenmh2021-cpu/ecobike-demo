@@ -1,6 +1,8 @@
 # UC55 — SKU activation, repricing decisions and scheduled application
 
-Scope includes frozen UC26 PRODUCT_ACTIVATION and PRODUCT_PRICE_CHANGE packages. New policy authoring remains pending. All endpoints require session, UC55 (baseline OWNER) and active employee. Writes require CSRF and UUID Idempotency-Key. Warehouse can propose, not set prices or self-activate; Owner independently decides both types.
+Scope includes frozen UC26 PRODUCT_ACTIVATION and PRODUCT_PRICE_CHANGE packages, including a proposed new warranty policy inside an activation package. All endpoints require session, UC55 (baseline OWNER) and active employee. Writes require CSRF and UUID Idempotency-Key. Warehouse can propose, not set prices or self-activate; Owner independently decides both types.
+
+Activation package may add warrantyPolicySource=PROPOSED with the exact proposed warrantyPolicy snapshot. Owner decision body is unchanged. APPROVED atomically inserts the version via warranties owner service, publication audit, original decision/history/source writes; REJECTED inserts no version. Same-key replay cannot publish twice. A published version cannot be overwritten/reused; a conflicting independent request remains SUBMITTED and rejectable. Due application requires original warehouse payload, exact published policy, matching Owner and WARRANTY_POLICY_PUBLISHED proof tied to this approval. Existing policy/PRICE_ONLY behavior stays intact. Warranty-only changes for ACTIVE SKUs remain separate pending work. See [policy lifecycle](../requirements/warranty-policy-proposals.md).
 
 | Route | Contract |
 | --- | --- |

@@ -1,10 +1,11 @@
 import {BadRequestException,ConflictException,ForbiddenException,Injectable,NotFoundException} from '@nestjs/common';import {createHash} from 'node:crypto';import type {PoolClient} from 'pg';
 import {TransactionService} from '../../database/transaction.service';import {purchaseId} from '../procurement/procurement.service';import {SpecificationsService} from '../specifications/specifications.service';import {DraftImageDto,ProductDraftDto,UpdateProductDraftDto,SubmitProductDraftDto,SubmitPriceChangeDto} from './product-drafts.dto';
 import {ProductApprovalRequestsService} from '../approvals/product-approval-requests.service';
+import {WarrantyPoliciesService} from '../warranties/warranty-policies.service';
 import {isDeepStrictEqual} from 'node:util';
 @Injectable()
 export class ProductDraftsService {
- constructor(private readonly tx:TransactionService,private readonly specs:SpecificationsService,private readonly approvals:ProductApprovalRequestsService){}
+ constructor(private readonly tx:TransactionService,private readonly specs:SpecificationsService,private readonly approvals:ProductApprovalRequestsService,private readonly policyVersions:WarrantyPoliciesService){}
  async lockedSnapshot(c:PoolClient,id:string){if(!(await c.query('SELECT id FROM products WHERE id=$1 FOR UPDATE',[id])).rowCount)throw new NotFoundException('Không tìm thấy SKU.');return this.load(c,id);}
  async validateFrozen(c:PoolClient,id:string,frozen:Record<string,unknown>,checkReferences=true){
   const current=await this.load(c,id);
@@ -114,6 +115,7 @@ export class ProductDraftsService {
   });
  }
  async submit(actor:string,id:string,input:SubmitProductDraftDto,key:string){
+  if((input.warrantyPolicyVersion===undefined)===(input.newWarrantyPolicy===undefined))throw new BadRequestException('Chọn đúng một chính sách đã duyệt hoặc đề xuất phiên bản mới.');
   const reason=input.reason.trim(),date=new Date(input.effectiveAt);
   if(reason.length<5||!input.imagesMatchSku||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.test(input.effectiveAt)||!Number.isFinite(date.getTime()))throw new BadRequestException('Cần lý do, thời điểm có múi giờ và xác nhận ảnh đúng SKU.');
   const [whole,fraction='']=input.proposedPrice.split('.'),price=`${whole}.${fraction.padEnd(2,'0')}`;
@@ -125,10 +127,11 @@ export class ProductDraftsService {
    if(!before.description.trim()||!before.color.trim()||!before.images.length||!before.images.some((i:{isPrimary:boolean})=>i.isPrimary)||
     (['BICYCLE','E_BICYCLE'].includes(before.technicalType)&&!complete(before.bicycleSpecs))||
     (['E_BICYCLE','E_MOTORBIKE'].includes(before.technicalType)&&!complete(before.electricSpecs)))throw new ConflictException('Cần mô tả, màu, ảnh chính và đủ thông số theo loại xe trước khi trình.');
-   const policy=(await c.query(`SELECT version_code AS "versionCode",vehicle_months AS "vehicleMonths",battery_months AS "batteryMonths",motor_months AS "motorMonths",terms,maintenance_schedule AS "maintenanceSchedule",effective_at AS "effectiveAt" FROM warranty_policies WHERE version_code=$1 AND approved_by IS NOT NULL AND effective_at<=$2 FOR SHARE`,[input.warrantyPolicyVersion,date.toISOString()])).rows[0];
+   const policy=input.newWarrantyPolicy?this.policyVersions.freeze(input.newWarrantyPolicy,date.toISOString()):(await c.query(`SELECT version_code AS "versionCode",vehicle_months AS "vehicleMonths",battery_months AS "batteryMonths",motor_months AS "motorMonths",terms,maintenance_schedule AS "maintenanceSchedule",effective_at AS "effectiveAt" FROM warranty_policies WHERE version_code=$1 AND approved_by IS NOT NULL AND effective_at<=$2 FOR SHARE`,[input.warrantyPolicyVersion,date.toISOString()])).rows[0];
+   if(input.newWarrantyPolicy)await this.policyVersions.available(c,policy.versionCode);
    if(!policy)throw new ConflictException('Chính sách bảo hành đã duyệt không tồn tại hoặc chưa hiệu lực vào ngày đề xuất.');
    const version=before.version+1;
-   await this.approvals.create(c,{id,actor,version,price,reason,package:{technical:before,proposedPrice:price,effectiveAt:date.toISOString(),warrantyPolicy:policy,imagesMatchSku:true,imageAttestationBy:actor}});
+   await this.approvals.create(c,{id,actor,version,price,reason,package:{technical:before,proposedPrice:price,effectiveAt:date.toISOString(),...(input.newWarrantyPolicy?{warrantyPolicySource:"PROPOSED"}:{}),warrantyPolicy:policy,imagesMatchSku:true,imageAttestationBy:actor}});
    await c.query("UPDATE products SET status='PENDING_APPROVAL',version=version+1 WHERE id=$1",[id]);
    return {...await this.load(c,id),before};
   });

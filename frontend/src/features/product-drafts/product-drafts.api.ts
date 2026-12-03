@@ -11,9 +11,11 @@ export const saveDraft=(id:string|null,input:DraftInput&{expectedVersion?:number
 export const addDraftImage=(id:string,input:{expectedVersion:number;imageUrl:string;altText:string;isPrimary:boolean},csrf:string,key:string)=>requestJson<ProductDraft>(`/staff/products/${encodeURIComponent(id)}/images`,{method:'POST',headers:{'X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify(input)});
 export const removeDraftImage=(id:string,imageId:string,expectedVersion:number,csrf:string,key:string)=>requestJson<ProductDraft>(`/staff/products/${encodeURIComponent(id)}/images/${encodeURIComponent(imageId)}`,{method:'DELETE',headers:{'X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify({expectedVersion})});
 
-export interface ActivationProposal {expectedVersion:number;proposedPrice:string;effectiveAt:string;warrantyPolicyVersion:string;imagesMatchSku:boolean;reason:string}
+export interface ActivationProposal {expectedVersion:number;proposedPrice:string;effectiveAt:string;warrantyPolicyVersion?:string;newWarrantyPolicy?:NewWarrantyPolicy;imagesMatchSku:boolean;reason:string}
 export interface WarrantyOption {versionCode:string;vehicleMonths:number;batteryMonths:number|null;motorMonths:number|null;terms:unknown;effectiveAt:string}
 export const draftPolicies=()=>requestJson<{policies:WarrantyOption[]}>('/staff/products/warranty-policies');
 export const submitDraft=(id:string,input:ActivationProposal,csrf:string,key:string)=>requestJson<ProductDraft>(`/staff/products/${encodeURIComponent(id)}/submit`,{method:'POST',headers:{'X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify(input)});
 
 export const submitPriceProposal=(id:string,input:{expectedVersion:number;proposedPrice:string;effectiveAt:string;reason:string},csrf:string,key:string)=>requestJson<ProductDraft>(`/staff/products/${encodeURIComponent(id)}/price-proposals`,{method:'POST',headers:{'X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify(input)});
+
+export interface NewWarrantyPolicy {versionCode:string;vehicleMonths:number;batteryMonths:number|null;motorMonths:number|null;terms:string;maintenanceSchedule:string|null}

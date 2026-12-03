@@ -2,10 +2,11 @@
 
 ## Unreleased — 4 December 2026
 
+- UC26/UC55 activation packages can propose a new immutable warranty version, published only on independent Owner approval with atomic audit/history rollback, version collision protection and publication proof at due application. Existing policies and old orders are preserved.
 - UC26/UC55 ACTIVE-SKU price proposals, independent Owner decisions and due-time PRICE_ONLY application without stopping sales or changing warranty/defaults/history of existing orders. Checkout now captures current policy_version on new items and binds it to opaque quotes; historical NULLs are preserved.
 - Catalogue home/list/detail prefer additive exact-price strings without breaking legacy numeric fields. Private reference-only image metadata no longer leaks into published-image fields; original metadata/assets are retained.
 
-- UC55 new-SKU proposals: independent Owner approve/reject, warehouse correction/resubmission, immutable scheduled history and due-time atomic price/policy/SKU application. Added opt-in worker, Owner recovery action, source/decision proof validation and PostgreSQL/Chrome/worker coverage. ACTIVE-SKU repricing and new warranty-policy authoring remain pending.
+- UC55 new-SKU proposals: independent Owner approve/reject, warehouse correction/resubmission, immutable scheduled history and due-time atomic price/policy/SKU application. Added opt-in worker, Owner recovery action, source/decision proof validation and PostgreSQL/Chrome/worker coverage. See later repricing/policy continuation entries for added scope.
 
 - UC26: private technical SKU draft authoring, classification-specific specifications, versioned edits and HTTPS image-reference metadata with one primary image.
 - UC26 → UC55: frozen proposed technical/image/price/effective-date/warranty package, routed exclusively to Owner under the user's decision. Submission does not activate the SKU or apply price/warranty.

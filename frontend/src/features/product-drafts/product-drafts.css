@@ -13,3 +13,7 @@
 .product-draft-page h1 {font-size:clamp(1.8rem,3vw,2.5rem)}
 .product-draft-page .pricing-image-link {color:#173d32;text-decoration:underline;text-underline-offset:3px}
 .product-draft-page .pricing-price,.product-draft-page .pricing-state {white-space:nowrap}
+.management-form .new-policy-fields,.new-policy-fields>div {display:grid;gap:8px;min-width:0}
+.new-policy-fields input,.new-policy-fields textarea {width:100%;box-sizing:border-box}
+.new-policy-fields legend {font-weight:650;padding-top:16px}
+.product-draft-page .policy-terms {white-space:pre-wrap;overflow-wrap:anywhere}

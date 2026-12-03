@@ -6,12 +6,13 @@ import {DatabaseService} from '../../database/database.service';
 import {TransactionService} from '../../database/transaction.service';
 import {ProductDraftsService} from '../products/product-drafts.service';
 import {ProductApprovalRequestsService} from '../approvals/product-approval-requests.service';
+import {WarrantyPoliciesService} from '../warranties/warranty-policies.service';
 import {PricingDecisionDto} from './pricing.dto';
 
 @Injectable()
 export class PricingService {
  private cursor="0";
- constructor(private readonly db:DatabaseService,private readonly tx:TransactionService,private readonly products:ProductDraftsService,private readonly approvals:ProductApprovalRequestsService){}
+ constructor(private readonly db:DatabaseService,private readonly tx:TransactionService,private readonly products:ProductDraftsService,private readonly approvals:ProductApprovalRequestsService,private readonly policies:WarrantyPoliciesService){}
  private async employee(c:PoolClient,actor:string){if(!(await c.query("SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' FOR SHARE",[actor])).rowCount)throw new ForbiddenException('Nhân viên không còn hoạt động.');}
  private async request(c:PoolClient,id:string,lock=false){const r=(await c.query(`SELECT id::text AS id,approval_type AS "approvalType",ref_id::text AS "productId",requested_by::text AS "requestedBy",approver_id::text AS "approverId",status,requested_amount::text AS amount,requested_version AS version,request_payload AS payload,reason,decided_at AS "decidedAt",expires_at AS "expiresAt" FROM approval_requests WHERE id=$1 AND approval_type IN ('PRODUCT_ACTIVATION','PRODUCT_PRICE_CHANGE') AND ref_type='products' ${lock?'FOR UPDATE':''}`,[id])).rows[0];if(!r)throw new NotFoundException('Không tìm thấy đề xuất kích hoạt SKU.');return r;}
  private async read<T>(actor:string,work:(c:PoolClient)=>Promise<T>){return this.tx.run(async c=>{await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');if(!(await c.query("SELECT 1 FROM employees WHERE user_id=$1 AND status='ACTIVE'",[actor])).rowCount)throw new ForbiddenException();return work(c)});}
@@ -33,8 +34,9 @@ export class PricingService {
  private async submissionProof(c:PoolClient,r:Awaited<ReturnType<PricingService['request']>>){
   const p=r.payload,pack=p?.package,priceOnly=r.approvalType==='PRODUCT_PRICE_CHANGE';
   if(p?.approvalUseCase!=='UC55'||p.authority!=='OWNER'||p.version!==r.version||!pack?.technical||pack.technical.id!==r.productId||pack.technical.version!==r.version-1||pack.technical.status!==(priceOnly?'ACTIVE':'DRAFT')||pack.proposedPrice!==r.amount||(priceOnly?pack.mode!=='PRICE_ONLY':pack.imagesMatchSku!==true||pack.imageAttestationBy!==r.requestedBy))throw new ConflictException('Gói đề xuất không hợp lệ.');
+  if(pack.warrantyPolicySource!==undefined&&(pack.warrantyPolicySource!=='PROPOSED'||priceOnly))throw new ConflictException('Nguồn chính sách không hợp lệ.');
   const submission=(await c.query("SELECT user_id::text AS actor,after_json FROM audit_logs WHERE action='PRODUCT_DRAFT_OPERATION' AND entity_id=$1 AND after_json->'result'->'approval'->>'id'=$2 AND after_json->'payload'->>'action'=$3 ORDER BY id DESC LIMIT 1",[r.productId,r.id,priceOnly?'SUBMIT_PRICE_CHANGE':'SUBMIT_ACTIVATION'])).rows[0];
-  const policyMatches=priceOnly?(pack.technical.warrantyPolicyVersion===null?pack.warrantyPolicy===null:pack.technical.warrantyPolicyVersion===pack.warrantyPolicy?.versionCode):submission?.after_json.payload.warrantyPolicyVersion===pack.warrantyPolicy?.versionCode;
+  const policyMatches=priceOnly?(pack.technical.warrantyPolicyVersion===null?pack.warrantyPolicy===null:pack.technical.warrantyPolicyVersion===pack.warrantyPolicy?.versionCode):pack.warrantyPolicySource==='PROPOSED'?!!submission?.after_json.payload.newWarrantyPolicy&&submission.after_json.payload.warrantyPolicyVersion===undefined&&isDeepStrictEqual(this.policies.freeze(submission.after_json.payload.newWarrantyPolicy,pack.effectiveAt),pack.warrantyPolicy):!submission?.after_json.payload.newWarrantyPolicy&&submission?.after_json.payload.warrantyPolicyVersion===pack.warrantyPolicy?.versionCode;
   if(!submission||submission.actor!==r.requestedBy||!isDeepStrictEqual(submission.after_json.result.before,pack.technical)||submission.after_json.payload.proposedPrice!==pack.proposedPrice||submission.after_json.payload.effectiveAt!==pack.effectiveAt||!policyMatches)throw new ConflictException('Thiếu bằng chứng trình duyệt gốc hoặc gói đã thay đổi.');
   return pack;
  }
@@ -43,6 +45,12 @@ export class PricingService {
   const product=await this.products.validateFrozen(c,r.productId,pack.technical,checkReferences);
   if(product.status!==(r.approvalType==='PRODUCT_PRICE_CHANGE'?'ACTIVE':'PENDING_APPROVAL')||product.version!==expectedVersion)throw new ConflictException('Trạng thái hoặc phiên bản SKU đã thay đổi.');
   if(r.approvalType==='PRODUCT_PRICE_CHANGE'&&pack.warrantyPolicy===null&&product.warrantyPolicyVersion===null)return {product,pack};
+  if(pack.warrantyPolicySource==='PROPOSED'&&r.status==='SUBMITTED')return {product,pack};
+  if(pack.warrantyPolicySource==='PROPOSED'&&!(await c.query("SELECT 1 FROM warranty_policies WHERE version_code=$1 AND approved_by=$2",[pack.warrantyPolicy.versionCode,r.approverId])).rowCount)throw new ConflictException('Phiên bản mới thiếu Chủ cửa hàng phê duyệt gốc.');
+  if(pack.warrantyPolicySource==='PROPOSED'){
+   const publication=(await c.query("SELECT user_id::text AS actor,after_json FROM audit_logs WHERE action='WARRANTY_POLICY_PUBLISHED' AND after_json->>'approvalId'=$1 ORDER BY id DESC LIMIT 1",[r.id])).rows[0];
+   if(!publication||publication.actor!==r.approverId||!isDeepStrictEqual(publication.after_json.policy,pack.warrantyPolicy))throw new ConflictException('Thiếu bằng chứng công bố phiên bản bảo hành.');
+  }
   const policy=(await c.query(`SELECT version_code AS "versionCode",vehicle_months AS "vehicleMonths",battery_months AS "batteryMonths",motor_months AS "motorMonths",terms,maintenance_schedule AS "maintenanceSchedule",effective_at AS "effectiveAt" FROM warranty_policies WHERE version_code=$1 AND effective_at<=$2 FOR SHARE`,[pack.warrantyPolicy.versionCode,pack.effectiveAt])).rows[0];
   if(!policy||!isDeepStrictEqual(JSON.parse(JSON.stringify(policy)),pack.warrantyPolicy))throw new ConflictException('Chính sách bảo hành đã khác gói được trình.');return {product,pack};
  }
@@ -55,6 +63,7 @@ export class PricingService {
    if(input.decision==='APPROVED'){
     if(r.approvalType!=='PRODUCT_PRICE_CHANGE'&&!input.imagesReviewed)throw new BadRequestException('Cần kiểm tra ảnh thực tế trước khi duyệt.');
     if(!(await c.query('SELECT 1 WHERE $1::timestamptz>clock_timestamp()',[pack.effectiveAt])).rowCount)throw new ConflictException('Thời điểm đề xuất đã qua; cần trình lại.');
+    if(pack.warrantyPolicySource==='PROPOSED')await this.policies.publish(c,pack.warrantyPolicy,actor,id);
     historyId=(await c.query(`INSERT INTO product_price_history(product_id,old_price,new_price,effective_at,changed_by,approval_id) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id::text AS id`,[r.productId,product.listPrice,pack.proposedPrice,pack.effectiveAt,actor,id])).rows[0].id;
    }
    await this.approvals.finalize(c,id,actor,input.decision,reason);if(r.approvalType==='PRODUCT_PRICE_CHANGE')await this.products.priceVersion(c,r.productId);else await this.products.approvalTransition(c,r.productId,input.decision==='REJECTED');

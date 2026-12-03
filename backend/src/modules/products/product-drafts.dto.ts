@@ -21,9 +21,11 @@ export class DraftImageDto extends DraftVersionDto {
  @IsString() @MinLength(1) @MaxLength(255) altText!:string;
  @IsBoolean() isPrimary!:boolean;
 }
+import {NewWarrantyPolicyDto} from '../warranties/warranty-policies.dto';
 export class SubmitProductDraftDto extends DraftVersionDto {
  @IsString() @Matches(/^[1-9]\d{0,15}(\.\d{1,2})?$/) proposedPrice!:string;
- @IsString() @MaxLength(40) warrantyPolicyVersion!:string;
+ @ValidateIf(o=>o.warrantyPolicyVersion!==undefined) @IsString() @MinLength(1) @MaxLength(40) warrantyPolicyVersion?:string;
+ @ValidateIf(o=>o.newWarrantyPolicy!==undefined) @IsObject() @ValidateNested() @Type(()=>NewWarrantyPolicyDto) newWarrantyPolicy?:NewWarrantyPolicyDto;
  @IsString() @IsISO8601({strict:true,strictSeparator:true}) @MaxLength(40) effectiveAt!:string;
  @IsBoolean() imagesMatchSku!:boolean;
  @IsString() @MinLength(5) @MaxLength(1000) reason!:string;

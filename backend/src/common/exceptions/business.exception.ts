@@ -6,6 +6,7 @@ import {
 import { ErrorCode } from '../enums/error-code.enum';
 
 const BUSINESS_ERRORS = {
+    [ErrorCode.WARRANTY_POLICY_VERSION_EXISTS]: {status: HttpStatus.CONFLICT, message: 'Mã phiên bản bảo hành đã tồn tại; cần đề xuất mã mới.'},
     [ErrorCode.PURCHASE_BUDGET_MISSING]: {status: HttpStatus.UNPROCESSABLE_ENTITY, message: 'Chưa cấu hình ngân sách nhập hàng cho tháng này.'},
     [ErrorCode.PURCHASE_BUDGET_INVALID]: {status: HttpStatus.UNPROCESSABLE_ENTITY, message: 'Ngân sách nhập hàng không hợp lệ.'},
     [ErrorCode.PURCHASE_BUDGET_EXCEEDED]: {status: HttpStatus.CONFLICT, message: 'Giá trị đơn vượt ngân sách nhập hàng còn lại.'},
