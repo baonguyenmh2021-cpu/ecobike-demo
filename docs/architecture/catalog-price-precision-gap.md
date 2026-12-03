@@ -1,0 +1,11 @@
+# Public catalogue exact decimal projection and compatibility
+
+Evidence from current source: ProductsService returns numeric JSON list_price/listPrice via ecobike_catalog_page/jsonb_build_object, and frontend products.api.ts declares those fields as number. The public money formatter uses Intl.NumberFormat on that numeric value. Unlike pricing history and checkout, that transport does not retain an arbitrary decimal(18,2) as a string.
+
+Reproduction without database mutation: in the installed Node runtime, Number('9999999999999999.99') becomes10000000000000000. This is inside the schema's allowed18-digit precision. It demonstrates a public numeric-price precision limitation; it does not mean the validated100.25→501.75 workflow or its stored order values lost precision. Current scheduling/checkout use exact decimal strings and are tested separately.
+
+The repricing batch now implements a compatible resolution: preserve legacy numeric list_price/listPrice fields and add list_price_exact/listPriceExact decimal strings computed in PostgreSQL before JSON parsing. Storefront home/list/detail prefer the exact fields, grouping strings without converting whole money to Number. Old clients retain their field types; they must adopt exact fields for extreme-value financial display/calculation. No price cap, schema/function migration or development DB mutation was used.
+
+PostgreSQL tests cover the maximum18-digit price, legacy field types and exact strings. Chrome tests cover its full visible decimal value at five widths. Numeric promotion-preview fields and other legacy numeric consumers are outside this price-field migration and still need their own acceptance audit. No historical order/item rows are rewritten to address display/transport precision.
+
+The same read-only catalogue projection excludes storage_key values beginning reference: from published image metadata. Those rows are explicitly external-reference-only UC26 records, not uploaded/published assets. Private owner/warehouse evidence is retained. Other image records retain their original behavior; a published-image fixture tests that the filter does not blank all assets. This prevents unuploaded .example.test references in workflow fixtures from being fetched as real storefront photos. Actual upload/content verification is still pending and no fake product photo is substituted.

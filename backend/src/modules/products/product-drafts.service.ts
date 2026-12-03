@@ -1,5 +1,5 @@
 import {BadRequestException,ConflictException,ForbiddenException,Injectable,NotFoundException} from '@nestjs/common';import {createHash} from 'node:crypto';import type {PoolClient} from 'pg';
-import {TransactionService} from '../../database/transaction.service';import {purchaseId} from '../procurement/procurement.service';import {SpecificationsService} from '../specifications/specifications.service';import {DraftImageDto,ProductDraftDto,UpdateProductDraftDto,SubmitProductDraftDto} from './product-drafts.dto';
+import {TransactionService} from '../../database/transaction.service';import {purchaseId} from '../procurement/procurement.service';import {SpecificationsService} from '../specifications/specifications.service';import {DraftImageDto,ProductDraftDto,UpdateProductDraftDto,SubmitProductDraftDto,SubmitPriceChangeDto} from './product-drafts.dto';
 import {ProductApprovalRequestsService} from '../approvals/product-approval-requests.service';
 import {isDeepStrictEqual} from 'node:util';
 @Injectable()
@@ -17,6 +17,8 @@ export class ProductDraftsService {
   await c.query(`UPDATE products SET status='ACTIVE',list_price=$2,warranty_months=$3,battery_warranty_months=CASE WHEN EXISTS(SELECT 1 FROM electric_specs WHERE product_id=$1) THEN $4::int ELSE NULL END,warranty_policy_version=$5,version=version+1 WHERE id=$1`,[id,price,policy.vehicleMonths,policy.batteryMonths,policy.versionCode]);
   await this.specs.applyMotorWarranty(c,id,policy.motorMonths);
  }
+ async priceVersion(c:PoolClient,id:string){await c.query('UPDATE products SET version=version+1 WHERE id=$1',[id]);}
+ async applyPrice(c:PoolClient,id:string,price:string){await c.query('UPDATE products SET list_price=$2,version=version+1 WHERE id=$1',[id,price]);}
  private async employee(c:PoolClient,actor:string,lock=false){if(!(await c.query(`SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' ${lock?'FOR SHARE':''}`,[actor])).rowCount)throw new ForbiddenException('Nhân viên không còn hoạt động.');}
  private async read<T>(actor:string,work:(c:PoolClient)=>Promise<T>){return this.tx.run(async c=>{await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');await this.employee(c,actor);return work(c)});}
  async policies(actor:string){return this.read(actor,async c=>({policies:(await c.query(`SELECT version_code AS "versionCode",vehicle_months AS "vehicleMonths",battery_months AS "batteryMonths",motor_months AS "motorMonths",terms,effective_at AS "effectiveAt" FROM warranty_policies WHERE approved_by IS NOT NULL ORDER BY effective_at DESC,version_code`)).rows}));}
@@ -32,7 +34,7 @@ export class ProductDraftsService {
    FROM products p JOIN product_categories c ON c.id=p.category_id LEFT JOIN vehicle_types t ON t.id=p.vehicle_type_id WHERE p.id=$1`,[id])).rows[0];
   if(!row)throw new NotFoundException('Không tìm thấy SKU.');
   const images=(await c.query(`SELECT id::text AS id,image_url AS "imageUrl",alt_text AS "altText",is_primary AS "isPrimary",sort_order AS "sortOrder" FROM product_images WHERE product_id=$1 ORDER BY sort_order,id`,[id])).rows;
-  const approval=(await c.query(`SELECT id::text AS id,status,requested_version AS "requestedVersion",request_payload->>'approvalUseCase' AS "approvalUseCase",
+  const approval=(await c.query(`SELECT id::text AS id,approval_type AS "approvalType",status,requested_version AS "requestedVersion",request_payload->>'approvalUseCase' AS "approvalUseCase",
    request_payload->'package'->>'proposedPrice' AS "proposedPrice",request_payload->'package'->>'effectiveAt' AS "effectiveAt",
    request_payload->'package'->'warrantyPolicy'->>'versionCode' AS "warrantyPolicyVersion"
    FROM approval_requests WHERE ref_type='products' AND ref_id=$1 ORDER BY id DESC LIMIT 1`,[id])).rows[0]??null;
@@ -95,6 +97,22 @@ export class ProductDraftsService {
   if(removed.rows[0].is_primary)await c.query('UPDATE product_images SET is_primary=true WHERE id=(SELECT id FROM product_images WHERE product_id=$1 ORDER BY sort_order,id LIMIT 1)',[id]);
   await c.query('UPDATE products SET version=version+1 WHERE id=$1',[id]);return {...await this.load(c,id),before};
  });}
+ async submitPrice(actor:string,id:string,input:SubmitPriceChangeDto,key:string){
+  const reason=input.reason.trim(),date=new Date(input.effectiveAt);
+  if(reason.length<5||/[\x00-\x1f\x7f]/.test(reason)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.test(input.effectiveAt)||!Number.isFinite(date.getTime()))throw new BadRequestException('Cần lý do và thời điểm có múi giờ hợp lệ.');
+  const [whole,fraction='']=input.proposedPrice.split('.'),price=`${whole}.${fraction.padEnd(2,'0')}`;
+  return this.operation(actor,key,{action:'SUBMIT_PRICE_CHANGE',id,...input,proposedPrice:price,effectiveAt:date.toISOString(),reason},async c=>{
+   const before=await this.lockedSnapshot(c,id);
+   if(before.status!=='ACTIVE'||before.version!==input.expectedVersion||before.listPrice===price)throw new ConflictException('Cần SKU đang bán, đúng phiên bản và giá đề xuất khác giá hiện tại.');
+   await this.references(c,this.fields(before));
+   if(!(await c.query('SELECT 1 WHERE $1::timestamptz>clock_timestamp()',[date.toISOString()])).rowCount)throw new ConflictException('Thời điểm hiệu lực phải ở tương lai.');
+   if((await c.query('SELECT 1 FROM product_price_history WHERE product_id=$1 AND applied_at IS NULL',[id])).rowCount)throw new ConflictException('SKU đã có lịch giá chưa áp dụng.');
+   const policy=before.warrantyPolicyVersion?(await c.query(`SELECT version_code AS "versionCode",vehicle_months AS "vehicleMonths",battery_months AS "batteryMonths",motor_months AS "motorMonths",terms,maintenance_schedule AS "maintenanceSchedule",effective_at AS "effectiveAt" FROM warranty_policies WHERE version_code=$1 FOR SHARE`,[before.warrantyPolicyVersion])).rows[0]:null;
+   if(before.warrantyPolicyVersion&&!policy)throw new ConflictException('Thiếu chính sách bảo hành hiện tại; cần đối soát.');
+   await this.approvals.create(c,{id,actor,version:before.version+1,price,reason,type:'PRODUCT_PRICE_CHANGE',package:{mode:'PRICE_ONLY',technical:before,proposedPrice:price,effectiveAt:date.toISOString(),warrantyPolicy:policy}});
+   await this.priceVersion(c,id);return {...await this.load(c,id),before};
+  });
+ }
  async submit(actor:string,id:string,input:SubmitProductDraftDto,key:string){
   const reason=input.reason.trim(),date=new Date(input.effectiveAt);
   if(reason.length<5||!input.imagesMatchSku||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.test(input.effectiveAt)||!Number.isFinite(date.getTime()))throw new BadRequestException('Cần lý do, thời điểm có múi giờ và xác nhận ảnh đúng SKU.');

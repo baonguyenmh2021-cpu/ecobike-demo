@@ -2,6 +2,9 @@
 
 ## Unreleased — 4 December 2026
 
+- UC26/UC55 ACTIVE-SKU price proposals, independent Owner decisions and due-time PRICE_ONLY application without stopping sales or changing warranty/defaults/history of existing orders. Checkout now captures current policy_version on new items and binds it to opaque quotes; historical NULLs are preserved.
+- Catalogue home/list/detail prefer additive exact-price strings without breaking legacy numeric fields. Private reference-only image metadata no longer leaks into published-image fields; original metadata/assets are retained.
+
 - UC55 new-SKU proposals: independent Owner approve/reject, warehouse correction/resubmission, immutable scheduled history and due-time atomic price/policy/SKU application. Added opt-in worker, Owner recovery action, source/decision proof validation and PostgreSQL/Chrome/worker coverage. ACTIVE-SKU repricing and new warranty-policy authoring remain pending.
 
 - UC26: private technical SKU draft authoring, classification-specific specifications, versioned edits and HTTPS image-reference metadata with one primary image.

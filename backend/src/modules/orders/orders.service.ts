@@ -10,7 +10,7 @@ import { StockNotificationsService } from '../notifications/stock-notifications.
 
 type Method = 'PICKUP' | 'DELIVERY';
 interface Line { id: string; sku: string; name: string; quantity: number;
-  unit_price: string; status: string; available: number }
+  unit_price: string; policy_version:string|null; status: string; available: number }
 
 @Injectable()
 export class OrdersService implements OnModuleInit, OnModuleDestroy {
@@ -58,7 +58,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async lines(cartId: string, client?: PoolClient) {
-    const result = await this.query<Line>(client, `SELECT p.id,p.sku,p.name,p.list_price AS unit_price,
+    const result = await this.query<Line>(client, `SELECT p.id,p.sku,p.name,p.list_price AS unit_price,p.warranty_policy_version AS policy_version,
       p.status,ci.quantity,COALESCE(i.quantity_on_hand-i.reserved_quantity-
       i.quarantine_quantity,0)::int AS available
       FROM cart_items ci JOIN products p ON p.id=ci.product_id
@@ -99,7 +99,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       items: pricedItems,
       subtotal: this.amount(subtotalCents), shippingFee: this.amount(shippingCents),
       taxAmount: this.amount(taxCents), total: this.amount(subtotalCents + shippingCents + taxCents) };
-    const quoteHash = createHash('sha256').update(JSON.stringify(quote)).digest('hex');
+    const quoteHash = createHash('sha256').update(JSON.stringify({quote,policyVersions:lines.map(line=>line.policy_version)})).digest('hex');
     return { ...quote, quoteHash, note: taxSetting === undefined || deliverySetting === undefined
       ? 'Giá và tồn được kiểm tra lại khi xác nhận. Thuế/phí đang là 0 trong môi trường phát triển; chưa sẵn sàng triển khai.'
       : 'Giá và tồn được kiểm tra lại khi xác nhận; thuế và phí theo cấu hình cửa hàng.' };
@@ -242,7 +242,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       if (lines.length === 0) throw new BadRequestException('Giỏ hàng đang trống.');
       // The cart and inventory rows are locked in stable product order.
       for (const line of lines) {
-        const locked = await client.query<Line>(`SELECT p.id,p.sku,p.name,p.list_price AS unit_price,
+        const locked = await client.query<Line>(`SELECT p.id,p.sku,p.name,p.list_price AS unit_price,p.warranty_policy_version AS policy_version,
           p.status,$2::int AS quantity,
           (i.quantity_on_hand-i.reserved_quantity-i.quarantine_quantity)::int AS available
           FROM products p JOIN inventories i ON i.product_id=p.id
@@ -278,7 +278,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
           product_id,quantity,unit_price,discount_amount,tax_amount,sku_snapshot,
           name_snapshot,policy_version) VALUES ($1,$2,$3,$4,0,$5,$6,$7,$8) RETURNING id`,
         [orderId, line.id, line.quantity, line.unit_price, quote.items[index].taxAmount,
-          line.sku, line.name, null]);
+          line.sku, line.name, line.policy_version]);
         await client.query(`UPDATE inventories SET reserved_quantity=reserved_quantity+$2,
           version=version+1 WHERE product_id=$1`, [line.id, line.quantity]);
         await this.notifications.sync(client, line.id);

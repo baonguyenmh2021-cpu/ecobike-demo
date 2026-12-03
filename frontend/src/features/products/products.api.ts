@@ -1,7 +1,7 @@
 import { getJson } from '../../services/http-client';
 
 export type CatalogItem = {
-  id: number; sku: string; name: string; list_price: number; stock_status: string;
+  id: number; sku: string; name: string; list_price: number; list_price_exact?:string; stock_status: string;
   primary_image_url: string | null; can_add_to_cart: boolean; product_kind: string;
 };
 export type CatalogPage = { items: CatalogItem[]; meta: {
@@ -9,7 +9,7 @@ export type CatalogPage = { items: CatalogItem[]; meta: {
   hasNext: boolean; hasPrevious: boolean;
 } };
 export type ProductDetail = {
-  sku: string; name: string; listPrice: number; description: string | null;
+  sku: string; name: string; listPrice: number; listPriceExact?:string; description: string | null;
   stockStatus: string; canAddToCart: boolean; categoryName: string;
   brandName: string | null; vehicleTypeName: string | null; color: string | null;
   warrantyMonths: number | null; batteryWarrantyMonths: number | null;
@@ -22,7 +22,7 @@ export type ProductDetail = {
 };
 export type Option = { id: string; name: string; children?: Option[] };
 
-export const money = (value: number) => `${new Intl.NumberFormat('vi-VN').format(value)} ₫`;
+export const money = (value: number|string) => {if(typeof value==='number')return `${new Intl.NumberFormat('vi-VN').format(value)} ₫`;const [whole,fraction='']=value.split('.');return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g,'.')}${fraction&&Number(fraction)?','+fraction:''} ₫`};
 export const stockLabel = (value: string) => ({
   IN_STOCK: 'Còn hàng', LOW_STOCK: 'Sắp hết hàng',
   OUT_OF_STOCK: 'Hết hàng', UNKNOWN: 'Đang cập nhật',

@@ -3,3 +3,7 @@
 .promotion-section{max-width:800px;margin-top:50px;padding-top:20px;border-top:1px solid #ccd7ce}.promotion-section h2{margin-bottom:4px}.promotion-section>p{color:#647469;line-height:1.6}.promotion-row{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:14px 0;border-bottom:1px solid #dce4dc}.promotion-row strong{color:#173d32;letter-spacing:.06em}
 .promotion-section h2{font-size:1.6rem}.detail-copy dl+.purchase-note{margin-top:24px}
 @media(max-width:520px){.store-header{flex-wrap:wrap}.store-header nav{width:100%;justify-content:space-between;gap:8px}}
+
+/* Preserve all exact-price digits without forcing the page wider than its viewport. */
+.detail-price{font-size:clamp(1.3rem,2.6vw,2.4rem);overflow-wrap:anywhere}
+.product-copy strong,.home-product-info strong{overflow-wrap:anywhere}

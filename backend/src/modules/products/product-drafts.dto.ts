@@ -28,3 +28,9 @@ export class SubmitProductDraftDto extends DraftVersionDto {
  @IsBoolean() imagesMatchSku!:boolean;
  @IsString() @MinLength(5) @MaxLength(1000) reason!:string;
 }
+export class SubmitPriceChangeDto {
+ @IsInt() @Min(1) @Max(2147483644) expectedVersion!:number;
+ @IsString() @Matches(/^[1-9]\d{0,15}(\.\d{1,2})?$/) proposedPrice!:string;
+ @IsString() @IsISO8601({strict:true,strictSeparator:true}) @MaxLength(40) effectiveAt!:string;
+ @IsString() @MinLength(5) @MaxLength(1000) reason!:string;
+}

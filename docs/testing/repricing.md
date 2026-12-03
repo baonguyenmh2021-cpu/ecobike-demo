@@ -1,0 +1,32 @@
+# ACTIVE-SKU repricing evidence
+
+All fixtures run on guarded local ecobike_test_codex_nguyen_finance_20261202 after host/name/current_database verification. ACTIVE products/stock in these scenarios are explicit isolated existing-SKU fixtures, not a claim that a receiving/activation workflow produced them. No development database/schema/grant/seed/history cleanup is performed. Workers remain disabled except deliberate service/unit invocation; serialize backend and browser writes.
+
+`repricing.integration.test.cjs` covers:
+
+1. Old real checkout → price proposal/approval while ACTIVE at old price → due application → old orders/items/spec/warranty defaults identical → old quote409 → new real checkout at the new price/current policy. One applied audit; no policy rewrite.
+2. Same-key replay, changed-body conflict, different-key competing proposals, rejection retaining ACTIVE, fresh submission after rejection and refusal to stack over an approved unapplied history.
+3. Scope/CSRF/strict bodies, unchanged/invalid prices, stale versions, invalid calendar dates, past timing and DRAFT/INACTIVE source rejection.
+4. Explicit legacy NULL policy/default retention; changed source warranty fields refuse due application and leave original price/history unapplied.
+5. Submit/decision/applied-audit failures roll back request/source/history/price and permit same-key retries.
+6. Checkout versus due-application race: valid serialized outcomes are an old-price order with its frozen policy, or409 without any order. Application succeeds once.
+7. Policy-only change invalidates an existing quote even when total is unchanged. A newly quoted checkout snapshots the new version; old items remain identical. Direct policy insertion is an isolated immutable fixture, not implemented policy-authoring UI.
+8. Real due scan applies PRODUCT_PRICE_CHANGE with a system audit; a later Owner retry returns the recorded application without duplicating it.
+
+Initial combined repricing/new-SKU pricing/checkout gate **15/15 PASS** (117824ms). Expanded seven repricing +existing checkout gate **9/9 PASS** (59129ms); the eighth worker scenario was added afterward and is covered in the final broad/affected evidence. No skipped/disabled assertions were used to obtain these results. Final build/regression/browser/integration evidence is recorded in the latest handoff.
+
+`frontend/test/e2e/repricing.spec.ts` uses real cart/quote/checkout APIs, warehouse price-proposal UI and independent Owner UI. It waits for the actual DB clock, applies/reloads, asserts old order/item/policy rows unchanged, refuses the stale quote and creates the next order at the new price. A legacy-NULL-policy rejection keeps sales open; a subsequent overlapping warehouse proposal returns a planned409 with entered fields retained and no third request.
+
+Five widths390/768/1024/1440/1920 check document overflow for warehouse/approved/applied/conflict states;390/1440 screenshots are generated. Keyboard submission, success/reload, empty existing-image state, nullable policy context and console/page/network monitoring are included. Do not claim visual acceptance until actual screenshots are inspected. Full component/accessibility and workflow acceptance remain pending.
+
+Initial affected Chrome **2/2 PASS** (47.9s runner). Actual warehouse390 and Owner applied1440 screenshots were inspected, including the unchanged-policy context and non-stopped ACTIVE status. Before final regression, existing-SKU fixtures were aligned to an existing accessory catalogue category and the warehouse header now displays actual stored price/policy rather than implying an unavailable decision link.
+
+Full build PASS; sequential backend/PostgreSQL regression **173/173 PASS**, zero failures/skips/cancellations (489586ms), including all eight repricing scenarios, old new-SKU/worker tests and existing checkout cases. The subsequent browser group was initially21/22 PASS: catalogue responsive assertions passed, but console monitoring correctly caught DNS failures for unpublished reference-only image URLs. Failed run retained in ignored uc55-repricing-browser-first-responsive-failure.log. No assertion or console-error filter was weakened.
+
+Follow-up read-only projection hides reference:-marked metadata from public image fields while retaining all private rows, and adds exact decimal-string price fields before JSON parsing without removing legacy numeric fields. Storefront rendering prefers exact fields and allows full extreme prices to fit viewports. A published-image compatibility fixture tests that other image metadata still projects; only that isolated non-real-asset fixture is deactivated afterward, with its rows/history retained. Existing original assets are untouched. Affected PostgreSQL **2/2 PASS** (4962ms). Final expanded regression/browser evidence follows in the checkpoint. See docs/architecture/catalog-price-precision-gap.md. Do not infer VERIFIED from these gates.
+
+Affected catalogue Chrome **4/4 PASS** (31.7s) after the read-only projection. Exact maximum-price list/detail and unpublished-image behavior passed five widths; actual exact-price detail390/list1440 screenshots were inspected. The final boundary case also extends to home cards. Actual upload/publishing/content validation remains pending; the projection is not an image verification/storage implementation.
+
+Final root build PASS and expanded sequential backend/PostgreSQL regression **174/174 PASS** (477969ms), zero failures/skips/cancellations, including the catalogue compatibility case. Actual final screenshots inspected: repricing conflict390 and scheduled1440; exact-price home390/home1440. Inputs survive the planned conflict, scheduled SKU remains ACTIVE at its original price, and home cards retain all decimal digits with explicit missing-image placeholders. Final combined Chrome evidence is in the latest checkpoint.
+
+Final combined installed-Chrome **23/23 PASS** (3.9m), one worker, real isolated API/PostgreSQL. Includes pricing3, repricing2, technical drafts2, catalogue4 (including home/list/detail maximum price), cart, checkout, suppliers, receipts/QC, receipt liability, debt payment, manual supplier send, inbound/outbound shipping, procurement and both budget authorities. No unexpected page/console/network errors in monitored flows, no skipped tests, retries or weakened assertions. Full UC acceptance remains pending beyond these implemented segments.

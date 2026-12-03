@@ -13,7 +13,13 @@ export class ProductsService {
 
   async list(filters: CatalogFilters) {
     const result = await this.database.query<{ page: { items: unknown[]; meta: unknown } }>(
-      'SELECT ecobike_catalog_page($1,$2,$3,$4,$5,$6,$7,$8,$9,NULL) AS page',
+      `WITH source AS MATERIALIZED (SELECT ecobike_catalog_page($1,$2,$3,$4,$5,$6,$7,$8,$9,NULL)::jsonb AS page)
+       SELECT page || jsonb_build_object('items',COALESCE((SELECT jsonb_agg(
+         item || jsonb_build_object('list_price_exact',item->>'list_price','primary_image_url',
+           CASE WHEN EXISTS(SELECT 1 FROM product_images pi WHERE pi.product_id=(item->>'id')::bigint
+             AND pi.is_primary AND pi.storage_key LIKE 'reference:%') THEN NULL ELSE item->'primary_image_url' END)
+         ORDER BY ordinal) FROM jsonb_array_elements(page->'items') WITH ORDINALITY AS entries(item,ordinal)),
+       '[]'::jsonb)) AS page FROM source`,
       [filters.page, filters.limit, filters.q, filters.categoryId, filters.vehicleTypeId,
         filters.brandId, filters.minPrice, filters.maxPrice, filters.sort],
     );
@@ -27,7 +33,7 @@ export class ProductsService {
         'categoryId', v.category_id, 'categoryName', c.name,
         'brandId', v.brand_id, 'brandName', b.name,
         'vehicleTypeId', v.vehicle_type_id, 'vehicleTypeName', t.name,
-        'listPrice', v.list_price, 'description', v.description, 'color', v.color,
+        'listPrice', v.list_price, 'listPriceExact',v.list_price::text,'description', v.description, 'color', v.color,
         'stockStatus', v.stock_status,
         'canAddToCart', v.stock_status IN ('IN_STOCK','LOW_STOCK'),
         'warrantyMonths', p.warranty_months,
@@ -43,7 +49,7 @@ export class ProductsService {
         'images', COALESCE((SELECT jsonb_agg(jsonb_build_object(
           'url',pi.image_url,'alt',COALESCE(pi.alt_text,v.name),'isPrimary',pi.is_primary)
           ORDER BY pi.is_primary DESC,pi.sort_order,pi.id)
-          FROM product_images pi WHERE pi.product_id=v.id),'[]'::jsonb),
+          FROM product_images pi WHERE pi.product_id=v.id AND pi.storage_key NOT LIKE 'reference:%'),'[]'::jsonb),
         'promotionPreview', COALESCE((SELECT jsonb_agg(jsonb_build_object(
           'code',pr.code,'discountType',pr.discount_type,'discountValue',pr.discount_value,
           'minOrder',pr.min_order,'maxDiscount',pr.max_discount,'endsAt',pr.end_date)

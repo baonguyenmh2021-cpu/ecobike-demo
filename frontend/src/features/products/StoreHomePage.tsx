@@ -60,7 +60,7 @@ export default function StoreHomePage() {
 
         <section className="home-section" aria-labelledby="recent-title">
           <div className="home-section-heading"><div><p className="eyebrow">Từ danh mục đang bán</p><h2 id="recent-title">Sản phẩm mới cập nhật</h2></div>{data && <span>{data.total} sản phẩm đang bán</span>}</div>
-          {loading ? <p aria-live="polite">Đang tải sản phẩm…</p> : data?.products.length ? <div className="home-products">{data.products.map((product) => <Link className="home-product" to={`/products/${encodeURIComponent(product.sku)}`} key={product.sku}><div className="home-product-art"><ProductImage src={product.primary_image_url} alt={product.name} /></div><div className="home-product-info"><span className="stock">{stockLabel(product.stock_status)}</span><h3>{product.name}</h3><p>{product.sku}</p><strong>{money(product.list_price)}</strong></div></Link>)}</div> : !error && <p>Chưa có sản phẩm đang bán.</p>}
+          {loading ? <p aria-live="polite">Đang tải sản phẩm…</p> : data?.products.length ? <div className="home-products">{data.products.map((product) => <Link className="home-product" to={`/products/${encodeURIComponent(product.sku)}`} key={product.sku}><div className="home-product-art"><ProductImage src={product.primary_image_url} alt={product.name} /></div><div className="home-product-info"><span className="stock">{stockLabel(product.stock_status)}</span><h3>{product.name}</h3><p>{product.sku}</p><strong>{money(product.list_price_exact??product.list_price)}</strong></div></Link>)}</div> : !error && <p>Chưa có sản phẩm đang bán.</p>}
           <Link className="home-browse-link" to="/products">Xem toàn bộ sản phẩm <span aria-hidden="true">→</span></Link>
         </section>
       </div>
