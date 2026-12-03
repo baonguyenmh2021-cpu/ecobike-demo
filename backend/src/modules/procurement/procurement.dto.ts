@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsInt, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsISO8601, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 
 class PurchaseLineDto {
   @IsString() @Matches(/^[1-9]\d{0,18}$/) productId!: string;
@@ -16,4 +16,10 @@ export class SubmitPurchaseOrderDto {
 }
 export class CancelApprovedPurchaseOrderDto extends SubmitPurchaseOrderDto {
   @IsString() @MinLength(5) @MaxLength(1000) reason!:string;
+}
+export class RecordSupplierSendDto extends SubmitPurchaseOrderDto {
+  @IsIn(['EMAIL','SUPPLIER_PORTAL','IN_PERSON']) channel!:'EMAIL'|'SUPPLIER_PORTAL'|'IN_PERSON';
+  @IsString() @MinLength(5) @MaxLength(160) reference!:string;
+  @IsString() @MaxLength(1000) @Matches(/^https:\/\/[^\s]+$/) evidenceUrl!:string;
+  @IsString() @IsISO8601({strict:true}) @Matches(/T.*(?:Z|[+-]\d{2}:\d{2})$/) sentAt!:string;
 }

@@ -3,9 +3,10 @@ import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { DatabaseService } from '../../database/database.service';
 import { TransactionService } from '../../database/transaction.service';
-import { CreatePurchaseOrderDto } from './procurement.dto';
+import { CreatePurchaseOrderDto,RecordSupplierSendDto } from './procurement.dto';
 import { PurchaseApprovalRequestsService } from '../approvals/purchase-approval-requests.service';
 import { PurchaseBudgetService } from '../settings/purchase-budget.service';
+import { PurchaseOrderApprovalStateService } from './purchase-order-approval-state.service';
 
 const MAX_MONEY = 999999999999999999n;
 function cents(value: string) { const [whole, fraction = ''] = value.split('.'); return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0')); }
@@ -18,7 +19,8 @@ export function purchaseId(value: string) {
 @Injectable()
 export class ProcurementService {
   constructor(private readonly db: DatabaseService, private readonly tx: TransactionService,
-    private readonly approvals: PurchaseApprovalRequestsService,private readonly budgets:PurchaseBudgetService) {}
+    private readonly approvals: PurchaseApprovalRequestsService,private readonly budgets:PurchaseBudgetService,
+    private readonly approvalState:PurchaseOrderApprovalStateService) {}
 
   async options(productQuery: string, supplierQuery: string) {
     const [products, suppliers, setting] = await Promise.all([
@@ -55,7 +57,10 @@ export class ProcurementService {
       (SELECT json_build_object('id',a.id::text,'status',a.status,'requestedVersion',a.requested_version,
         'approvalUseCase',a.request_payload->>'approvalUseCase') FROM approval_requests a
         WHERE a.approval_type='PURCHASE_ORDER' AND a.ref_type='purchase_orders' AND a.ref_id=po.id
-        ORDER BY a.id DESC LIMIT 1) AS approval
+        ORDER BY a.id DESC LIMIT 1) AS approval,
+      (SELECT log.after_json->'result'->'transmission' FROM audit_logs log
+        WHERE log.action='PROCUREMENT_OPERATION' AND log.after_json->'payload'->>'action'='RECORD_SUPPLIER_SEND'
+          AND log.after_json->'result'->>'id'=po.id::text ORDER BY log.id DESC LIMIT 1) AS transmission
       FROM purchase_orders po JOIN suppliers s ON s.id=po.supplier_id WHERE po.id=$1`, [id]);
     if (!result.rows[0]) throw new NotFoundException('Không tìm thấy đơn nhập.');
     return result.rows[0];
@@ -148,6 +153,48 @@ export class ProcurementService {
       if(blocked.rowCount)throw new ConflictException('Đơn còn nhận hàng, thanh toán hoặc nghĩa vụ liên quan.');
       await client.query("UPDATE purchase_orders SET status='CANCELED',version=version+1 WHERE id=$1",[id]);
       return {id,status:'CANCELED',version:po.version+1,budget:await this.budgets.summary(client,po.period)};
+    });
+  }
+
+  async recordSupplierSend(id:string,input:RecordSupplierSendDto,key:string,actor:string){
+    const reference=input.reference.trim();
+    let url:URL;try{url=new URL(input.evidenceUrl);}catch{throw new BadRequestException('URL bằng chứng không hợp lệ.');}
+    const sentAt=new Date(input.sentAt);
+    if(reference.length<5||/[\u0000-\u001f\u007f]/.test(reference)||url.protocol!=='https:'||url.username||url.password||!Number.isFinite(sentAt.getTime()))throw new BadRequestException('Bằng chứng gửi không hợp lệ.');
+    const payload={action:'RECORD_SUPPLIER_SEND',id,expectedVersion:input.expectedVersion,channel:input.channel,reference,evidenceUrl:url.href,sentAt:sentAt.toISOString()};
+    return this.operation(key,actor,payload,async client=>{
+      const po=await this.approvalState.load(client,id,true);
+      if(po.status!=='APPROVED'||po.version!==input.expectedVersion||po.version>=2147483647||!po.approvedAt)throw new ConflictException('Đơn chưa đủ điều kiện gửi.');
+      if(po.supplierStatus!=='ACTIVE'||!po.lines.length||po.lines.some(line=>line.status!=='ACTIVE'||line.received!==0))throw new ConflictException('Nhà cung cấp hoặc dòng hàng không hợp lệ.');
+      const approval=(await client.query<{id:string;requested_by:string;approver_id:string|null;requested_version:number;requested_amount:string;decided_at:Date|null;
+        request_payload:{supplier?:{id:string;name:string};lines?:Array<{productId:string;sku:string;name:string;quantity:number;unitCost:string}>}}>(`
+        SELECT id,requested_by,approver_id,requested_version,requested_amount,decided_at,request_payload FROM approval_requests
+        WHERE approval_type='PURCHASE_ORDER' AND ref_type='purchase_orders' AND ref_id=$1 AND status='APPROVED'
+        ORDER BY id DESC LIMIT 1 FOR SHARE`,[id])).rows[0];
+      if(!approval||!approval.approver_id||approval.approver_id===po.createdBy||approval.approver_id===approval.requested_by||
+        approval.requested_version+1!==po.version||!approval.decided_at||approval.decided_at.getTime()!==po.approvedAt.getTime())throw new ConflictException('Quyết định duyệt không khớp đơn hiện tại.');
+      const snapshot=approval.request_payload;
+      if(!snapshot?.supplier||snapshot.supplier.id!==po.supplierId||!Array.isArray(snapshot.lines)||snapshot.lines.length!==po.lines.length)throw new ConflictException('Thiếu ảnh chụp phê duyệt hợp lệ.');
+      const canonical=(lines:Array<{productId:string;quantity:number;unitCost:string}>)=>JSON.stringify(lines.map(line=>({id:line.productId,quantity:line.quantity,cost:cents(line.unitCost).toString()})).sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:1));
+      const total=po.lines.reduce((sum,line)=>sum+cents(line.unitCost)*BigInt(line.quantity),0n);
+      if(new Set(po.lines.map(line=>line.productId)).size!==po.lines.length||total!==cents(po.total)||total!==cents(approval.requested_amount)||canonical(snapshot.lines)!==canonical(po.lines))throw new ConflictException('Dữ liệu đã thay đổi sau duyệt.');
+      const proof=(await client.query<{data:{result:{version:number;status:string;budget?:{period:string}}}}>(`SELECT after_json AS data FROM audit_logs WHERE action='PURCHASE_APPROVAL_DECIDED'
+        AND entity='approval_requests' AND entity_id=$1 AND user_id=$2 ORDER BY id DESC LIMIT 1`,[approval.id,approval.approver_id])).rows[0]?.data;
+      const period=(await client.query<{period:string}>("SELECT to_char($1::timestamptz AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM') AS period",[po.approvedAt])).rows[0].period;
+      if(proof?.result?.status!=='APPROVED'||proof.result.version!==po.version||proof.result.budget?.period!==period)throw new ConflictException('Thiếu bằng chứng duyệt và cam kết ngân sách.');
+      const budget=await this.budgets.summary(client,period,'0.00',true);
+      if(budget.state!=='CONFIGURED')throw new ConflictException('Cần kiểm tra ngân sách đã cam kết.');
+      const now=(await client.query<{now:Date}>('SELECT clock_timestamp() AS now')).rows[0].now;
+      if(sentAt.getTime()<po.approvedAt.getTime()||sentAt.getTime()>now.getTime())throw new BadRequestException('Thời điểm gửi phải sau duyệt và không ở tương lai.');
+      const existing=await client.query(`SELECT id FROM audit_logs WHERE action='PROCUREMENT_OPERATION'
+        AND after_json->'payload'->>'action'='RECORD_SUPPLIER_SEND' AND after_json->'result'->>'id'=$1 LIMIT 1`,[id]);
+      const receipts=await client.query('SELECT id FROM goods_receipts WHERE purchase_order_id=$1 LIMIT 1',[id]);
+      if(existing.rowCount||receipts.rowCount)throw new ConflictException('Đơn đã có ghi nhận gửi hoặc nhận hàng cần đối soát.');
+      await this.approvalState.markSent(client,id,po.version);
+      const username=(await client.query<{username:string}>('SELECT username FROM users WHERE id=$1',[actor])).rows[0].username;
+      const transmission={mode:'MANUAL_EVIDENCE',channel:input.channel,reference,evidenceUrl:url.href,sentAt:sentAt.toISOString(),recordedAt:now.toISOString(),recordedBy:username,
+        approvalId:approval.id,purchaseOrderCode:po.code,total:po.total,supplier:snapshot.supplier,lines:snapshot.lines,budgetPeriod:period};
+      return{id,status:'SENT',version:po.version+1,transmission,budget:await this.budgets.summary(client,period)};
     });
   }
 }

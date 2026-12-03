@@ -1,13 +1,14 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useParams} from 'react-router-dom';
 import {getSession} from '../auth/auth.api';
-import {purchaseDetail,purchaseMoney,purchaseStatuses,submitPurchase,cancelApprovedPurchase,type PurchaseDetail} from './procurement.api';
+import {purchaseDetail,purchaseMoney,purchaseStatuses,submitPurchase,cancelApprovedPurchase,recordSupplierSend,type PurchaseDetail} from './procurement.api';
 import './procurement.css';
 import {ApiRequestError} from '../../services/http-client';
 export default function PurchaseOrderDetailPage(){
   const {id=''}=useParams();const [data,setData]=useState<PurchaseDetail|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
   const [error,setError]=useState(''),[success,setSuccess]=useState(''),[retry,setRetry]=useState(0);
   const [cancelReason,setCancelReason]=useState('');
+  const [sendChannel,setSendChannel]=useState(''),[sendReference,setSendReference]=useState(''),[sendEvidence,setSendEvidence]=useState(''),[sentAt,setSentAt]=useState('');
   const running=useRef(false),operation=useRef<{fingerprint:string;key:string}|null>(null);
   useEffect(()=>{let active=true;setLoading(true);setData(null);setError('');
     purchaseDetail(id).then(value=>{if(active)setData(value)}).catch(cause=>{if(active)setError(cause instanceof Error?cause.message:'Không thể tải đơn nhập.');}).finally(()=>{if(active)setLoading(false)});
@@ -25,15 +26,30 @@ export default function PurchaseOrderDetailPage(){
     const input={expectedVersion:data.version,reason:cancelReason.trim()},fingerprint=JSON.stringify({action:'CANCEL_APPROVED',id,...input});if(operation.current?.fingerprint!==fingerprint)operation.current={fingerprint,key:crypto.randomUUID()};
     const session=await getSession();await cancelApprovedPurchase(id,input,session.csrfToken,operation.current.key);setSuccess('Đã hủy đơn và giải phóng cam kết ngân sách.');setRetry(value=>value+1);
   }catch(cause){setError(cause instanceof Error?cause.message:'Không thể hủy đơn.');}finally{running.current=false;setBusy(false);}}
-  return <main className="management-main purchase-order-page"><h1>Chi tiết đơn nhập{data?` · ${data.code}`:''}</h1><Link to="/management/purchase-orders">Danh sách đơn nhập</Link>
+  async function recordSend(event:React.FormEvent){event.preventDefault();if(!data||running.current)return;running.current=true;setBusy(true);setError('');setSuccess('');try{
+    const input={expectedVersion:data.version,channel:sendChannel,reference:sendReference.trim(),evidenceUrl:sendEvidence.trim(),sentAt:new Date(sentAt).toISOString()};
+    const fingerprint=JSON.stringify({action:'RECORD_SUPPLIER_SEND',id,...input});if(operation.current?.fingerprint!==fingerprint)operation.current={fingerprint,key:crypto.randomUUID()};
+    const session=await getSession();await recordSupplierSend(id,input,session.csrfToken,operation.current.key);setSuccess('Đã ghi nhận gửi thủ công. Không trừ thêm ngân sách.');setRetry(value=>value+1);
+  }catch(cause){setError(cause instanceof ApiRequestError&&cause.status===409?`${cause.message} Tải lại để kiểm tra trạng thái, phiên bản và quyết định duyệt.`:cause instanceof ApiRequestError&&cause.status===400?`${cause.message} Kiểm tra kênh, mã tham chiếu và URL HTTPS. Thời điểm gửi phải từ lúc được duyệt đến hiện tại.`:cause instanceof Error?cause.message:'Không thể ghi nhận gửi.');}finally{running.current=false;setBusy(false);}}
+  return <main className="management-main purchase-order-page"><h1>Chi tiết đơn nhập{data?` · ${data.code}`:''}</h1><div className="approval-actions"><Link to="/management/purchase-orders">Danh sách đơn nhập</Link><button disabled={busy||loading} onClick={()=>setRetry(value=>value+1)}>Tải lại</button></div>
     {loading&&<p role="status">Đang tải đơn nhập…</p>}{error&&<p role="alert" className="form-error">{error}</p>}{success&&<p role="status" className="form-success">{success}</p>}
-    <button disabled={busy||loading} onClick={()=>setRetry(value=>value+1)}>Tải lại</button>
     {data&&<><section className="management-section"><dl className="purchase-order-summary"><dt>Nhà cung cấp</dt><dd>{data.supplier}</dd><dt>Trạng thái</dt><dd>{purchaseStatuses[data.status]??data.status}</dd><dt>Tổng dự kiến</dt><dd>{purchaseMoney(data.total)}</dd><dt>Phiên bản</dt><dd>{data.version}</dd></dl>
       {data.approval&&<p>Yêu cầu duyệt #{data.approval.id}: {data.approval.status} · {data.approval.approvalUseCase==='UC50'?'Quản lý':data.approval.approvalUseCase==='UC58'?'Chủ cửa hàng':'Chưa có tuyến duyệt trong dữ liệu gốc'}.</p>}
       {data.status==='DRAFT'&&<button className="primary-button" disabled={busy||loading} onClick={submit}>{busy?'Đang trình…':'Trình duyệt đơn nhập'}</button>}
       {data.status==='SUBMITTED'&&<p>Đang chờ quyết định duyệt. Đơn chưa được gửi nhà cung cấp.</p>}
+      {data.status==='APPROVED'&&<form className="management-form" onSubmit={recordSend}><h2>Ghi nhận gửi thủ công cho NCC</h2><p>Gửi đơn qua kênh của bạn trước, rồi ghi nhận bằng chứng tại đây. Thao tác này không tự gửi email hay gọi cổng nhà cung cấp.</p>
+        <p>Phê duyệt lúc: {data.approvedAt?new Date(data.approvedAt).toLocaleString('vi-VN'):'Chưa có thời điểm hợp lệ'}.</p>
+        <label htmlFor="supplier-send-channel">Kênh đã gửi</label><select id="supplier-send-channel" required disabled={busy} value={sendChannel} onChange={e=>setSendChannel(e.target.value)}><option value="">Chọn kênh</option><option value="EMAIL">Email bên ngoài ứng dụng</option><option value="SUPPLIER_PORTAL">Cổng nhà cung cấp</option><option value="IN_PERSON">Bàn giao trực tiếp</option></select>
+        <label htmlFor="supplier-send-reference">Mã tham chiếu gửi</label><input id="supplier-send-reference" required minLength={5} maxLength={160} disabled={busy} value={sendReference} onChange={e=>setSendReference(e.target.value)}/>
+        <label htmlFor="supplier-send-time">Thời điểm thực tế đã gửi</label><input id="supplier-send-time" type="datetime-local" step="0.001" required disabled={busy} value={sentAt} onChange={e=>{setSentAt(e.target.value);setError('');}}/>
+        <label htmlFor="supplier-send-evidence">URL bằng chứng gửi (HTTPS)</label><input id="supplier-send-evidence" type="url" required maxLength={1000} disabled={busy} value={sendEvidence} onChange={e=>setSendEvidence(e.target.value)}/>
+        <button className="primary-button" disabled={busy||!sendChannel||sendReference.trim().length<5||!sentAt||!sendEvidence.trim()}>{busy?'Đang ghi nhận…':'Ghi nhận đã gửi NCC'}</button>
+      </form>}
       {data.status==='APPROVED'&&<form className="management-form" onSubmit={cancel}><p>Chỉ hủy khi chưa gửi nhà cung cấp, chưa nhận hàng và không có thanh toán, công nợ hoặc vận chuyển liên quan.</p><label htmlFor="cancel-approved-reason">Lý do hủy đơn đã duyệt</label><textarea id="cancel-approved-reason" required minLength={5} maxLength={1000} disabled={busy} value={cancelReason} onChange={e=>setCancelReason(e.target.value)}/><button disabled={busy||cancelReason.trim().length<5}>Hủy đơn và giải phóng ngân sách</button></form>}
-    </section><section className="management-section"><h2>Dòng hàng · {data.lines.length}</h2><div className="management-table-scroll"><table className="management-table feedback-table"><thead><tr><th>Sản phẩm</th><th>Số lượng đặt</th><th>Đã nhận</th><th>Giá nhập đã lưu</th><th>Thành tiền</th></tr></thead><tbody>{data.lines.map(line=><tr key={line.id}>
+    </section>{data.transmission&&<section className="management-section"><h2>Chứng từ gửi đã ghi nhận</h2><p>Ghi nhận thủ công; ứng dụng không xác minh việc chuyển phát hoặc nội dung URL.</p><dl className="purchase-order-summary"><dt>Kênh gửi</dt><dd>{data.transmission.channel==='EMAIL'?'Email bên ngoài ứng dụng':data.transmission.channel==='SUPPLIER_PORTAL'?'Cổng nhà cung cấp':'Bàn giao trực tiếp'}</dd><dt>Mã tham chiếu</dt><dd>{data.transmission.reference}</dd><dt>Thời điểm đã gửi</dt><dd>{new Date(data.transmission.sentAt).toLocaleString('vi-VN')}</dd><dt>Ghi nhận bởi</dt><dd>{data.transmission.recordedBy}</dd><dt>Ghi nhận lúc</dt><dd>{new Date(data.transmission.recordedAt).toLocaleString('vi-VN')}</dd><dt>Kỳ đã cam kết ngân sách</dt><dd>{data.transmission.budgetPeriod}</dd></dl>
+      <a href={data.transmission.evidenceUrl} target="_blank" rel="noopener noreferrer">Mở bằng chứng gửi NCC</a><details><summary>Nội dung được ghi nhận theo bản duyệt</summary><p>{data.transmission.purchaseOrderCode} · {data.transmission.supplier.name} · {purchaseMoney(data.transmission.total)}</p><ul>{data.transmission.lines.map(line=><li key={line.productId}>{line.sku} · {line.name} · {line.quantity} × {purchaseMoney(line.unitCost)}</li>)}</ul></details>
+      {data.status==='SENT'&&<Link to={`/management/shipments?${new URLSearchParams({shipmentType:'INBOUND',sourceId:id})}`}>Theo dõi vận chuyển nhập</Link>}
+    </section>}<section className="management-section"><h2>Dòng hàng · {data.lines.length}</h2><div className="management-table-scroll"><table className="management-table feedback-table"><thead><tr><th>Sản phẩm</th><th>Số lượng đặt</th><th>Đã nhận</th><th>Giá nhập đã lưu</th><th>Thành tiền</th></tr></thead><tbody>{data.lines.map(line=><tr key={line.id}>
       <td data-label="Sản phẩm">{line.sku}<br/>{line.name}</td><td data-label="Số lượng đặt">{line.quantity}</td><td data-label="Đã nhận">{line.received}</td><td data-label="Giá nhập đã lưu">{purchaseMoney(line.unitCost)}</td><td data-label="Thành tiền">{purchaseMoney(line.total)}</td>
     </tr>)}</tbody></table></div></section></>}
   </main>;

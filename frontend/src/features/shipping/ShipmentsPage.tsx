@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {useOutletContext} from 'react-router-dom';
+import {useOutletContext,useSearchParams} from 'react-router-dom';
 import type {AuthSession} from '../auth/auth.api';
 import {createShipment,getShipments,updateShipment,type Shipment,type ShippingList} from './shipping.api';
 
@@ -10,11 +10,14 @@ function nextStatuses(row:Shipment):string[]{
   return ['PENDING','FAILED'].includes(row.status)?['HANDED_OVER']:[];
 }
 export default function ShipmentsPage(){
+  const [params]=useSearchParams();
+  const incoming=params.get('shipmentType')==='INBOUND'&&/^[1-9]\d{0,18}$/.test(params.get('sourceId')??'');
   const session=useOutletContext<AuthSession>();
   const [page,setPage]=useState(1),[filter,setFilter]=useState(''),[revision,setRevision]=useState(0);
   const [data,setData]=useState<ShippingList|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
   const [error,setError]=useState(''),[notice,setNotice]=useState('');
-  const [kind,setKind]=useState('OUTBOUND'),[source,setSource]=useState(''),[carrier,setCarrier]=useState(''),[tracking,setTracking]=useState('');
+  const [kind,setKind]=useState(incoming?'INBOUND':'OUTBOUND'),[source,setSource]=useState(incoming?params.get('sourceId')!:'');
+  const [carrier,setCarrier]=useState(''),[tracking,setTracking]=useState('');
   const [selected,setSelected]=useState<Shipment|null>(null),[next,setNext]=useState('HANDED_OVER'),[proof,setProof]=useState(''),[reason,setReason]=useState('');
   const operation=useRef<{fingerprint:string;key:string}|null>(null),running=useRef(false);
   useEffect(()=>{let active=true;setLoading(true);setData(null);getShipments(page,filter).then(v=>{if(active)setData(v)}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Không tải được vận đơn.');}).finally(()=>{if(active)setLoading(false)});return()=>{active=false};},[page,filter,revision]);

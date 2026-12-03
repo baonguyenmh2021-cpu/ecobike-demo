@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import type { PoolClient } from 'pg';
 
 export interface ApprovalPurchaseOrder {
-  id: string; code: string; createdBy: string; supplierId: string; status: string; version: number; total: string;
+  id: string; code: string; createdBy: string; supplierId: string; status: string; version: number; total: string; approvedAt:Date|null;
 }
 export interface ApprovalPurchaseLine {
   productId: string; sku: string; name: string; quantity: number; received: number; unitCost: string; status: string;
@@ -11,7 +11,7 @@ export interface ApprovalPurchaseLine {
 export class PurchaseOrderApprovalStateService {
   async load(client: PoolClient, id: string, lock: boolean) {
     const po = (await client.query<ApprovalPurchaseOrder>(`SELECT id::text AS id,code,created_by::text AS "createdBy",
-      supplier_id::text AS "supplierId",status,version,total_amount::text AS total FROM purchase_orders WHERE id=$1
+      supplier_id::text AS "supplierId",status,version,total_amount::text AS total,approved_at AS "approvedAt" FROM purchase_orders WHERE id=$1
       ${lock ? 'FOR UPDATE' : ''}`, [id])).rows[0];
     if (!po) throw new NotFoundException('Không tìm thấy đơn nhập.');
     const supplier = (await client.query<{name: string; status: string}>(`SELECT name,status FROM suppliers WHERE id=$1 ${lock ? 'FOR SHARE' : ''}`, [po.supplierId])).rows[0];
@@ -28,5 +28,10 @@ export class PurchaseOrderApprovalStateService {
       approved_at=CASE WHEN $3::text='APPROVED' THEN now() ELSE NULL END
       WHERE id=$1 AND version=$2 AND status='SUBMITTED'`, [id, version, decision]);
     if (changed.rowCount !== 1) throw new ConflictException('Đơn nhập đã thay đổi.');
+  }
+
+  async markSent(client:PoolClient,id:string,version:number){
+    const changed=await client.query("UPDATE purchase_orders SET status='SENT',version=version+1 WHERE id=$1 AND status='APPROVED' AND version=$2",[id,version]);
+    if(changed.rowCount!==1)throw new ConflictException('Đơn nhập đã thay đổi.');
   }
 }

@@ -44,8 +44,11 @@ each month's allocation at `/management/purchase-budgets`. Both decision paths l
 the same `PO_MONTHLY_BUDGET:YYYY-MM` setting before committing funds. There is no
 automatic allocation: the development illustration is an explicitly configured
 300,000,000 VND for each intended month. Safe cancellation before sending/receiving
-can release the whole commitment. Supplier sending, receipt/QC and full acceptance
-remain pending. See `docs/api/procurement.md`, `docs/api/purchase-approvals.md` and
+can release the whole commitment. Approved detail also records manual supplier-send
+evidence and a SENT state with frozen approved content; it does not deliver email
+or call the supplier portal. Its tracking link pre-fills an inbound source for
+explicit carrier/tracking entry. Provider delivery, receipt/QC and full acceptance
+remain pending. See `docs/api/supplier-send.md`, `docs/api/procurement.md`, `docs/api/purchase-approvals.md` and
 `docs/requirements/purchase-budget-business-rules.md`.
 
 ## Verification
