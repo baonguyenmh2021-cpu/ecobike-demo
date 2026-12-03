@@ -34,6 +34,7 @@ export default function PurchaseOrderDetailPage(){
   return <main className="management-main purchase-order-page"><h1>Chi tiết đơn nhập{data?` · ${data.code}`:''}</h1><div className="approval-actions"><Link to="/management/purchase-orders">Danh sách đơn nhập</Link><button disabled={busy||loading} onClick={()=>setRetry(value=>value+1)}>Tải lại</button></div>
     {loading&&<p role="status">Đang tải đơn nhập…</p>}{error&&<p role="alert" className="form-error">{error}</p>}{success&&<p role="status" className="form-success">{success}</p>}
     {data&&<><section className="management-section"><dl className="purchase-order-summary"><dt>Nhà cung cấp</dt><dd>{data.supplier}</dd><dt>Trạng thái</dt><dd>{purchaseStatuses[data.status]??data.status}</dd><dt>Tổng dự kiến</dt><dd>{purchaseMoney(data.total)}</dd><dt>Phiên bản</dt><dd>{data.version}</dd></dl>
+      <p><Link to={`/management/goods-receipts?purchaseOrderId=${data.id}`}>Đối chiếu nhận hàng & QC</Link></p>
       {data.approval&&<p>Yêu cầu duyệt #{data.approval.id}: {data.approval.status} · {data.approval.approvalUseCase==='UC50'?'Quản lý':data.approval.approvalUseCase==='UC58'?'Chủ cửa hàng':'Chưa có tuyến duyệt trong dữ liệu gốc'}.</p>}
       {data.status==='DRAFT'&&<button className="primary-button" disabled={busy||loading} onClick={submit}>{busy?'Đang trình…':'Trình duyệt đơn nhập'}</button>}
       {data.status==='SUBMITTED'&&<p>Đang chờ quyết định duyệt. Đơn chưa được gửi nhà cung cấp.</p>}

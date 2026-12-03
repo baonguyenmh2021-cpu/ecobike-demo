@@ -13,3 +13,9 @@ Observed with Playwright and installed Chrome against frontend, backend and isol
 | POS | Pending | Pending | Pending | Pending | Pending | Not implemented |
 
 Screenshots are generated under ignored `frontend/test-results/`. Keyboard focus remains visible; automated and manual accessibility acceptance of all screens is pending. Demo product photography is pending.
+
+## UC27 follow-up — 3 December 2026
+
+The receipt workbench, initial QC form, persisted receipt details and supplemental QC use the existing management layout and restrained green/neutral styles. Chrome tested real API/PostgreSQL with no mocks. Overflow was checked at 390/768/1024/1440/1920; screenshot inspection covered the receipt form at 390/1440, receipt detail at 1440, accessory QC at 390 and per-vehicle QC at 1440. Screenshots for this run are under ignored root `test-results/receipt-*.png`.
+
+Initial screenshot inspection found a mobile table caption collapsing to one character per line despite passing the overflow assertion. Caption/display widths, table minimum width and inner padding were corrected; desktop headers no longer split short words and primary receipt actions gained explicit styling. Corrected form screenshots at 390/1440 and vehicle QC at 1440 were actually viewed. Exact select-label ambiguity was fixed with accessible names matching visible labels. Keyboard focus/Enter submission, client validation, empty history, persisted result and both accessory/vehicle supplemental-QC paths were tested. Exhaustive accessibility and full design acceptance remain pending.

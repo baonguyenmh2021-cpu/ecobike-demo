@@ -47,6 +47,8 @@ import PurchaseOrderDetailPage from '../features/procurement/PurchaseOrderDetail
 import PurchaseApprovalsPage from '../features/approvals/PurchaseApprovalsPage';
 import PurchaseApprovalDetailPage from '../features/approvals/PurchaseApprovalDetailPage';
 import PurchaseBudgetPage from '../features/approvals/PurchaseBudgetPage';
+import GoodsReceiptsPage from '../features/goods-receipts/GoodsReceiptsPage';
+import ReceiptDetailPage from '../features/goods-receipts/ReceiptDetailPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -82,6 +84,8 @@ export default function AppRouter() {
         <Route path="purchase-orders" element={<PurchaseOrdersPage />} />
         <Route path="purchase-orders/new" element={<NewPurchaseOrderPage />} />
         <Route path="purchase-orders/:id" element={<PurchaseOrderDetailPage />} />
+        <Route path="goods-receipts" element={<GoodsReceiptsPage />} />
+        <Route path="goods-receipts/:id" element={<ReceiptDetailPage />} />
         <Route path="purchase-approvals" element={<PurchaseApprovalsPage />} />
         <Route path="purchase-approvals/:id" element={<PurchaseApprovalDetailPage />} />
         <Route path="large-purchase-approvals" element={<PurchaseApprovalsPage large />} />

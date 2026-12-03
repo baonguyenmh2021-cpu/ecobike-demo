@@ -7,7 +7,8 @@ import { InventoryAlertsController } from './inventory-alerts.controller';
 import { InventoryAlertsService } from './inventory-alerts.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { InventoryAlertWorker } from './inventory-alert-worker.service';
+import { InventoryReceiptService } from './inventory-receipt.service';
 
 @Module({ imports: [DatabaseModule, AuthModule, NotificationsModule], controllers: [InventoryController, InventoryAlertsController],
-  providers: [InventoryIssueService, InventoryAlertsService, InventoryAlertWorker] })
+  providers: [InventoryIssueService, InventoryAlertsService, InventoryAlertWorker, InventoryReceiptService], exports:[InventoryReceiptService] })
 export class InventoryModule {}
