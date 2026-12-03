@@ -49,6 +49,7 @@ import PurchaseApprovalDetailPage from '../features/approvals/PurchaseApprovalDe
 import PurchaseBudgetPage from '../features/approvals/PurchaseBudgetPage';
 import GoodsReceiptsPage from '../features/goods-receipts/GoodsReceiptsPage';
 import ReceiptDetailPage from '../features/goods-receipts/ReceiptDetailPage';
+import ReceiptDebtPage from '../features/debts/ReceiptDebtPage';
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -102,6 +103,7 @@ export default function AppRouter() {
         <Route path="reconciliations" element={<ReconciliationPage />} />
         <Route path="debts" element={<DebtsPage />} />
         <Route path="debts/:id" element={<DebtDetailPage />} />
+        <Route path="receipt-debts" element={<ReceiptDebtPage />} />
         <Route path="cash" element={<CashPage />} />
         <Route path="accounting/invoices" element={<AccountingInvoicesPage />} />
         <Route path="shipments" element={<ShipmentsPage />} />

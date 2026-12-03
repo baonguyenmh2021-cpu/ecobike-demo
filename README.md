@@ -53,6 +53,8 @@ remain pending. See `docs/api/supplier-send.md`, `docs/api/procurement.md`, `doc
 
 ## Verification
 
+UC40 receipt liability reconciliation is available at `/management/receipt-debts`: accountant confirms document evidence against QC-accepted value and increases the same debt after supplemental QC. Payments remain separate UC41 operations. See `docs/api/receipt-debt.md` and `docs/requirements/supplier-receipt-debt-policy.md` for the adopted policy and remaining limits.
+
 UC27 now provides `/management/goods-receipts` and PO detail links for partial physical receipts, per-vehicle serial/QC and supplemental pending QC. Only QC-accepted accessories enter moving-average sellable cost; rejected/pending stay quarantined. See `docs/api/goods-receipts.md`, `docs/requirements/receipt-qc-business-rules.md` and `docs/testing/goods-receipts.md`. Supplier returns/price variance, supplier-debt integration and complete WF03 acceptance remain pending.
 
 Run `npm.cmd run build` and `npm.cmd run test:backend` from the repository root. The backend test command builds the backend before running Node's test runner. Set `DB_NAME` to a separate local database named `ecobike_test_codex_*` before running the backend tests; the transaction test enforces this and never uses the populated development database. See `docs/testing/auth.md` for the browser test setup.

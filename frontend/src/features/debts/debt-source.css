@@ -1,0 +1,12 @@
+.receipt-debt-page { overflow-wrap:anywhere; }
+.receipt-debt-page > .management-form { margin:24px 0 36px; }
+.debt-source-actions { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-bottom:18px; }
+.debt-source-actions h2 { margin:0; }
+.debt-source-actions button { padding:10px 14px; border:1px solid #aebfb1; background:#fff; border-radius:4px; font:inherit; color:#173d32; }
+.debt-source-summary { display:grid; grid-template-columns:minmax(140px,1fr) minmax(0,2fr); gap:12px 20px; margin:20px 0; }
+.debt-source-summary dt { color:#526457; }
+.debt-source-summary dd { margin:0; font-weight:650; overflow-wrap:anywhere; }
+.debt-source-warnings { margin:20px 0; padding:16px 16px 16px 34px; border-left:3px solid #b59865; background:#f5f0e5; line-height:1.6; }
+.debt-source-proof { margin-top:24px; padding-top:20px; border-top:1px solid #d5ded5; }
+.debt-source-proof p { overflow-wrap:anywhere; }
+@media(max-width:620px){.debt-source-summary{grid-template-columns:1fr;gap:6px}.debt-source-summary dd{margin-bottom:12px}}

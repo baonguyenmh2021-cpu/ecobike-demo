@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getDebt, type DebtDetail } from './debts.api';
 import { formatVnd } from '../payments/payments.api';
+import DebtSourcePanel from './DebtSourcePanel';
 
 export default function DebtDetailPage() {
   const {id=''}=useParams();
@@ -29,6 +30,7 @@ export default function DebtDetailPage() {
           <dt>Còn lại</dt><dd>{formatVnd(data.outstanding)}</dd><dt>Tổng từ sổ thanh toán</dt><dd>{formatVnd(data.ledgerPaid)}</dd></dl>
         {!data.ledgerConsistent&&<p role="alert" className="form-error">Sổ thanh toán hoặc bút toán tiền không khớp. Cần đối chiếu trước khi ghi thêm thanh toán.</p>}
       </section>
+      <DebtSourcePanel key={id} id={id}/>
       <section className="management-section"><h2>Lịch sử thanh toán</h2>
         {data.payments.length===0?<p className="management-empty">Chưa có thanh toán trên trang này.</p>:
           <div className="management-table-scroll"><table className="management-table feedback-table">

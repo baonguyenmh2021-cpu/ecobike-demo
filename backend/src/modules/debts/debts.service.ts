@@ -80,22 +80,31 @@ export class DebtsService {
     }
     const amount = input.amount;
     return this.transactions.run(async (client) => {
+      await client.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
       const operationKey = `debt-payment:${id}:${key.toLowerCase()}`;
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [operationKey]);
-      const prior = await client.query<{ id: string; amount: string; cash_account: string }>(
-        `SELECT p.id,p.amount,c.cash_account FROM debt_payments p JOIN cash_transactions c
+      if(!(await client.query("SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' FOR SHARE",[actorId])).rowCount)throw new ConflictException('Nhân viên không còn hoạt động.');
+      const prior = await client.query<{ id: string; amount: string; cash_account: string; paid_by:string }>(
+        `SELECT p.id,p.amount,c.cash_account,p.paid_by FROM debt_payments p JOIN cash_transactions c
           ON c.id=p.cash_transaction_id WHERE c.operation_key=$1 AND c.source_type='DEBT_PAYMENT'
           AND c.source_id=p.id AND p.debt_id=$2`, [operationKey, id]);
       if (prior.rows[0]) {
-        if (parseCents(prior.rows[0].amount) !== parseCents(amount) || prior.rows[0].cash_account !== input.cashAccount) {
+        if (parseCents(prior.rows[0].amount) !== parseCents(amount) || prior.rows[0].cash_account !== input.cashAccount || prior.rows[0].paid_by!==actorId) {
           throw new ConflictException('Khóa thanh toán đã dùng với dữ liệu khác.');
         }
         return { debtPaymentId: prior.rows[0].id, amount: prior.rows[0].amount, changed: false };
       }
+      const anchor=(await client.query('SELECT party_type,supplier_id,source_type,source_id FROM debts WHERE id=$1',[id])).rows[0];
+      let sourcePo=anchor?.source_type==='PURCHASE_ORDER'?anchor.source_id:null;
+      if(anchor?.source_type==='GOODS_RECEIPT')sourcePo=(await client.query('SELECT purchase_order_id FROM goods_receipts WHERE id=$1',[anchor.source_id])).rows[0]?.purchase_order_id;
+      if(sourcePo)await client.query('SELECT id FROM purchase_orders WHERE id=$1 FOR UPDATE',[sourcePo]);
+      if(anchor?.source_type==='GOODS_RECEIPT')await client.query('SELECT id FROM goods_receipts WHERE id=$1 FOR SHARE',[anchor.source_id]);
       const debt = await client.query<{ party_type: string; supplier_id:string; source_type:string; source_id:string; total_amount: string; paid_amount: string; status: string }>(
         `SELECT party_type,supplier_id,source_type,source_id,total_amount,paid_amount,status FROM debts WHERE id=$1 FOR UPDATE`, [id]);
       if (!debt.rows[0]) throw new ConflictException('Không tìm thấy công nợ.');
+      if(!anchor||['party_type','supplier_id','source_type','source_id'].some(field=>anchor[field]!==debt.rows[0][field as keyof typeof debt.rows[0]]))throw new ConflictException('Nguồn công nợ đã thay đổi.');
       if (debt.rows[0].party_type !== 'SUPPLIER') throw new ConflictException('UC41 chỉ thanh toán công nợ nhà cung cấp.');
+      if(!['OPEN','PARTIALLY_PAID'].includes(debt.rows[0].status))throw new ConflictException('Khoản công nợ không còn ở trạng thái được chi.');
       const total = parseCents(debt.rows[0].total_amount);
       const paid = parseCents(debt.rows[0].paid_amount);
       const requested = parseCents(amount);
@@ -106,8 +115,6 @@ export class DebtsService {
               WHERE g.id=$1 AND p.supplier_id=$2 FOR SHARE OF g,p`,[debt.rows[0].source_id,debt.rows[0].supplier_id])
           : null;
       if (!source?.rowCount) throw new ConflictException('Chứng từ nguồn không hợp lệ hoặc không thuộc nhà cung cấp.');
-      const actor = await client.query(`SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' FOR SHARE`,[actorId]);
-      if (!actor.rowCount) throw new ConflictException('Nhân viên không còn hoạt động.');
       const ledger=await client.query<{paid:string;invalid:number}>(`SELECT COALESCE(sum(p.amount),0)::text AS paid,
         count(*) FILTER (WHERE c.id IS NULL OR c.source_type<>'DEBT_PAYMENT' OR c.source_id<>p.id
           OR c.txn_type<>'OUT' OR c.status<>'POSTED' OR c.amount<>p.amount)::int AS invalid

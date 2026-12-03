@@ -4,12 +4,19 @@ import { Permissions } from '../auth/permissions.decorator';
 import { SessionGuard } from '../auth/session.guard';
 import { DebtsService } from './debts.service';
 import { PayDebtDto } from './dto/pay-debt.dto';
+import { DebtSourceService } from './debt-source.service';
 
 @Controller('debts')
 @UseGuards(SessionGuard, PermissionGuard)
 @Permissions('UC40')
 export class DebtsController {
-  constructor(private readonly debts: DebtsService) {}
+  constructor(private readonly debts: DebtsService,private readonly sources:DebtSourceService) {}
+
+  @Get(':id/source')
+  source(@Param('id') id:string,@Query() query:Record<string,unknown>,@Req() request:{auth:{user:{id:string}}}){
+    if(!/^[1-9]\d{0,18}$/.test(id)||BigInt(id)>9223372036854775807n||Object.keys(query).length)throw new BadRequestException('ID hoặc tham số không hợp lệ.');
+    return this.sources.inspect(id,request.auth.user.id);
+  }
 
   @Get(':id')
   detail(@Param('id') id: string, @Query() query: Record<string,string|undefined>) {
