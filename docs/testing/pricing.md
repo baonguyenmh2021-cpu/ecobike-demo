@@ -28,4 +28,6 @@ A third browser case checks populated Owner lists, keyboard focus to row actions
 
 After the component-default correction, final Chrome UC55 **3/3 PASS** (37.8s runner), including an actual DB assertion that the UI-activated accessory has NULL battery_warranty_months. Original90-second timeouts/assertions remain; no backend changes followed the16-case final affected gate. Final phone table/action screenshot was re-inspected with unbroken monetary/status text.
 
+After fast-forward integration, UC55/worker/UC26/public-catalog **16/16 PASS** (85449ms), no failures/skips. Feature source/history retained and both agent-started test servers stopped; no development DB, schema/role change or immutable-history cleanup was used.
+
 Remaining acceptance: ACTIVE-SKU repricing, new warranty policy authoring, broader source-change/rejection recovery, actual image storage/content verification, remaining units/components/accessibility and complete UC55/WF06 acceptance. Approval/image-review declarations in automated tests are test fixtures, not a claim that external sample images were downloaded or verified. No customer warranty registration, stock, order, payment or deployment success is implied.
