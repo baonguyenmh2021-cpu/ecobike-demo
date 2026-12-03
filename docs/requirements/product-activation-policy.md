@@ -14,4 +14,6 @@ Write operations require UC26, active employee, session, CSRF and UUID retry key
 
 Specifications owns its writes and preserves motor warranty fields when editing electric data. Warehouse cannot remove an electrical record containing an existing motor warranty through technical classification changes. There is no product deletion or ACTIVE/INACTIVE mutation endpoint in this slice.
 
-Remaining UC55 acceptance: independent Owner decision, rejection/revision handling, stale package validation, warranty policy authoring/versioning, immutable price history, due-date job and exactly-once activation under the SKU lock, preserving historical orders. No UC55 decision or scheduled activation is claimed by UC26 submission.
+The UC55 new-SKU slice now independently decides the original frozen package, rejects back to a revisable draft, appends a future history on approval and applies at/after due time with source/version/proof/policy revalidation under the SKU lock. An opt-in worker and the protected Owner due-action share the same transaction path. See docs/api/pricing.md and docs/architecture/pricing-worker.md. Submission itself still does not constitute a decision or activation.
+
+Remaining UC55 acceptance: ACTIVE-SKU repricing and its historical-order regression, new warranty policy authoring/versioning, broader changed-source/rejection recovery, actual media/content verification, remaining unit/component/accessibility and full WF06 acceptance. No customer warranty registration is created by applying the SKU's policy fields.

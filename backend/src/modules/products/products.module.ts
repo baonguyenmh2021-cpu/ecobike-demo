@@ -8,5 +8,5 @@ import {ProductDraftsService} from './product-drafts.service';
 import {ProductDraftsController} from './product-drafts.controller';
 import {ApprovalsModule} from '../approvals/approvals.module';
 
-@Module({ imports: [DatabaseModule,AuthModule,SpecificationsModule,ApprovalsModule], controllers: [ProductsController,ProductDraftsController], providers: [ProductsService,ProductDraftsService] })
+@Module({ imports: [DatabaseModule,AuthModule,SpecificationsModule,ApprovalsModule], controllers: [ProductsController,ProductDraftsController], providers: [ProductsService,ProductDraftsService],exports:[ProductDraftsService] })
 export class ProductsModule {}

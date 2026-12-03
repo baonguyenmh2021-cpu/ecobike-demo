@@ -1,6 +1,7 @@
 import {BadRequestException,ConflictException,Injectable} from '@nestjs/common';import type {PoolClient} from 'pg';import {BicycleSpecDto,ElectricSpecDto} from './specifications.dto';
 @Injectable()
 export class SpecificationsService {
+ async applyMotorWarranty(client:PoolClient,id:string,months:number|null){await client.query('UPDATE electric_specs SET motor_warranty_months=$2 WHERE product_id=$1',[id,months]);}
  validate(type:string|null,b:BicycleSpecDto|null,e:ElectricSpecDto|null){
   if((!type&&(b||e))||(type==='BICYCLE'&&e)||(type==='E_MOTORBIKE'&&b)|| (type&&!['BICYCLE','E_BICYCLE','E_MOTORBIKE'].includes(type)))throw new BadRequestException('Thông số không khớp loại kỹ thuật.');
   for(const value of [...Object.values(b??{}),...Object.values(e??{})])if(typeof value==='string'&&/[\x00-\x1f\x7f]/.test(value))throw new BadRequestException('Thông số chứa ký tự điều khiển.');

@@ -1,9 +1,22 @@
 import {BadRequestException,ConflictException,ForbiddenException,Injectable,NotFoundException} from '@nestjs/common';import {createHash} from 'node:crypto';import type {PoolClient} from 'pg';
 import {TransactionService} from '../../database/transaction.service';import {purchaseId} from '../procurement/procurement.service';import {SpecificationsService} from '../specifications/specifications.service';import {DraftImageDto,ProductDraftDto,UpdateProductDraftDto,SubmitProductDraftDto} from './product-drafts.dto';
 import {ProductApprovalRequestsService} from '../approvals/product-approval-requests.service';
+import {isDeepStrictEqual} from 'node:util';
 @Injectable()
 export class ProductDraftsService {
  constructor(private readonly tx:TransactionService,private readonly specs:SpecificationsService,private readonly approvals:ProductApprovalRequestsService){}
+ async lockedSnapshot(c:PoolClient,id:string){if(!(await c.query('SELECT id FROM products WHERE id=$1 FOR UPDATE',[id])).rowCount)throw new NotFoundException('Không tìm thấy SKU.');return this.load(c,id);}
+ async validateFrozen(c:PoolClient,id:string,frozen:Record<string,unknown>,checkReferences=true){
+  const current=await this.load(c,id);
+  const technical=(value:Record<string,unknown>)=>Object.fromEntries(Object.entries(value).filter(([k])=>!['status','version','approval'].includes(k)));
+  if(!isDeepStrictEqual(technical(current),technical(frozen)))throw new ConflictException('Dữ liệu SKU đã khác gói được trình; cần đề xuất mới.');
+  if(checkReferences)await this.references(c,this.fields(current));return current;
+ }
+ async approvalTransition(c:PoolClient,id:string,rejected:boolean){await c.query(`UPDATE products SET status=$2,version=version+1 WHERE id=$1`,[id,rejected?'DRAFT':'PENDING_APPROVAL']);}
+ async activate(c:PoolClient,id:string,price:string,policy:{versionCode:string;vehicleMonths:number;batteryMonths:number|null;motorMonths:number|null}){
+  await c.query(`UPDATE products SET status='ACTIVE',list_price=$2,warranty_months=$3,battery_warranty_months=CASE WHEN EXISTS(SELECT 1 FROM electric_specs WHERE product_id=$1) THEN $4::int ELSE NULL END,warranty_policy_version=$5,version=version+1 WHERE id=$1`,[id,price,policy.vehicleMonths,policy.batteryMonths,policy.versionCode]);
+  await this.specs.applyMotorWarranty(c,id,policy.motorMonths);
+ }
  private async employee(c:PoolClient,actor:string,lock=false){if(!(await c.query(`SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' ${lock?'FOR SHARE':''}`,[actor])).rowCount)throw new ForbiddenException('Nhân viên không còn hoạt động.');}
  private async read<T>(actor:string,work:(c:PoolClient)=>Promise<T>){return this.tx.run(async c=>{await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');await this.employee(c,actor);return work(c)});}
  async policies(actor:string){return this.read(actor,async c=>({policies:(await c.query(`SELECT version_code AS "versionCode",vehicle_months AS "vehicleMonths",battery_months AS "batteryMonths",motor_months AS "motorMonths",terms,effective_at AS "effectiveAt" FROM warranty_policies WHERE approved_by IS NOT NULL ORDER BY effective_at DESC,version_code`)).rows}));}

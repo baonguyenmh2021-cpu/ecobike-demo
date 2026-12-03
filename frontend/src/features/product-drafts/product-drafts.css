@@ -11,3 +11,5 @@
 .product-draft-page input[type="checkbox"] {width:22px;min-height:22px;height:22px;padding:0;justify-self:start;accent-color:#173d32}
 .draft-fields input {font-weight:400}
 .product-draft-page h1 {font-size:clamp(1.8rem,3vw,2.5rem)}
+.product-draft-page .pricing-image-link {color:#173d32;text-decoration:underline;text-underline-offset:3px}
+.product-draft-page .pricing-price,.product-draft-page .pricing-state {white-space:nowrap}

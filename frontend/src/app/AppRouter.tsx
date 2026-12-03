@@ -53,6 +53,8 @@ import ReceiptDetailPage from '../features/goods-receipts/ReceiptDetailPage';
 import ReceiptDebtPage from '../features/debts/ReceiptDebtPage';
 import SuppliersPage from '../features/suppliers/SuppliersPage';
 import SupplierDetailPage from '../features/suppliers/SupplierDetailPage';
+const PricingPage=lazy(()=>import('../features/pricing/PricingPage'));
+const PricingDetailPage=lazy(()=>import('../features/pricing/PricingDetailPage'));
 const ProductDraftsPage=lazy(()=>import('../features/product-drafts/ProductDraftsPage'));
 const ProductDraftDetailPage=lazy(()=>import('../features/product-drafts/ProductDraftDetailPage'));
 function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện dữ liệu kỹ thuật…</p></main>}>{children}</Suspense>}
@@ -112,6 +114,8 @@ export default function AppRouter() {
         <Route path="receipt-debts" element={<ReceiptDebtPage />} />
         <Route path="suppliers" element={<SuppliersPage />} />
         <Route path="suppliers/:id" element={<SupplierDetailPage />} />
+        <Route path="pricing" element={<Suspense fallback={<p role="status">Đang tải đề xuất giá…</p>}><PricingPage/></Suspense>} />
+        <Route path="pricing/:id" element={<Suspense fallback={<p role="status">Đang tải gói đề xuất…</p>}><PricingDetailPage/></Suspense>} />
         <Route path="products" element={<DraftScreen><ProductDraftsPage/></DraftScreen>} />
         <Route path="products/new" element={<DraftScreen><ProductDraftsPage create/></DraftScreen>} />
         <Route path="products/:id" element={<DraftScreen><ProductDraftDetailPage/></DraftScreen>} />
