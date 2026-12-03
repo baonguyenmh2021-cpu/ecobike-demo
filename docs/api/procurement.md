@@ -4,7 +4,7 @@ All endpoints require a full authenticated session with effective UC31 permissio
 
 | Method / path | Input / behavior |
 | --- | --- |
-| GET `/api/purchase-orders/options` | Optional `productQuery`, `supplierQuery`, each at most 100 characters. Literal case-insensitive substring search. Returns up to 20 ACTIVE products (ID/SKU/name), 20 ACTIVE suppliers (ID/name), and the configured manager limit. Search again to reach more results. |
+| GET `/api/purchase-orders/options` | Optional `productQuery`, `supplierQuery`, each at most 100 characters. Literal case-insensitive substring search; supplierQuery matches supplier code or name. Returns up to 20 ACTIVE products (ID/SKU/name), 20 ACTIVE suppliers (ID/name), and the configured manager limit. Search again to reach more results. |
 | GET `/api/purchase-orders` | `page` positive integer up to 999999, optional `status`. Page size 20, numeric ID descending, total and rows from one SQL snapshot. |
 | GET `/api/purchase-orders/:id` | Order, supplier, exact stored totals/prices, ordered/received quantities, latest approval summary. Returns 404 when absent. |
 | POST `/api/purchase-orders` | `{supplierId,lines:[{productId,quantity,unitCost}]}` creates DRAFT version 1 only. |

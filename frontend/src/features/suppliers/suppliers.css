@@ -1,0 +1,8 @@
+.supplier-page {overflow-wrap:anywhere}
+.supplier-page > p {color:#526457}
+.supplier-actions {display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.supplier-actions button,.supplier-filters button {padding:10px 15px;border:1px solid #aebfb1;border-radius:4px;background:#fff;color:#173d32;font:inherit}
+.supplier-actions button[aria-pressed=true] {background:#173d32;color:#fff;border-color:#173d32}
+.supplier-filters {align-items:end;margin-bottom:24px}
+.supplier-form-wide {grid-column:1/-1}
+.supplier-page .management-table td {overflow-wrap:anywhere}

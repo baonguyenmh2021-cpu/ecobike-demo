@@ -27,7 +27,7 @@ export class ProcurementService {
       this.db.query(`SELECT id::text AS id,sku,name FROM products WHERE status='ACTIVE'
         AND (strpos(lower(sku),lower($1))>0 OR strpos(lower(name),lower($1))>0) ORDER BY products.id DESC LIMIT 20`, [productQuery]),
       this.db.query(`SELECT id::text AS id,name FROM suppliers WHERE status='ACTIVE'
-        AND strpos(lower(name),lower($1))>0 ORDER BY name,suppliers.id LIMIT 20`, [supplierQuery]),
+        AND strpos(lower(code||' '||name),lower($1))>0 ORDER BY name,suppliers.id LIMIT 20`, [supplierQuery]),
       this.db.query("SELECT setting_value FROM system_settings WHERE setting_key='MANAGER_PO_LIMIT'"),
     ]);
     return {products: products.rows, suppliers: suppliers.rows, managerLimit: setting.rows[0]?.setting_value ?? null};

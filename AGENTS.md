@@ -7,6 +7,7 @@
 - Original requirements, API/UI reference, SQL schema/seed and BACKEND_PLAN are under `docs/context/`. These may be untracked local user files. Do not stage them or unrelated local deletions automatically. Inspect Git status before changing branches or staging.
 - UC27 policy decided by the user: only QC-accepted accessories enter moving-average sellable cost; rejected/pending stock stays physically present and quarantined. See `docs/requirements/receipt-qc-business-rules.md`. Monthly purchase budget policy is in `docs/requirements/purchase-budget-business-rules.md`.
 - Supplier liability policy decided by the user: accountant explicitly confirms document evidence; one GOODS_RECEIPT supplier debt equals QC-accepted value. Additional accepted QC requires a new reconciliation increasing that same debt, preserving payments. QC never auto-posts debt/cash. See `docs/requirements/supplier-receipt-debt-policy.md`. Payment and confirmation share PO → receipt → debt locks; legacy whole-PO obligations block overlapping receipt liabilities.
+- UC47 owns supplier writes. Baseline has only code/name/status; revision comes from current fields + latest UC47 audit marker, not a new column. Deactivate instead of delete and preserve PO/debt/transport history; no cascade financial correction or invented supplier contacts. See `docs/api/suppliers.md`.
 
 ## Database and domain safety
 
