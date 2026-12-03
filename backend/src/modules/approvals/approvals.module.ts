@@ -6,6 +6,7 @@ import { ProcurementStateModule } from '../procurement/procurement-state.module'
 import { PurchaseApprovalService } from './purchase-approval.service';
 import { PurchaseApprovalController,LargePurchaseApprovalController } from './purchase-approval.controller';
 import { PurchaseBudgetModule } from '../settings/purchase-budget.module';
-@Module({imports:[DatabaseModule,AuthModule,ProcurementStateModule,PurchaseBudgetModule],providers: [PurchaseApprovalRequestsService,PurchaseApprovalService],
-  controllers:[PurchaseApprovalController,LargePurchaseApprovalController],exports: [PurchaseApprovalRequestsService]})
+import {ProductApprovalRequestsService} from './product-approval-requests.service';
+@Module({imports:[DatabaseModule,AuthModule,ProcurementStateModule,PurchaseBudgetModule],providers: [PurchaseApprovalRequestsService,PurchaseApprovalService,ProductApprovalRequestsService],
+  controllers:[PurchaseApprovalController,LargePurchaseApprovalController],exports: [PurchaseApprovalRequestsService,ProductApprovalRequestsService]})
 export class ApprovalsModule {}

@@ -1,0 +1,13 @@
+.product-draft-page {overflow-wrap:anywhere}
+.draft-actions {display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:22px 0}
+.draft-actions button,.product-draft-page .reconciliation-filters button,.draft-image-reference button {padding:10px 14px;border:1px solid #aebfb1;border-radius:4px;background:#fff;color:#173d32;font:inherit}
+.product-draft-page .reconciliation-filters {align-items:end;margin:24px 0}
+.draft-fields {grid-column:1/-1;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border:1px solid #c7d4c9;padding:20px;margin:12px 0}
+.draft-fields label {display:grid;gap:6px}.draft-fields legend {font-weight:650}
+.draft-summary {display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,2fr);gap:12px 20px;margin:20px 0}.draft-summary dd {margin:0;font-weight:650}.draft-summary dt {color:#526457}
+.draft-image-reference {padding:16px 0;border-bottom:1px solid #d5ded5}.draft-image-reference p {overflow-wrap:anywhere;margin-bottom:12px}
+@media(max-width:620px){.draft-fields{grid-template-columns:1fr}.draft-summary{grid-template-columns:1fr;gap:6px}.draft-summary dd{margin-bottom:12px}}
+
+.product-draft-page input[type="checkbox"] {width:22px;min-height:22px;height:22px;padding:0;justify-self:start;accent-color:#173d32}
+.draft-fields input {font-weight:400}
+.product-draft-page h1 {font-size:clamp(1.8rem,3vw,2.5rem)}

@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import {lazy,Suspense,type ReactNode} from 'react';
 import SystemCheckPage from '../features/health/SystemCheckPage';
 import LoginPage from '../features/auth/LoginPage';
 import AccountPage from '../features/auth/AccountPage';
@@ -52,6 +53,9 @@ import ReceiptDetailPage from '../features/goods-receipts/ReceiptDetailPage';
 import ReceiptDebtPage from '../features/debts/ReceiptDebtPage';
 import SuppliersPage from '../features/suppliers/SuppliersPage';
 import SupplierDetailPage from '../features/suppliers/SupplierDetailPage';
+const ProductDraftsPage=lazy(()=>import('../features/product-drafts/ProductDraftsPage'));
+const ProductDraftDetailPage=lazy(()=>import('../features/product-drafts/ProductDraftDetailPage'));
+function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện dữ liệu kỹ thuật…</p></main>}>{children}</Suspense>}
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -108,6 +112,9 @@ export default function AppRouter() {
         <Route path="receipt-debts" element={<ReceiptDebtPage />} />
         <Route path="suppliers" element={<SuppliersPage />} />
         <Route path="suppliers/:id" element={<SupplierDetailPage />} />
+        <Route path="products" element={<DraftScreen><ProductDraftsPage/></DraftScreen>} />
+        <Route path="products/new" element={<DraftScreen><ProductDraftsPage create/></DraftScreen>} />
+        <Route path="products/:id" element={<DraftScreen><ProductDraftDetailPage/></DraftScreen>} />
         <Route path="cash" element={<CashPage />} />
         <Route path="accounting/invoices" element={<AccountingInvoicesPage />} />
         <Route path="shipments" element={<ShipmentsPage />} />

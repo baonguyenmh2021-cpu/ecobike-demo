@@ -72,3 +72,5 @@ My and Hằng use separate test databases and ports. See `docs/testing/parallel-
 - `docs/handoff/`: current implementation evidence and next steps
 
 See `docs/handoff/backend-foundation.md` for the tested Foundation checkpoint. The 64 passing Foundation tests do not represent completion of 64 business use cases.
+
+UC26 warehouse draft authoring is at `/management/products`. Read [technical draft API](docs/api/product-drafts.md), [Owner activation policy](docs/requirements/product-activation-policy.md) and [verification evidence](docs/testing/product-drafts.md). Draft submission routes the complete frozen proposal to UC55/Owner; it does not activate the SKU. The latest overall counts and code/checkpoint links remain in [full-stack progress](docs/handoff/fullstack-progress.md) and [UC tracker](docs/handoff/uc-tracker.csv).

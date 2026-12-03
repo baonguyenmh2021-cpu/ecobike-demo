@@ -1,0 +1,13 @@
+import {ConflictException,Injectable} from '@nestjs/common';
+import type {PoolClient} from 'pg';
+
+@Injectable()
+export class ProductApprovalRequestsService {
+ // Caller holds the product row lock; the frozen package is decided only by UC55/Owner.
+ async create(client:PoolClient,input:{id:string;actor:string;version:number;price:string;reason:string;package:unknown}){
+  if((await client.query("SELECT 1 FROM approval_requests WHERE ref_type='products' AND ref_id=$1 AND status IN ('DRAFT','SUBMITTED','PENDING')",[input.id])).rowCount)throw new ConflictException('SKU đã có đề xuất đang chờ duyệt.');
+  const row=(await client.query(`INSERT INTO approval_requests(approval_type,ref_type,ref_id,requested_by,requested_amount,status,reason,requested_version,request_payload)
+   VALUES ('PRODUCT_ACTIVATION','products',$1,$2,$3,'SUBMITTED',$4,$5,$6::jsonb) RETURNING id::text AS id`,[input.id,input.actor,input.price,input.reason,input.version,JSON.stringify({approvalUseCase:'UC55',authority:'OWNER',version:input.version,package:input.package})])).rows[0];
+  return row.id as string;
+ }
+}
