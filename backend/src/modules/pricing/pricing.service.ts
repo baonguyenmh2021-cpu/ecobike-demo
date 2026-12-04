@@ -7,7 +7,7 @@ import {TransactionService} from '../../database/transaction.service';
 import {ProductDraftsService} from '../products/product-drafts.service';
 import {ProductApprovalRequestsService} from '../approvals/product-approval-requests.service';
 import {WarrantyPoliciesService} from '../warranties/warranty-policies.service';
-import {PricingDecisionDto} from './pricing.dto';
+import {PricingDecisionDto,RejectUnapprovedDto} from './pricing.dto';
 
 @Injectable()
 export class PricingService {
@@ -16,7 +16,7 @@ export class PricingService {
  private async employee(c:PoolClient,actor:string){if(!(await c.query("SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' FOR SHARE",[actor])).rowCount)throw new ForbiddenException('Nhân viên không còn hoạt động.');}
  private async request(c:PoolClient,id:string,lock=false){const r=(await c.query(`SELECT id::text AS id,approval_type AS "approvalType",ref_id::text AS "productId",requested_by::text AS "requestedBy",approver_id::text AS "approverId",status,requested_amount::text AS amount,requested_version AS version,request_payload AS payload,reason,decided_at AS "decidedAt",expires_at AS "expiresAt" FROM approval_requests WHERE id=$1 AND approval_type IN ('PRODUCT_ACTIVATION','PRODUCT_PRICE_CHANGE','PRODUCT_WARRANTY_CHANGE') AND ref_type='products' ${lock?'FOR UPDATE':''}`,[id])).rows[0];if(!r)throw new NotFoundException('Không tìm thấy đề xuất kích hoạt SKU.');return r;}
  private async read<T>(actor:string,work:(c:PoolClient)=>Promise<T>){return this.tx.run(async c=>{await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');if(!(await c.query("SELECT 1 FROM employees WHERE user_id=$1 AND status='ACTIVE'",[actor])).rowCount)throw new ForbiddenException();return work(c)});}
- async list(actor:string,status:string,page:number){return this.read(actor,async c=>({page,pageSize:20,...(await c.query(`WITH matches AS (SELECT a.id,a.approval_type,a.status,a.requested_amount,p.sku,p.name,a.ref_id FROM approval_requests a JOIN products p ON p.id=a.ref_id WHERE a.approval_type IN ('PRODUCT_ACTIVATION','PRODUCT_PRICE_CHANGE','PRODUCT_WARRANTY_CHANGE') AND a.ref_type='products' AND ($1::text='' OR a.status=$1)) SELECT count(*)::int AS total,COALESCE((SELECT json_agg(r ORDER BY r.id::bigint DESC) FROM (SELECT id::text AS id,approval_type AS "approvalType",status,requested_amount::text AS amount,sku,name,ref_id::text AS "productId" FROM matches ORDER BY id DESC LIMIT 20 OFFSET $2) r),'[]'::json) AS requests FROM matches`,[status,(page-1)*20])).rows[0]}));}
+ async list(actor:string,status:string,page:number){return this.read(actor,async c=>({page,pageSize:20,...(await c.query(`WITH matches AS (SELECT a.id,a.approval_type,a.status,a.requested_amount,p.sku,p.name,a.ref_id FROM approval_requests a JOIN products p ON p.id=a.ref_id WHERE a.approval_type IN ('PRODUCT_ACTIVATION','PRODUCT_PRICE_CHANGE','PRODUCT_WARRANTY_CHANGE') AND a.ref_type='products' AND ($1::text='' OR a.status=$1)) SELECT count(*)::int AS total,COALESCE((SELECT json_agg(r ORDER BY r.id::bigint DESC) FROM (SELECT id::text AS id,approval_type AS "approvalType",status,requested_amount::text AS amount,sku,name,ref_id::text AS "productId" FROM matches ORDER BY matches.id DESC LIMIT 20 OFFSET $2) r),'[]'::json) AS requests FROM matches`,[status,(page-1)*20])).rows[0]}));}
  async detail(actor:string,id:string){return this.read(actor,async c=>{
   const request=await this.request(c,id);await this.submissionProof(c,request);const product=(await c.query('SELECT p.status,p.version,p.list_price::text AS "listPrice",p.warranty_policy_version AS "warrantyPolicyVersion",b.name AS "brandName",b.status AS "brandStatus" FROM products p LEFT JOIN brands b ON b.id=p.brand_id WHERE p.id=$1',[request.productId])).rows[0];
   if(!product)throw new ConflictException('Missing source SKU.');
@@ -74,6 +74,32 @@ export class PricingService {
    }
    await this.approvals.finalize(c,id,actor,input.decision,reason);if(r.approvalType!=='PRODUCT_ACTIVATION')await this.products.priceVersion(c,r.productId);else await this.products.approvalTransition(c,r.productId,input.decision==='REJECTED');
    return {approvalId:id,productId:r.productId,status:input.decision,productVersion:product.version+1,historyId,...(r.approvalType==='PRODUCT_WARRANTY_CHANGE'?{warrantyPolicyVersion:pack.warrantyPolicy.versionCode}:{}),oldPrice:product.listPrice,newPrice:pack.proposedPrice,effectiveAt:pack.effectiveAt};
+  });
+ }
+ async recovery(actor:string,id:string){return this.read(actor,async c=>{
+  const r=await this.request(c,id),product=await this.products.snapshot(c,r.productId),issues:string[]=[];
+  if(r.status!=='SUBMITTED')return {id:r.id,approvalType:r.approvalType,status:r.status,version:r.version,requestedBy:r.requestedBy,originalProofValid:null,issues,canRejectUnapproved:false,product:{id:product.id,sku:product.sku,name:product.name,status:product.status,version:product.version,listPrice:product.listPrice,warrantyPolicyVersion:product.warrantyPolicyVersion}};
+  let originalProofValid=true;
+  try{const pack=await this.submissionProof(c,r);try{await this.products.validateFrozen(c,r.productId,pack.technical,false)}catch(error){if(!(error instanceof ConflictException))throw error;issues.push('SOURCE_CHANGED')}
+   if((await c.query('SELECT $1::timestamptz<=clock_timestamp() AS past',[pack.effectiveAt])).rows[0].past)issues.push('EFFECTIVE_TIME_PASSED');
+  }catch(error){if(!(error instanceof ConflictException)&&!(error instanceof BadRequestException))throw error;originalProofValid=false;issues.push('ORIGINAL_PROOF_INVALID')}
+  if(product.version!==r.version||product.status!==(r.approvalType==='PRODUCT_ACTIVATION'?'PENDING_APPROVAL':'ACTIVE')){if(!issues.includes('SOURCE_CHANGED'))issues.push('SOURCE_CHANGED')}
+  if(r.expiresAt&&(await c.query('SELECT $1::timestamptz<=clock_timestamp() AS expired',[r.expiresAt])).rows[0].expired)issues.push('EXPIRED');
+  return {id:r.id,approvalType:r.approvalType,status:r.status,version:r.version,requestedBy:r.requestedBy,originalProofValid,issues,canRejectUnapproved:r.status==='SUBMITTED'&&r.requestedBy!==actor,
+   product:{id:product.id,sku:product.sku,name:product.name,status:product.status,version:product.version,listPrice:product.listPrice,warrantyPolicyVersion:product.warrantyPolicyVersion}};
+ });}
+ async rejectUnapproved(actor:string,id:string,input:RejectUnapprovedDto,key:string){
+  const reason=input.reason.trim();if(reason.length<5||/[\x00-\x1f\x7f]/.test(reason))throw new BadRequestException('Cần lý do từ chối hợp lệ.');
+  return this.operation(actor,key,{action:'REJECT_UNAPPROVED',id,...input,reason},async c=>{
+   const hint=await this.request(c,id),before=await this.products.lockedSnapshot(c,hint.productId),r=await this.request(c,id,true);
+   if(r.status!=='SUBMITTED'||r.version!==input.expectedVersion||before.version!==input.expectedProductVersion)throw new ConflictException('Đề xuất hoặc dữ liệu nguồn đã thay đổi.');
+   if(r.requestedBy===actor)throw new ForbiddenException('Không được tự xử lý đề xuất của mình.');
+   const others=(await c.query(`SELECT 1 FROM approval_requests a WHERE a.ref_type='products' AND a.ref_id=$1 AND a.id<>$2 AND (a.status IN ('DRAFT','SUBMITTED','PENDING') OR (a.approval_type IN ('PRODUCT_ACTIVATION','PRODUCT_PRICE_CHANGE','PRODUCT_WARRANTY_CHANGE') AND a.status='APPROVED' AND NOT EXISTS(SELECT 1 FROM audit_logs l WHERE l.action=CASE a.approval_type WHEN 'PRODUCT_ACTIVATION' THEN 'PRODUCT_ACTIVATION_APPLIED' WHEN 'PRODUCT_PRICE_CHANGE' THEN 'PRODUCT_PRICE_CHANGE_APPLIED' ELSE 'PRODUCT_WARRANTY_CHANGE_APPLIED' END AND l.after_json->>'approvalId'=a.id::text))) LIMIT 1`,[r.productId,id])).rowCount;
+   const priceSchedule=(await c.query('SELECT 1 FROM product_price_history WHERE product_id=$1 AND applied_at IS NULL LIMIT 1',[r.productId])).rowCount;
+   const restoredDraft=r.approvalType==='PRODUCT_ACTIVATION'&&before.status==='PENDING_APPROVAL'&&!others&&!priceSchedule;
+   await this.approvals.finalize(c,id,actor,'REJECTED',reason);
+   if(restoredDraft)await this.products.approvalTransition(c,r.productId,true);
+   return {approvalId:id,productId:r.productId,status:'REJECTED',productVersion:before.version+(restoredDraft?1:0),restoredDraft,before,requestBefore:r};
   });
  }
  private async policySchedule(c:PoolClient,r:Awaited<ReturnType<PricingService['request']>>){

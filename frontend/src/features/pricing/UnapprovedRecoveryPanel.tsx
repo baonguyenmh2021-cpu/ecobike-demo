@@ -1,0 +1,13 @@
+import {useRef,useState,type FormEvent} from 'react';
+import {getSession} from '../auth/auth.api';
+import {rejectUnapproved,type PricingRecovery} from './pricing.api';
+const issueLabel=(value:string)=>({EXPIRED:'Đề xuất đã hết hạn.',EFFECTIVE_TIME_PASSED:'Thời điểm hiệu lực đã qua.',SOURCE_CHANGED:'Dữ liệu hoặc phiên bản SKU đã khác đề xuất.',ORIGINAL_PROOF_INVALID:'Gói đề xuất không khớp bằng chứng gốc.'}[value]??value);
+export default function UnapprovedRecoveryPanel({data,onSaved,onBusyChange}:{data:PricingRecovery;onSaved:()=>void;onBusyChange:(busy:boolean)=>void}){
+ const [reason,setReason]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),running=useRef(false),operation=useRef<{fingerprint:string;key:string}|null>(null);
+ if(!data.canRejectUnapproved||!data.issues.length)return null;
+ async function submit(e:FormEvent){e.preventDefault();if(running.current)return;running.current=true;setBusy(true);onBusyChange(true);setError('');try{
+  const input={expectedVersion:data.version,expectedProductVersion:data.product.version,reason:reason.trim()},fingerprint=JSON.stringify({id:data.id,...input});if(operation.current?.fingerprint!==fingerprint)operation.current={fingerprint,key:crypto.randomUUID()};const session=await getSession();await rejectUnapproved(data.id,input,session.csrfToken,operation.current.key);onSaved();
+ }catch(cause){setError(`${cause instanceof Error?cause.message:'Không từ chối được đề xuất.'} Dữ liệu có thể đã đổi; tải lại đề xuất trước khi thử lại.`)}finally{running.current=false;setBusy(false);onBusyChange(false)}}
+ return <section className="management-section"><h2>Xử lý đề xuất chưa duyệt</h2><ul>{data.issues.map(issue=><li key={issue}>{issueLabel(issue)}</li>)}</ul><p>SKU hiện tại: {data.product.sku} · {data.product.status} · Phiên bản {data.product.version}. Phiên bản đề xuất: {data.version}.</p><p>Chủ cửa hàng có thể từ chối yêu cầu chưa duyệt để kho trình lại. Dữ liệu kỹ thuật, giá và bảo hành hiện hành được giữ lại. Bản kích hoạt chỉ trở về DRAFT nếu đang chờ chính yêu cầu này và không có đề xuất hay lịch khác cần bảo toàn. Không hủy hoặc sửa quyết định đã duyệt qua thao tác này.</p>{error&&<p role="alert" className="form-error">{error}</p>}
+ <form className="management-form" onSubmit={submit}><label htmlFor="recovery-reason">Lý do từ chối đề xuất chưa duyệt</label><input id="recovery-reason" required minLength={5} maxLength={1000} disabled={busy} value={reason} onChange={e=>setReason(e.target.value)}/><button className="primary-button" disabled={busy}>{busy?'Đang ghi nhận…':'Từ chối đề xuất chưa duyệt'}</button></form></section>;
+}

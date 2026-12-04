@@ -31,7 +31,7 @@ export class ProductDraftsService {
   vehicleTypes:(await c.query('SELECT id::text AS id,code,name FROM vehicle_types ORDER BY id')).rows,brands:(await c.query("SELECT id::text AS id,name FROM brands WHERE status='ACTIVE' ORDER BY name,id")).rows}));}
  async list(actor:string,q:string,status:string,page:number){return this.read(actor,async c=>({... (await c.query(`WITH matches AS (SELECT id,sku,name,product_kind,status,version FROM products
   WHERE strpos(lower(sku||' '||name),lower($1))>0 AND ($2::text='' OR status=$2)) SELECT count(*)::int AS total,
-  COALESCE((SELECT json_agg(r ORDER BY r.id::bigint DESC) FROM (SELECT id::text AS id,sku,name,product_kind AS "productKind",status,version FROM matches ORDER BY id DESC LIMIT 20 OFFSET $3) r),'[]'::json) AS products FROM matches`,[q,status,(page-1)*20])).rows[0],page,pageSize:20}));}
+  COALESCE((SELECT json_agg(r ORDER BY r.id::bigint DESC) FROM (SELECT id::text AS id,sku,name,product_kind AS "productKind",status,version FROM matches ORDER BY matches.id DESC LIMIT 20 OFFSET $3) r),'[]'::json) AS products FROM matches`,[q,status,(page-1)*20])).rows[0],page,pageSize:20}));}
  private async load(c:PoolClient,id:string){
   const row=(await c.query(`SELECT p.id::text AS id,p.sku,p.name,p.product_kind AS "productKind",p.category_id::text AS "categoryId",c.name AS category,
    p.brand_id::text AS "brandId",p.vehicle_type_id::text AS "vehicleTypeId",t.code AS "technicalType",p.status,p.version,COALESCE(p.description,'') AS description,COALESCE(p.color,'') AS color,
@@ -42,10 +42,11 @@ export class ProductDraftsService {
   const approval=(await c.query(`SELECT id::text AS id,approval_type AS "approvalType",status,requested_version AS "requestedVersion",request_payload->>'approvalUseCase' AS "approvalUseCase",
    request_payload->'package'->>'proposedPrice' AS "proposedPrice",request_payload->'package'->>'effectiveAt' AS "effectiveAt",
    request_payload->'package'->'warrantyPolicy'->>'versionCode' AS "warrantyPolicyVersion"
-   FROM approval_requests WHERE ref_type='products' AND ref_id=$1 ORDER BY id DESC LIMIT 1`,[id])).rows[0]??null;
+   FROM approval_requests WHERE ref_type='products' AND ref_id=$1 ORDER BY approval_requests.id DESC LIMIT 1`,[id])).rows[0]??null;
   return {...row,...await this.specs.read(c,id),images,approval};
  }
  async detail(actor:string,id:string){return this.read(actor,c=>this.load(c,id));}
+ async snapshot(c:PoolClient,id:string){return this.load(c,id);}
  private async writable(c:PoolClient,id:string,version:number){
   const row=(await c.query('SELECT status,version FROM products WHERE id=$1 FOR UPDATE',[id])).rows[0];if(!row)throw new NotFoundException('Không tìm thấy SKU.');
   if(row.status!=='DRAFT'||row.version!==version)throw new ConflictException('Chỉ sửa SKU nháp đúng phiên bản.');
