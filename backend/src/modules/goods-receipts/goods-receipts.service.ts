@@ -110,8 +110,11 @@ export class GoodsReceiptsService {
     await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
     if(!(await client.query('SELECT 1 FROM goods_receipt_items WHERE id=$1 AND goods_receipt_id=$2',[itemId,id])).rowCount)throw new NotFoundException('Không tìm thấy dòng phiếu nhận.');
     const row=(await client.query(`SELECT count(*)::int AS total,COALESCE((SELECT json_agg(r ORDER BY r.id::bigint) FROM (
-      SELECT id::text AS id,frame_number AS "frameNumber",motor_number AS "motorNumber",battery_serial AS "batterySerial",status
-      FROM vehicle_units WHERE goods_receipt_item_id=$1 ORDER BY id LIMIT 20 OFFSET $2) r),'[]'::json) AS units
+      SELECT v.id::text AS id,frame_number AS "frameNumber",motor_number AS "motorNumber",battery_serial AS "batterySerial",status,
+      CASE WHEN m.movement_type='COUNT_RECOVERY' AND m.source_type='STOCK_COUNT' THEN 'STOCK_COUNT' ELSE 'GOODS_RECEIPT' END AS "qcSource",
+      CASE WHEN m.movement_type='COUNT_RECOVERY' AND m.source_type='STOCK_COUNT' THEN m.source_id::text END AS "recoveryCountId"
+      FROM vehicle_units v LEFT JOIN LATERAL (SELECT movement_type,source_type,source_id FROM stock_movements WHERE vehicle_unit_id=v.id ORDER BY id DESC LIMIT 1) m ON true
+      WHERE goods_receipt_item_id=$1 ORDER BY v.id LIMIT 20 OFFSET $2) r),'[]'::json) AS units
       FROM vehicle_units WHERE goods_receipt_item_id=$1`,[itemId,(page-1)*20])).rows[0];return {...row,page,pageSize:20};
   });}
   async resolveQc(id:string,input:ResolveReceiptQcDto,key:string,actor:string){

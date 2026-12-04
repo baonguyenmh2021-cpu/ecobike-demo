@@ -9,6 +9,6 @@ export interface ReceiptInput {purchaseOrderId:string;expectedVersion:number;lin
 export const inspectReceipts=(id:string,page:number)=>requestJson<ReceiptInspection>(`/purchase-orders/${encodeURIComponent(id)}/receipts?page=${page}`);
 export const receiptDetail=(id:string,page:number)=>requestJson<ReceiptDetail>(`/goods-receipts/${encodeURIComponent(id)}?page=${page}`);
 export const createReceipt=(input:ReceiptInput,csrf:string,key:string)=>requestJson<{id:string;code:string}>('/goods-receipts',{method:'POST',headers:{'X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify(input)});
-export interface ReceiptUnit {id:string;frameNumber:string;motorNumber:string|null;batterySerial:string|null;status:string}
+export interface ReceiptUnit {qcSource?:string;recoveryCountId?:string|null;id:string;frameNumber:string;motorNumber:string|null;batterySerial:string|null;status:string}
 export const receiptUnits=(id:string,itemId:string,page:number)=>requestJson<{units:ReceiptUnit[];total:number}>(`/goods-receipts/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}/units?page=${page}`);
 export const resolveReceiptQc=(id:string,input:{itemId:string;expectedPending:number;accepted:number;rejected:number;note:string;vehicles:Array<{id:string;quality:'ACCEPTED'|'REJECTED'}>},csrf:string,key:string)=>requestJson(`/goods-receipts/${encodeURIComponent(id)}/qc`,{method:'POST',headers:{'X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify(input)});

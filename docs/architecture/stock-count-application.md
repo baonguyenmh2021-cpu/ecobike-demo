@@ -1,6 +1,6 @@
 # UC30 application design after DEC-UC30-01/02/03
 
-Status: design for the next implementation segment. Independent Owner decisions are implemented separately; no application is claimed by this document. User decisions are canonical in docs/requirements/stock-counts-business-rules.md. No new table/constraint/foreign-key change is planned. Any subsequently necessary migration must be proposed for Technical Lead review before execution.
+Status: implemented application segment undergoing final regression/acceptance. Independent Owner decisions remain additive. Actual gates and remaining acceptance are in docs/testing/stock-count-application.md. User decisions are canonical in docs/requirements/stock-counts-business-rules.md. No new table/constraint/foreign-key change is planned. Any subsequently necessary migration must be proposed for Technical Lead review before execution.
 
 ## Baseline compatibility
 
@@ -9,7 +9,8 @@ Original schema uses varchar statuses for vehicle_units/stock_counts, with no cl
 ## Locks and atomicity
 
 - Count operation advisory key -> active actor/authority -> count header -> approval request -> inventory rows ascending product ID -> relevant vehicle rows ascending unit ID. Revalidate exact source/version after write locks; do not upgrade multiple shared inventory locks concurrently into UPDATE locks.
-- UC28 already obtains inventory in its initial joined FOR UPDATE before selecting a unit. Audit UC14 cancellation as well: it currently locks vehicle rows before inventory, and must be coordinated before adding inventory -> serial adjustment locks. Review order/reservation lock ordering too; do not silently swallow/retry domain requests to hide a deadlock.
+- Native table columns, not shadowing text ID aliases, determine inventory/unit lock and movement-proof order. UC28 writes lock order/reservation/item/inventory exclusively, but read-only product rows use SHARE. This retains product stability while staying compatible with ledger-FK KEY SHARE; exclusive product locks can otherwise deadlock a count holding inventory before its movement insert. A real paused-transaction regression reaches the PostgreSQL wait before releasing the count, without request retries or weaker stock locks.
+- UC28 already obtains inventory in its initial joined FOR UPDATE before selecting a unit. UC14 cancellation now locks sorted inventory before units; UC28 issue locks its order before its joined reservation/inventory locks and selected unit. Review any future order/reservation writer against the same ordering; do not silently swallow/retry domain requests to hide a deadlock.
 - Prepare and validate every SKU/classification/cost/frame/provenance before posting any movement. Same transaction handles decision, all inventory/unit changes, immutable movements, notifications and audit. No partial SKU application. Prefer a separate additive approve-and-apply operation while retaining explicit existing decision-only contract and actual APPROVED-not-APPLIED state.
 - Successful same-key replay is frozen and never rewrites newer state; conflicting payload/actor refuses. Separate approved application must prove the original independent decision and current snapshot. APPLIED reads must verify application evidence rather than misdiagnose legitimate header advancement as invalid proof.
 

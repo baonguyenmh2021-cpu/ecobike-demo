@@ -1,3 +1,4 @@
+import {InventoryStockCountService} from './inventory-stock-count.service';
 import {InventoryCountSnapshotService} from './inventory-count-snapshot.service';
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../database/database.module';
@@ -11,5 +12,5 @@ import { InventoryAlertWorker } from './inventory-alert-worker.service';
 import { InventoryReceiptService } from './inventory-receipt.service';
 
 @Module({ imports: [DatabaseModule, AuthModule, NotificationsModule], controllers: [InventoryController, InventoryAlertsController],
-  providers: [InventoryCountSnapshotService, InventoryIssueService, InventoryAlertsService, InventoryAlertWorker, InventoryReceiptService], exports:[InventoryReceiptService,InventoryCountSnapshotService] })
+  providers: [InventoryStockCountService,InventoryCountSnapshotService, InventoryIssueService, InventoryAlertsService, InventoryAlertWorker, InventoryReceiptService], exports:[InventoryReceiptService,InventoryCountSnapshotService,InventoryStockCountService] })
 export class InventoryModule {}

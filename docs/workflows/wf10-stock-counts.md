@@ -1,5 +1,7 @@
 # WF10 inventory and stock count segment
 
+Application extension: classified observations -> immutable surplus origin/QC proof -> optional actual Accountant confirmation on DRAFT -> frozen submission -> independent Owner approve-and-apply (or proven APPROVED then apply) -> all SKUs/serials/cost/movements/audit atomically APPLIED. Missing evidence, stale source or protected-stock conflict blocks the whole operation. LOST recovery reuses the original serial into physical+quarantine/QC_PENDING; separate count-source QC releases accepted units only. See [application contract](../api/stock-count-application.md) and [BR19/vehicle trace](../architecture/vehicle-stock-count-state.md). Full workflow acceptance remains IN_PROGRESS; older statements below describe earlier delivery segments.
+
 Status IN_PROGRESS. UC27 receiving/QC, UC28 issue and UC29 alerts already have their own evidence. This document records only the new UC30 count-authoring segment, not full workflow acceptance.
 
 Warehouse selects existing inventory SKUs -> backend captures immutable counters/version/physical serial snapshot -> warehouse enters actual quantities and observed frames -> backend revalidates current source -> DRAFT with aggregate and per-unit observations -> creator explicitly submits -> current source/original proof/rows revalidated -> one frozen STOCK_COUNT/OWNER request and SUBMITTED. Owner independently approves every count under the user's4 December decision; Owner decision/application are not implemented by this first segment.

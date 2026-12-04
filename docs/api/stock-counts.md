@@ -1,5 +1,7 @@
 # UC30 snapshot, draft and submission
 
+Approved application, surplus QC/source proof, Accountant confirmation and found-unit QC are additive in [stock-count-application.md](stock-count-application.md). Approval-only remains distinct from APPLIED. Historical segment details below do not bypass application proof/classification gates.
+
 All routes require active employee, authenticated session and UC30. Writes require CSRF, UUID Idempotency-Key and strictly validated bodies; all unknown/repeated query fields refuse. IDs are positive bounded bigint strings. Errors follow the existing envelope:400 invalid input,401 missing session,403 permission/CSRF/creator scope,404 missing count,409 stale/unproven/inconsistent source or changed key reuse.
 
 | Method/path | Contract |

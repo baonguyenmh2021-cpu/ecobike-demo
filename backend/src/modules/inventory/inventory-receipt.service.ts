@@ -41,8 +41,10 @@ export class InventoryReceiptService {
     if(kind==='VEHICLE'){
       if(input.vehicles.length!==input.accepted+input.rejected||new Set(input.vehicles.map(v=>v.id)).size!==input.vehicles.length||
         input.vehicles.filter(v=>v.quality==='ACCEPTED').length!==input.accepted)throw new ConflictException('Danh sách xe phải khớp kết quả QC.');
-      const units=(await client.query(`SELECT id FROM vehicle_units WHERE goods_receipt_item_id=$1 AND product_id=$2
-        AND id=ANY($3::bigint[]) AND status='QC_PENDING' AND reserved_order_id IS NULL ORDER BY id FOR UPDATE`,[input.itemId,productId,input.vehicles.map(v=>v.id)])).rows;
+      const units=(await client.query(`SELECT v.id FROM vehicle_units v WHERE v.goods_receipt_item_id=$1 AND v.product_id=$2
+        AND v.id=ANY($3::bigint[]) AND v.status='QC_PENDING' AND v.reserved_order_id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM stock_movements m WHERE m.vehicle_unit_id=v.id AND m.movement_type='COUNT_RECOVERY' AND m.id=(SELECT max(m2.id) FROM stock_movements m2 WHERE m2.vehicle_unit_id=v.id))
+        ORDER BY v.id FOR UPDATE OF v`,[input.itemId,productId,input.vehicles.map(v=>v.id)])).rows;
       if(units.length!==input.vehicles.length)throw new ConflictException('Xe không còn chờ QC trên dòng nhận này.');
       for(const v of input.vehicles)await client.query('UPDATE vehicle_units SET status=$2 WHERE id=$1',[v.id,v.quality==='ACCEPTED'?'AVAILABLE':'UNSELLABLE']);
     }else if(input.vehicles.length)throw new ConflictException('Phụ kiện không dùng số khung.');

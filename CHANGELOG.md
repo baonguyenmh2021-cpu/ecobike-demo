@@ -2,7 +2,9 @@
 
 ## Unreleased — 4 December 2026
 
-- UC30 actual Owner review/approve/reject with full-session, independent actor, original-proof/current-source/version checks, atomic audit rollback and unchanged stock/cost; warehouse final decision visibility. Approved adjustment remains pending.
+- UC30 atomic independent Owner approve/apply, classified all-or-nothing stock adjustment, immutable surplus origin/QC/Accountant cost evidence, per-unit LOST/recovery and separate count-source QC. Real warehouse/Accountant/Owner screens, exact applied valuation, stock-ledger checks and UC14/UC28 lock coordination. Full UC/workflow acceptance remains pending.
+
+- UC30 actual Owner review/approve/reject with full-session, independent actor, original-proof/current-source/version checks, atomic audit rollback and unchanged stock/cost; warehouse final decision visibility. This earlier decision-only segment preserves APPROVED as distinct from APPLIED.
 
 - UC30 audit-backed inventory/serial snapshots, discrepancy drafts and frozen independent Owner submission; original serial evidence, stale-source protection and transactional retry/rollback tests. Owner decision/application remain pending.
 

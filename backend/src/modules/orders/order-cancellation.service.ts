@@ -38,6 +38,8 @@ export class OrderCancellationService {
       if (issued.rowCount) {
         throw new ConflictException('Hàng đã xuất kho; cần quy trình thu hồi.');
       }
+      // Match receiving/count application: order -> inventory (numeric SKU order) -> units.
+      await client.query('SELECT i.product_id FROM inventories i WHERE i.product_id IN (SELECT product_id FROM order_items WHERE order_id=$1) ORDER BY i.product_id FOR UPDATE', [row.id]);
       const units = await client.query<{ id: string; status: string }>(`
         SELECT id,status FROM vehicle_units WHERE reserved_order_id=$1
         OR id IN (SELECT vehicle_unit_id FROM order_items WHERE order_id=$1

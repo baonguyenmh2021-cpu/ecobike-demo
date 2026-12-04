@@ -83,6 +83,13 @@ export class InventoryIssueService {
 
   async issue(id: string, vehicleUnitId: string | undefined, actorId: string) {
     return this.transactions.run(async (client) => {
+      // All order writers lock the order before reservation/inventory rows.
+      const hint = (await client.query<{order_id:string}>(
+        'SELECT oi.order_id::text AS order_id FROM inventory_reservations r JOIN order_items oi ON oi.id=r.order_item_id WHERE r.id=$1', [id])).rows[0];
+      if (!hint) throw new NotFoundException('Reservation not found.');
+      await client.query('SELECT id FROM orders WHERE id=$1 FOR UPDATE', [hint.order_id]);
+      // Product is read-only here. SHARE keeps it stable while remaining compatible
+      // with stock-ledger foreign-key KEY SHARE locks from another inventory writer.
       const result = await client.query<Reservation & { item_quantity: number }>(`
         SELECT r.id,r.status,r.quantity,r.expires_at,oi.id AS order_item_id,
           oi.quantity AS item_quantity,oi.vehicle_unit_id,o.id AS order_id,
@@ -91,7 +98,7 @@ export class InventoryIssueService {
         FROM inventory_reservations r JOIN order_items oi ON oi.id=r.order_item_id
         JOIN orders o ON o.id=oi.order_id JOIN products p ON p.id=oi.product_id
         JOIN inventories i ON i.product_id=p.id WHERE r.id=$1
-        FOR UPDATE OF r,oi,o,p,i`, [id]);
+        FOR UPDATE OF r,oi,o,i FOR SHARE OF p`, [id]);
       const row = result.rows[0];
       if (!row) throw new NotFoundException('Không tìm thấy phiếu giữ.');
       if (row.status === 'ISSUED') {
