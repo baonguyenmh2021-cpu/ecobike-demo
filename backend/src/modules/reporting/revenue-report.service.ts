@@ -28,7 +28,8 @@ const sources=`WITH bounds AS (
  LEFT JOIN order_items i ON i.id=r.order_item_id WHERE r.status='COMPLETED'
 ), cash_sources AS MATERIALIZED (
  SELECT c.id,s.id AS order_id,s.code,s.channel,c.txn_date AS at,c.amount,c.txn_type,
- (c.reversal_of_id IS NULL AND
+ (c.reversal_of_id IS NULL AND NOT EXISTS(SELECT 1 FROM cash_transactions reversed
+   WHERE reversed.reversal_of_id=c.id AND reversed.status='POSTED') AND
  ((c.source_type='PAYMENT' AND c.txn_type='IN' AND p.status='SUCCESS' AND c.amount=p.amount)
  OR (c.source_type='REFUND' AND c.txn_type='OUT' AND r.status='SUCCESS' AND c.amount=r.amount))
  AND (SELECT count(*) FROM cash_transactions x WHERE x.source_type=c.source_type AND x.source_id=c.source_id AND x.status='POSTED')=1) AS valid

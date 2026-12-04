@@ -51,5 +51,11 @@ test('UC52 real report separates immutable sale/return events, placed orders and
   const bad=await(await get(period+'&channel=ONLINE')).json();assert.equal(bad.summary[0].returns,'0');assert.equal(bad.summary[0].collected,'106.00');assert.ok(bad.summary[0].issues>=3);assert.equal(bad.complete,false);assert.equal(bad.posting.orphans,1);
   assert.equal(bad.entries.find(e=>e.type==='RETURN').amount,null);
  });
+ await t.test('a posted reversal child prevents an original receipt being silently counted as final cash',async()=>{
+  const original=(await c.db.query("SELECT id FROM cash_transactions WHERE source_type='PAYMENT' AND source_id=$1 AND txn_type='IN'",[f.online.payment])).rows[0].id;
+  await c.db.query("INSERT INTO cash_transactions(txn_type,amount,txn_date,cash_account,source_type,source_id,operation_key,status,created_by,reversal_of_id) VALUES ('OUT',106,$1,'BANK','REVERSAL',$2,$3,'POSTED',$4,$2)",[f.instant(12),original,f.key+'-reversal',c.actors.manager.user.id]);
+  const d=await(await get(period+'&channel=ONLINE')).json();assert.equal(d.summary[0].collected,'0');assert.equal(d.complete,false);
+  const receipt=d.entries.find(e=>e.type==='CASH_IN'&&e.id===String(original));assert.equal(receipt.valid,false);assert.equal(receipt.amount,null);
+ });
  }finally{await c.app.close();}
 });
