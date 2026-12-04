@@ -1,3 +1,4 @@
+import {countOwnerAccess} from '../stock-counts/stock-count-approvals.api';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { getSession, type AuthSession } from '../auth/auth.api';
@@ -9,18 +10,21 @@ export default function ManagementLayout() {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [countOwner,setCountOwner]=useState(false);
 
   useEffect(() => {
     let active = true;
-    getSession().then((value) => {
+    getSession().then(async (value) => {
+      const access=value.sessionScope==='FULL'?await countOwnerAccess():{canDecide:false};
       if (!active) return;
-      if (!value.permissions.includes('UC24') && !value.permissions.includes('UC49') &&
+      if (!access.canDecide && !value.permissions.includes('UC24') && !value.permissions.includes('UC49') &&
         !value.permissions.includes('UC20') && !value.permissions.includes('UC30') && !value.permissions.includes('UC28') && !value.permissions.includes('UC29') && !value.permissions.includes('UC31') && !value.permissions.includes('UC27') && !value.permissions.includes('UC47') && !value.permissions.includes('UC26') &&
         !value.permissions.includes('UC12') && !value.permissions.includes('UC42') &&
         !value.permissions.includes('UC22') && !value.permissions.includes('UC39') &&
         !value.permissions.includes('UC40') && !value.permissions.includes('UC43') && !value.permissions.includes('UC38') && !value.permissions.includes('UC32') && !value.permissions.includes('UC50') && !value.permissions.includes('UC58') && !value.permissions.includes('UC55')) {
         setError('Tài khoản không có quyền truy cập quản lý.'); return;
       }
+      setCountOwner(access.canDecide);
       setSession(value);
     }).catch((cause) => {
       if (!active) return;
@@ -44,6 +48,7 @@ export default function ManagementLayout() {
         {session?.permissions.includes('UC47') && <NavLink to="/management/suppliers" className={({isActive})=>isActive?'active':''}>Nhà cung cấp</NavLink>}
         {session?.permissions.includes('UC55') && <NavLink to="/management/pricing" className={({isActive})=>isActive?'active':''}>Duyệt giá & SKU</NavLink>}
         {session?.permissions.includes('UC26') && <NavLink to="/management/products" className={({isActive})=>isActive?'active':''}>Dữ liệu kỹ thuật SKU</NavLink>}
+        {countOwner && <NavLink to="/management/stock-count-approvals" className={({isActive})=>isActive?'active':''}>Duyệt kiểm kê</NavLink>}
         {session?.permissions.includes('UC30') && <NavLink to="/management/stock-counts" className={({isActive})=>isActive?'active':''}>Kiểm kê kho</NavLink>}
         {session?.permissions.includes('UC29') && <NavLink to="/management/inventory/alerts" className={({isActive})=>isActive?'active':''}>Cảnh báo tồn</NavLink>}
         {session?.permissions.includes('UC32') && <NavLink to="/management/shipments" className={({isActive})=>isActive?'active':''}>Vận chuyển</NavLink>}

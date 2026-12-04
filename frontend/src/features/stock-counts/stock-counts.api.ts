@@ -3,7 +3,7 @@ export interface CountStock {productId:string;sku:string;name:string;kind:string
 export interface CountSnapshot {snapshotId:string;capturedAt:string;stocks:CountStock[]}
 export interface CountInput {snapshotId:string;items:Array<{productId:string;expectedInventoryVersion:number;countedQty:number;frameNumbers:string[];reason:string}>}
 export interface CountRow {id:string;code:string;status:string;countedAt:string;version:number}
-export interface CountDetail extends CountRow {createdBy:string;approvedBy:string|null;approval:null|{id:string;status:string;version:number;authority:string};items:Array<{id:string;productId:string;sku:string;name:string;kind:string;vehicleUnitId:string|null;frameNumber:string|null;systemQty:number;countedQty:number;inventoryVersion:number;reason:string}>}
+export interface CountDetail extends CountRow {createdBy:string;approvedBy:string|null;approval:null|{id:string;status:string;version:number;authority:string;reason:string;approverId:string|null;decidedAt:string|null};items:Array<{id:string;productId:string;sku:string;name:string;kind:string;vehicleUnitId:string|null;frameNumber:string|null;systemQty:number;countedQty:number;inventoryVersion:number;reason:string}>}
 export const countOptions=(q:string,page:number)=>requestJson<{products:Array<{id:string;sku:string;name:string;kind:string}>;total:number;page:number}>(`/stock-counts/options?${new URLSearchParams({q,page:String(page)})}`);
 export const countList=(status:string,page:number)=>requestJson<{counts:CountRow[];total:number;page:number}>(`/stock-counts?${new URLSearchParams({status,page:String(page)})}`);
 export const countDetail=(id:string)=>requestJson<CountDetail>(`/stock-counts/${encodeURIComponent(id)}`);

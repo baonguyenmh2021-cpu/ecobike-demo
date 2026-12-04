@@ -53,6 +53,8 @@ import ReceiptDetailPage from '../features/goods-receipts/ReceiptDetailPage';
 import ReceiptDebtPage from '../features/debts/ReceiptDebtPage';
 import SuppliersPage from '../features/suppliers/SuppliersPage';
 import SupplierDetailPage from '../features/suppliers/SupplierDetailPage';
+const StockCountApprovalsPage=lazy(()=>import('../features/stock-counts/StockCountApprovalsPage'));
+const StockCountApprovalDetailPage=lazy(()=>import('../features/stock-counts/StockCountApprovalDetailPage'));
 const StockCountsPage=lazy(()=>import('../features/stock-counts/StockCountsPage'));
 const NewStockCountPage=lazy(()=>import('../features/stock-counts/NewStockCountPage'));
 const StockCountDetailPage=lazy(()=>import('../features/stock-counts/StockCountDetailPage'));
@@ -60,7 +62,7 @@ const PricingPage=lazy(()=>import('../features/pricing/PricingPage'));
 const PricingDetailPage=lazy(()=>import('../features/pricing/PricingDetailPage'));
 const ProductDraftsPage=lazy(()=>import('../features/product-drafts/ProductDraftsPage'));
 const ProductDraftDetailPage=lazy(()=>import('../features/product-drafts/ProductDraftDetailPage'));
-function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện dữ liệu kỹ thuật…</p></main>}>{children}</Suspense>}
+function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện quản lý…</p></main>}>{children}</Suspense>}
 
 export default function AppRouter() {
   return <BrowserRouter>
@@ -90,6 +92,8 @@ export default function AppRouter() {
         <Route path="feedback/:id" element={<StaffFeedbackDetailPage />} />
         <Route path="orders" element={<StaffOrdersPage />} />
         <Route path="orders/:id" element={<StaffOrderDetailPage />} />
+        <Route path="stock-count-approvals" element={<DraftScreen><StockCountApprovalsPage/></DraftScreen>} />
+        <Route path="stock-count-approvals/:id" element={<DraftScreen><StockCountApprovalDetailPage/></DraftScreen>} />
         <Route path="stock-counts" element={<DraftScreen><StockCountsPage/></DraftScreen>} />
         <Route path="stock-counts/new" element={<DraftScreen><NewStockCountPage/></DraftScreen>} />
         <Route path="stock-counts/:id" element={<DraftScreen><StockCountDetailPage/></DraftScreen>} />

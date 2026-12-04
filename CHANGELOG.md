@@ -2,6 +2,8 @@
 
 ## Unreleased — 4 December 2026
 
+- UC30 actual Owner review/approve/reject with full-session, independent actor, original-proof/current-source/version checks, atomic audit rollback and unchanged stock/cost; warehouse final decision visibility. Approved adjustment remains pending.
+
 - UC30 audit-backed inventory/serial snapshots, discrepancy drafts and frozen independent Owner submission; original serial evidence, stale-source protection and transactional retry/rollback tests. Owner decision/application remain pending.
 
 - UC55 safe independent rejection/recovery of expired, stale or malformed SUBMITTED proposals, preserving current SKU and immutable evidence; protected-source draft release and bigint pagination/latest-approval fixes.

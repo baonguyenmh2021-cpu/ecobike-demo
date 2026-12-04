@@ -13,4 +13,19 @@ All routes require active employee, authenticated session and UC30. Writes requi
 
 Snapshot and line IDs are evidence references, not authorization. Same-key replay is actor/payload bound; it never restores stock or resets a newer state. Reads are repeatable-read/read-only; mutations use one READ COMMITTED/client with operation advisory key and domain locks. No changes to baseline schema/seed/history.
 
-This segment does not implement Owner decision or apply endpoints. SUBMITTED means waiting for independent approval and has zero inventory/cost/financial effect. The user's Owner authority decision is recorded in docs/requirements/stock-counts-business-rules.md; do not grant unrelated UC55 pricing permission to simulate stock-count authority.
+The initial warehouse segment did not implement Owner decision or apply endpoints; the additive Owner continuation is documented below, while apply remains pending. SUBMITTED means waiting for independent approval and has zero inventory/cost/financial effect. The user's Owner authority decision is recorded in docs/requirements/stock-counts-business-rules.md; do not grant unrelated UC55 pricing permission to simulate stock-count authority.
+
+## Independent Owner review and decision (additive)
+
+These routes require authenticated FULL session, actual active OWNER role and active employee, independently of warehouse UC30 or pricing UC55. Service revalidates role on the same read/write client; writes lock actor records before replay/decision. No baseline permissions/grants/auth-me fields change.
+
+| Method/path | Contract |
+| --- | --- |
+| GET /api/stock-count-approvals/access | Authenticated self-capability only {canDecide:boolean}; other/inactive roles or limited sessions return false. No query fields. |
+| GET /api/stock-count-approvals?status=SUBMITTED&page=1 | SUBMITTED/APPROVED/REJECTED or empty/all;20 rows/true total, native bigint approval-ID descending before paging. Each row contains count id/code/countStatus/version/countedAt and approvalId/status. |
+| GET /api/stock-count-approvals/:id | :id is stock_counts ID, not approval ID. Header/actor/status/versions and safe approval summary; originalProofValid, sourceCurrent (null after final), issues, canApprove/canReject; package is original snapshot/items only when complete proof is valid, otherwise null. Issues ORIGINAL_PROOF_INVALID/SOURCE_CHANGED/EXPIRED. Duplicate/missing request409; missing count404. |
+| POST /api/stock-count-approvals/:id/decision | Exactly {expectedVersion,expectedRequestVersion,decision:'APPROVED'|'REJECTED',reason}. Positive integer versions up to2147483646; trimmed5..1000 reason without controls. CSRF and UUID Idempotency-Key. Strict body/no query fields. Independent actor and matching original proof/status/versions; approval revalidates live inventory/expiry. Reject may close original-proven stale/expired source. Result id/status/version/approvalId/approvedBy/decidedAt/audited before context. |
+
+Other/limited/inactive roles, self-decision or invalid CSRF403; bad fields/IDs/key/query400; stale/expired-approval/final/unproven/mismatched data409. Foundation envelope unchanged. Domain writes: key advisory -> actual actor/role/employee SHARE locks -> count header UPDATE lock -> request UPDATE lock -> current inventory SHARE validation for approval -> request/header writes -> immutable audit. No inventory/vehicle row UPDATE, movement or financial effects.
+
+Warehouse detail adds reason/approverId/decidedAt to existing approval summary. Warehouse UI shows actual final decision/reason and distinguishes APPROVED-not-applied from REJECTED. Existing warehouse routes/bodies remain supported. Approved application endpoint is still not implemented.
