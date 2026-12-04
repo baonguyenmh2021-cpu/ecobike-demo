@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 
 const assert = require('node:assert/strict');
@@ -16,7 +17,7 @@ if (!/^ecobike_test_codex_[a-z0-9_]+$/.test(process.env.DB_NAME ?? '') ||
 test('UC01 login creates an opaque session and blocks repeated failures', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
   configureHttpApp(app);
-  await app.listen(0, '127.0.0.1');
+  await listenHttp(app);
   const database = app.get(DatabaseService);
   const username = `test_login_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
   let id;
@@ -110,7 +111,7 @@ test('UC01 login creates an opaque session and blocks repeated failures', async 
 test('UC03 password change revokes sessions and queues a verified-email notice', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
   configureHttpApp(app);
-  await app.listen(0, '127.0.0.1');
+  await listenHttp(app);
   const database = app.get(DatabaseService);
   const username = `test_password_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
   const port = app.getHttpServer().address().port;

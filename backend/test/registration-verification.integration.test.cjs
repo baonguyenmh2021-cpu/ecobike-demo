@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -17,7 +18,7 @@ process.env.OTP_SECRET = 'test-only-otp-secret-of-at-least-32-characters';
 
 test('UC06/07 register pending, enforce attempts, verify once and then login', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api/auth`;
   const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
@@ -82,7 +83,7 @@ test('UC06/07 register pending, enforce attempts, verify once and then login', a
 
 test('UC07 expired and exhausted challenges cannot activate pending users', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api/auth`;
   const username = `reg_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
@@ -111,7 +112,7 @@ test('UC07 expired and exhausted challenges cannot activate pending users', asyn
 
 test('UC07 resend rotates code, applies cooldown and send cap', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api/auth`;
   const suffix = randomUUID().replaceAll('-', '').slice(0, 12);

@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -13,7 +14,7 @@ if (!/^ecobike_test_codex_[a-z0-9_]+$/.test(process.env.DB_NAME ?? '') ||
 
 test('UC04/05 public list, search, detail, errors and field privacy', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   try {
     const db = app.get(DatabaseService);
     const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api/products`;
@@ -50,7 +51,7 @@ test('UC04/05 public list, search, detail, errors and field privacy', async () =
 });
 
 test('UC04/05 exact price projection preserves legacy fields and retains reference metadata privately without publishing it as an asset',async()=>{
- const {randomUUID}=require('node:crypto');assert.match(process.env.DB_NAME??'',/^ecobike_test_codex_[a-z0-9_]+$/);assert.ok(['127.0.0.1','localhost'].includes(process.env.DB_HOST));const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await app.listen(0,'127.0.0.1');let publishedFixture;
+ const {randomUUID}=require('node:crypto');assert.match(process.env.DB_NAME??'',/^ecobike_test_codex_[a-z0-9_]+$/);assert.ok(['127.0.0.1','localhost'].includes(process.env.DB_HOST));const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await listenHttp(app);let publishedFixture;
  try{const db=app.get(DatabaseService);assert.equal((await db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);const category=(await db.query('SELECT id FROM product_categories ORDER BY id LIMIT 1')).rows[0].id,sku='EXACT-'+randomUUID(),exact='9999999999999999.99',id=(await db.query("INSERT INTO products(sku,name,product_kind,category_id,list_price,status) VALUES ($1,'Exact decimal catalogue fixture','ACCESSORY',$2,$3,'ACTIVE') RETURNING id",[sku,category,exact])).rows[0].id;
  await db.query("INSERT INTO product_images(product_id,image_url,storage_key,alt_text,is_primary,sort_order) VALUES ($1,'https://unpublished.example.test/reference.jpg',$2,'Private reference',true,1)",[id,'reference:'+randomUUID()]);const imagesBefore=(await db.query('SELECT * FROM product_images WHERE product_id=$1',[id])).rows;
  const base=`http://127.0.0.1:${app.getHttpServer().address().port}/api/products`,listResponse=await fetch(base+'?q='+encodeURIComponent(sku));assert.equal(listResponse.status,200);const list=await listResponse.json();assert.equal(list.items.length,1);assert.equal(list.items[0].list_price_exact,exact);assert.equal(typeof list.items[0].list_price,'number');assert.equal(list.items[0].primary_image_url,null);

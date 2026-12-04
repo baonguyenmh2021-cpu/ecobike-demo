@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -14,7 +15,7 @@ if (!/^ecobike_test_codex_[a-z0-9_]+$/.test(process.env.DB_NAME ?? '') ||
 
 test('UC16 history is paged, filtered and strictly scoped to customer session', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   const code = `ORD${randomUUID().replaceAll('-', '').slice(0, 12)}`;

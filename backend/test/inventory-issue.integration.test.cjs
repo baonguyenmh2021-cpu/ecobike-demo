@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -15,7 +16,7 @@ process.env.OTP_SECRET = 'test-only-inventory-secret-of-32-characters';
 
 test('UC28 issues a confirmed accessory reservation once, with one movement', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   try {
@@ -91,7 +92,7 @@ test('UC28 issues a confirmed accessory reservation once, with one movement', as
 
 test('UC28 assigns the selected vehicle serial and snapshots its actual cost', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   try {
@@ -164,7 +165,7 @@ test('UC28 assigns the selected vehicle serial and snapshots its actual cost', a
 
 test('UC28 keeps a multi-line order confirmed until every reservation is issued', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   try {

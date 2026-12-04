@@ -1,8 +1,9 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');const assert=require('node:assert/strict'),{test}=require('node:test'),{randomUUID}=require('node:crypto');
 const {NestFactory}=require('@nestjs/core'),{AppModule}=require('../dist/app.module'),{DatabaseService}=require('../dist/database/database.service'),{configureHttpApp}=require('../dist/common/bootstrap/configure-http-app');
 async function setup(){
  assert.match(process.env.DB_NAME??'',/^ecobike_test_codex_[a-z0-9_]+$/);assert.ok(['127.0.0.1','localhost'].includes(process.env.DB_HOST));assert.notEqual(process.env.INVENTORY_ALERT_WORKER_ENABLED,'true');
- const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await app.listen(0,'127.0.0.1');try{const db=app.get(DatabaseService);assert.equal((await db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);
+ const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await listenHttp(app);try{const db=app.get(DatabaseService);assert.equal((await db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);
  const base=`http://127.0.0.1:${app.getHttpServer().address().port}/api`,actors={};for(const name of ['manager','warehouse','accountant','user']){const r=await fetch(base+'/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identifier:'demo_'+name,password:'Demo@1234'})});assert.equal(r.status,200);const cookie=r.headers.get('set-cookie').split(';')[0];actors[name]={cookie,...await(await fetch(base+'/auth/me',{headers:{cookie}})).json()};}
  const request=(path,body,options={})=>{const a=actors[options.actor??'manager'];return fetch(base+path,{method:options.method??(body===undefined?'GET':'POST'),headers:{cookie:a.cookie,'content-type':'application/json','idempotency-key':options.key??randomUUID(),'x-csrf-token':options.csrf??a.csrfToken},...(body===undefined?{}:{body:JSON.stringify(body)})});};
  const fields=()=>({code:'SUP-'+randomUUID(),name:'Supplier integration fixture',status:'ACTIVE'});

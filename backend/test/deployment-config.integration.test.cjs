@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -18,7 +19,7 @@ test('explicit CORS allowlist and cross-site production cookie', async () => {
   process.env.COOKIE_SAME_SITE = 'none';
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
   try {
-    configureHttpApp(app); await app.listen(0, '127.0.0.1');
+    configureHttpApp(app); await listenHttp(app);
     const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
     const allowed = await fetch(`${base}/health`, {
       headers: { origin: 'https://shop.example.test' },

@@ -36,3 +36,10 @@ export class SubmitPriceChangeDto {
  @IsString() @IsISO8601({strict:true,strictSeparator:true}) @MaxLength(40) effectiveAt!:string;
  @IsString() @MinLength(5) @MaxLength(1000) reason!:string;
 }
+export class SubmitWarrantyChangeDto {
+ @IsInt() @Min(1) @Max(2147483644) expectedVersion!:number;
+ @ValidateIf(o=>o.warrantyPolicyVersion!==undefined) @IsString() @MinLength(1) @MaxLength(40) warrantyPolicyVersion?:string;
+ @ValidateIf(o=>o.newWarrantyPolicy!==undefined) @IsObject() @ValidateNested() @Type(()=>NewWarrantyPolicyDto) newWarrantyPolicy?:NewWarrantyPolicyDto;
+ @IsString() @IsISO8601({strict:true,strictSeparator:true}) @MaxLength(40) effectiveAt!:string;
+ @IsString() @MinLength(5) @MaxLength(1000) reason!:string;
+}

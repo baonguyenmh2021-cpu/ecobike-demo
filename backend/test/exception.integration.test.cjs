@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 
 const assert = require('node:assert/strict');
@@ -159,7 +160,7 @@ test('HTTP Error Contract integration', async (t) => {
         configureHttpApp(app);
 
         // Use a free local port.
-        await app.listen(0, '127.0.0.1');
+        await listenHttp(app);
 
         const base = await app.getUrl();
 

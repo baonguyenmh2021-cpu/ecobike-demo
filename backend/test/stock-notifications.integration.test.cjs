@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
@@ -14,7 +15,7 @@ async function setup(){
   assert.match(process.env.DB_NAME??'',/^ecobike_test_codex_[a-z0-9_]+$/);
   assert.ok(['localhost','127.0.0.1'].includes(process.env.DB_HOST));
   assert.notEqual(process.env.INVENTORY_ALERT_WORKER_ENABLED,'true','Disable unscoped background scans in integration tests');
-  const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await app.listen(0,'127.0.0.1');
+  const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await listenHttp(app);
   const db=app.get(DatabaseService);assert.equal((await db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);
   const category=(await db.query('SELECT id FROM product_categories ORDER BY id LIMIT 1')).rows[0].id;
   const product=(await db.query("INSERT INTO products(sku,name,product_kind,category_id,list_price,status) VALUES ($1,'Stock notification fixture','ACCESSORY',$2,100,'ACTIVE') RETURNING id",[`UC29-${randomUUID()}`,category])).rows[0].id;

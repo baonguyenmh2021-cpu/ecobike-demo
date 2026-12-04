@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -14,7 +15,7 @@ if (!/^ecobike_test_codex_[a-z0-9_]+$/.test(process.env.DB_NAME ?? '') ||
 
 test('UC10 guest cart validates stock, CSRF, absolute retry, update and deletion', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const url = `http://127.0.0.1:${app.getHttpServer().address().port}/api/carts`;
   try {
@@ -71,7 +72,7 @@ test('UC10 guest cart validates stock, CSRF, absolute retry, update and deletion
 
 test('UC10 account cart belongs to its customer and uses session CSRF', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   const username = `cart_customer_${randomUUID().replaceAll('-', '').slice(0, 10)}`;

@@ -2,6 +2,7 @@
 
 ## Unreleased — 4 December 2026
 
+- UC26/UC55 ACTIVE warranty-only proposals, independent future decisions/application, cross-type overlap protection and old checkout policy preservation; schedule stored in original request/immutable audits without fabricated price history.
 - UC26/UC55 activation packages can propose a new immutable warranty version, published only on independent Owner approval with atomic audit/history rollback, version collision protection and publication proof at due application. Existing policies and old orders are preserved.
 - UC26/UC55 ACTIVE-SKU price proposals, independent Owner decisions and due-time PRICE_ONLY application without stopping sales or changing warranty/defaults/history of existing orders. Checkout now captures current policy_version on new items and binds it to opaque quotes; historical NULLs are preserved.
 - Catalogue home/list/detail prefer additive exact-price strings without breaking legacy numeric fields. Private reference-only image metadata no longer leaks into published-image fields; original metadata/assets are retained.

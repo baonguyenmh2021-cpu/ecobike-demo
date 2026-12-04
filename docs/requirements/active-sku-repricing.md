@@ -14,7 +14,7 @@ Image review is still mandatory for new-SKU activation. A price-only proposal do
 
 Checkout now snapshots the locked product's current warranty_policy_version in each newly created order item. The opaque quoteHash also binds policy versions; a price or policy change requires a fresh quote. Quote response fields remain unchanged. Old order/item rows and old NULL snapshots are never backfilled. Checkout and due pricing serialize on the product lock: the old quote either commits before repricing at its reviewed price or refuses afterward without a new order/hold. A new quote uses the effective current price.
 
-Scope still pending: standalone/ACTIVE warranty-only changes, broader changed-source/approved-schedule recovery, real image storage/content acceptance, remaining units/components/accessibility and complete UC11/UC26/UC55/WF06 acceptance. Do not mark VERIFIED from the implemented slice alone.
+Scope still pending: standalone policy administration, broader changed-source/approved-schedule recovery, real image storage/content acceptance, remaining units/components/accessibility and complete UC11/UC26/UC55/WF06 acceptance. Do not mark VERIFIED from the implemented slice alone.
 
 Public home/list/detail now prefer additive exact string price fields, retaining legacy numeric fields for compatibility. Reference:-marked image metadata stays private until an actual publication/storage workflow exists; activation does not transform it into an uploaded image. The catalogue uses its honest missing-image state rather than fetching an unuploaded reference as a product asset. Private package evidence remains unchanged.
 

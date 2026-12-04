@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -15,7 +16,7 @@ test('UC40/41 PostgreSQL ledger, concurrent retries, precision and overpayment r
   assert.ok(['127.0.0.1','localhost'].includes(process.env.DB_HOST));
   assert.deepEqual(Reflect.getMetadata(REQUIRED_PERMISSIONS, DebtsController.prototype.pay), ['UC41']);
   const app = await NestFactory.create(AppModule, {logger:false});
-  configureHttpApp(app); await app.listen(0,'127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const base=`http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   try {
     const db=app.get(DatabaseService), service=app.get(DebtsService);

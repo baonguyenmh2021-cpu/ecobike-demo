@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -20,7 +21,7 @@ test('UC11 locks the last item, holds once and replays the same checkout key', a
   process.env.CHECKOUT_TAX_RATE_PERCENT = '10';
   process.env.CHECKOUT_DELIVERY_FEE_VND = '20000';
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   const sku = `CHECKOUT_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
@@ -162,7 +163,7 @@ test('UC11 locks the last item, holds once and replays the same checkout key', a
 
 test('UC11 rejects an outdated price quote without creating a hold', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   const sku = `STALE_${randomUUID().replaceAll('-', '').slice(0, 12)}`;

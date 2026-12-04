@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -16,7 +17,7 @@ process.env.OTP_SECRET = 'test-only-order-tracking-secret-of-32-characters';
 
 test('UC13 guest order access requires an order-bound one-time email challenge', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api/orders`;
   const code = `ORD${randomUUID().replaceAll('-', '').slice(0, 12)}`;
@@ -80,7 +81,7 @@ test('UC13 guest order access requires an order-bound one-time email challenge',
 
 test('UC13 account tracking is restricted to the owning customer', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   const username = `tracking_other_${randomUUID().replaceAll('-', '').slice(0, 10)}`;

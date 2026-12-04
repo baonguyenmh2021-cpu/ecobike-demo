@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
@@ -11,7 +12,7 @@ const {configureHttpApp}=require('../dist/common/bootstrap/configure-http-app');
 async function setup(){
   assert.match(process.env.DB_NAME??'',/^ecobike_test_codex_[a-z0-9_]+$/);assert.ok(['127.0.0.1','localhost'].includes(process.env.DB_HOST));
   assert.notEqual(process.env.INVENTORY_ALERT_WORKER_ENABLED,'true');
-  const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await app.listen(0,'127.0.0.1');
+  const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await listenHttp(app);
   const db=app.get(DatabaseService),base=`http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   assert.equal((await db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);
   const prefix=`UC31-${randomUUID()}`;

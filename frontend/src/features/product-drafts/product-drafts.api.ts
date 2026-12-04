@@ -19,3 +19,5 @@ export const submitDraft=(id:string,input:ActivationProposal,csrf:string,key:str
 export const submitPriceProposal=(id:string,input:{expectedVersion:number;proposedPrice:string;effectiveAt:string;reason:string},csrf:string,key:string)=>requestJson<ProductDraft>(`/staff/products/${encodeURIComponent(id)}/price-proposals`,{method:'POST',headers:{'X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify(input)});
 
 export interface NewWarrantyPolicy {versionCode:string;vehicleMonths:number;batteryMonths:number|null;motorMonths:number|null;terms:string;maintenanceSchedule:string|null}
+
+export const submitWarrantyProposal=(id:string,input:{expectedVersion:number;effectiveAt:string;reason:string;warrantyPolicyVersion?:string;newWarrantyPolicy?:NewWarrantyPolicy},csrf:string,key:string)=>requestJson<ProductDraft>(`/staff/products/${encodeURIComponent(id)}/warranty-proposals`,{method:'POST',headers:{'X-CSRF-Token':csrf,'Idempotency-Key':key},body:JSON.stringify(input)});

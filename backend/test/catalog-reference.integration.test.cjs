@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 
 const assert = require('node:assert/strict');
@@ -15,7 +16,7 @@ if (!/^ecobike_test_codex_[a-z0-9_]+$/.test(process.env.DB_NAME ?? '') ||
 test('public reference APIs reflect PostgreSQL without exposing inactive brands', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
   configureHttpApp(app);
-  await app.listen(0, '127.0.0.1');
+  await listenHttp(app);
   try {
     const db = app.get(DatabaseService);
     const port = app.getHttpServer().address().port;

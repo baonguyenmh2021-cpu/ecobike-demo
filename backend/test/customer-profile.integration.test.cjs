@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
@@ -16,7 +17,7 @@ process.env.OTP_SECRET = 'test-only-otp-secret-of-at-least-32-characters';
 
 test('UC09 profile ownership, CSRF, name edit and verified email transition', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   const username = `profile_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
@@ -91,7 +92,7 @@ test('UC09 profile ownership, CSRF, name edit and verified email transition', as
 
 test('UC09 rejects a staff session without customer permission', async () => {
   const app = await NestFactory.create(AppModule, { logger: ['error'] });
-  configureHttpApp(app); await app.listen(0, '127.0.0.1');
+  configureHttpApp(app); await listenHttp(app);
   const db = app.get(DatabaseService);
   const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   const username = `staff_profile_${randomUUID().replaceAll('-', '').slice(0, 10)}`;

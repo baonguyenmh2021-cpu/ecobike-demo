@@ -10,4 +10,4 @@ Lock order: existing operation/employee → product → approval → advisory po
 
 The immutable warehouse audit proves proposed text/months/version/time. Due application also checks the published contents, original Owner and publication audit before assigning policy to SKU. Component defaults follow existing classification rules. Previously approved policies, unrelated products, old orders/items, customer warranties and stock/cash/budget/debt records are not rewritten. No policy edit/delete endpoint or retroactive migration.
 
-Existing-version bodies and old activation/PRICE_ONLY behavior remain supported. Warranty-only changes for already ACTIVE SKUs, standalone policy administration, customer-warranty registration and broader source/schedule recovery remain acceptance work. No new table, column, constraint, migration or seed.
+Existing-version bodies and old activation/PRICE_ONLY behavior remain supported. Standalone policy administration, customer-warranty registration and broader source/schedule recovery remain acceptance work. No new table, column, constraint, migration or seed.

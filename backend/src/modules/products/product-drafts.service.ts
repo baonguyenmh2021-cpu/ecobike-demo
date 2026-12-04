@@ -1,5 +1,5 @@
 import {BadRequestException,ConflictException,ForbiddenException,Injectable,NotFoundException} from '@nestjs/common';import {createHash} from 'node:crypto';import type {PoolClient} from 'pg';
-import {TransactionService} from '../../database/transaction.service';import {purchaseId} from '../procurement/procurement.service';import {SpecificationsService} from '../specifications/specifications.service';import {DraftImageDto,ProductDraftDto,UpdateProductDraftDto,SubmitProductDraftDto,SubmitPriceChangeDto} from './product-drafts.dto';
+import {TransactionService} from '../../database/transaction.service';import {purchaseId} from '../procurement/procurement.service';import {SpecificationsService} from '../specifications/specifications.service';import {DraftImageDto,ProductDraftDto,UpdateProductDraftDto,SubmitProductDraftDto,SubmitPriceChangeDto,SubmitWarrantyChangeDto} from './product-drafts.dto';
 import {ProductApprovalRequestsService} from '../approvals/product-approval-requests.service';
 import {WarrantyPoliciesService} from '../warranties/warranty-policies.service';
 import {isDeepStrictEqual} from 'node:util';
@@ -20,6 +20,10 @@ export class ProductDraftsService {
  }
  async priceVersion(c:PoolClient,id:string){await c.query('UPDATE products SET version=version+1 WHERE id=$1',[id]);}
  async applyPrice(c:PoolClient,id:string,price:string){await c.query('UPDATE products SET list_price=$2,version=version+1 WHERE id=$1',[id,price]);}
+ async applyWarranty(c:PoolClient,id:string,policy:{versionCode:string;vehicleMonths:number;batteryMonths:number|null;motorMonths:number|null}){
+  await c.query(`UPDATE products SET warranty_months=$2,battery_warranty_months=CASE WHEN EXISTS(SELECT 1 FROM electric_specs WHERE product_id=$1) THEN $3::int ELSE NULL END,warranty_policy_version=$4,version=version+1 WHERE id=$1`,[id,policy.vehicleMonths,policy.batteryMonths,policy.versionCode]);
+  await this.specs.applyMotorWarranty(c,id,policy.motorMonths);
+ }
  private async employee(c:PoolClient,actor:string,lock=false){if(!(await c.query(`SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' ${lock?'FOR SHARE':''}`,[actor])).rowCount)throw new ForbiddenException('Nhân viên không còn hoạt động.');}
  private async read<T>(actor:string,work:(c:PoolClient)=>Promise<T>){return this.tx.run(async c=>{await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');await this.employee(c,actor);return work(c)});}
  async policies(actor:string){return this.read(actor,async c=>({policies:(await c.query(`SELECT version_code AS "versionCode",vehicle_months AS "vehicleMonths",battery_months AS "batteryMonths",motor_months AS "motorMonths",terms,effective_at AS "effectiveAt" FROM warranty_policies WHERE approved_by IS NOT NULL ORDER BY effective_at DESC,version_code`)).rows}));}
@@ -111,6 +115,23 @@ export class ProductDraftsService {
    const policy=before.warrantyPolicyVersion?(await c.query(`SELECT version_code AS "versionCode",vehicle_months AS "vehicleMonths",battery_months AS "batteryMonths",motor_months AS "motorMonths",terms,maintenance_schedule AS "maintenanceSchedule",effective_at AS "effectiveAt" FROM warranty_policies WHERE version_code=$1 FOR SHARE`,[before.warrantyPolicyVersion])).rows[0]:null;
    if(before.warrantyPolicyVersion&&!policy)throw new ConflictException('Thiếu chính sách bảo hành hiện tại; cần đối soát.');
    await this.approvals.create(c,{id,actor,version:before.version+1,price,reason,type:'PRODUCT_PRICE_CHANGE',package:{mode:'PRICE_ONLY',technical:before,proposedPrice:price,effectiveAt:date.toISOString(),warrantyPolicy:policy}});
+   await this.priceVersion(c,id);return {...await this.load(c,id),before};
+  });
+ }
+ async submitWarranty(actor:string,id:string,input:SubmitWarrantyChangeDto,key:string){
+  if((input.warrantyPolicyVersion===undefined)===(input.newWarrantyPolicy===undefined))throw new BadRequestException('Chọn đúng một chính sách đã duyệt hoặc đề xuất phiên bản mới.');
+  const reason=input.reason.trim(),date=new Date(input.effectiveAt);
+  if(reason.length<5||/[\x00-\x1f\x7f]/.test(reason)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.test(input.effectiveAt)||!Number.isFinite(date.getTime()))throw new BadRequestException('Cần lý do và thời điểm có múi giờ hợp lệ.');
+  return this.operation(actor,key,{action:'SUBMIT_WARRANTY_CHANGE',id,...input,reason,effectiveAt:date.toISOString()},async c=>{
+   const before=await this.lockedSnapshot(c,id);
+   if(before.status!=='ACTIVE'||before.version!==input.expectedVersion)throw new ConflictException('Cần SKU đang bán và đúng phiên bản.');
+   await this.references(c,this.fields(before));
+   if(!(await c.query('SELECT 1 WHERE $1::timestamptz>clock_timestamp()',[date.toISOString()])).rowCount)throw new ConflictException('Thời điểm hiệu lực phải ở tương lai.');
+   if((await c.query('SELECT 1 FROM product_price_history WHERE product_id=$1 AND applied_at IS NULL',[id])).rowCount)throw new ConflictException('SKU đã có lịch giá chưa áp dụng.');
+   const policy=input.newWarrantyPolicy?this.policyVersions.freeze(input.newWarrantyPolicy,date.toISOString()):(await c.query(`SELECT version_code AS "versionCode",vehicle_months AS "vehicleMonths",battery_months AS "batteryMonths",motor_months AS "motorMonths",terms,maintenance_schedule AS "maintenanceSchedule",effective_at AS "effectiveAt" FROM warranty_policies WHERE version_code=$1 AND approved_by IS NOT NULL AND effective_at<=$2 FOR SHARE`,[input.warrantyPolicyVersion,date.toISOString()])).rows[0];
+   if(input.newWarrantyPolicy)await this.policyVersions.available(c,policy.versionCode);
+   if(!policy||policy.versionCode===before.warrantyPolicyVersion)throw new ConflictException('Cần phiên bản bảo hành khác, đã duyệt và có hiệu lực vào ngày đề xuất.');
+   await this.approvals.create(c,{id,actor,version:before.version+1,price:before.listPrice,reason,type:'PRODUCT_WARRANTY_CHANGE',package:{mode:'WARRANTY_ONLY',technical:before,proposedPrice:before.listPrice,effectiveAt:date.toISOString(),...(input.newWarrantyPolicy?{warrantyPolicySource:'PROPOSED'}:{}),warrantyPolicy:policy}});
    await this.priceVersion(c,id);return {...await this.load(c,id),before};
   });
  }

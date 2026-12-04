@@ -1,3 +1,4 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 
 const assert = require('node:assert/strict');
@@ -91,7 +92,7 @@ test(
     try {
       configureHttpApp(app);
 
-      await app.listen(0, '127.0.0.1');
+      await listenHttp(app);
 
       const baseUrl = await app.getUrl();
 

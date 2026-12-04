@@ -1,9 +1,10 @@
+const {listenHttp}=require('./helpers/listen-http.cjs');
 require('reflect-metadata');
 const assert=require('node:assert/strict'),{test}=require('node:test'),{randomUUID}=require('node:crypto');
 const {NestFactory}=require('@nestjs/core'),{AppModule}=require('../dist/app.module'),{DatabaseService}=require('../dist/database/database.service'),{configureHttpApp}=require('../dist/common/bootstrap/configure-http-app');
 test('UC32 links real UC28 issue to shipping, handles failure/retry and leaves COD/cash unchanged',async()=>{
   assert.match(process.env.DB_NAME??'',/^ecobike_test_codex_[a-z0-9_]+$/);assert.ok(['127.0.0.1','localhost'].includes(process.env.DB_HOST));
-  const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await app.listen(0,'127.0.0.1');
+  const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await listenHttp(app);
   const db=app.get(DatabaseService),base=`http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   try {
     assert.equal((await db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);
@@ -65,7 +66,7 @@ test('UC32 links real UC28 issue to shipping, handles failure/retry and leaves C
 
 test('UC32 inbound partial delivery preserves evidence and never receives stock',async()=>{
   assert.match(process.env.DB_NAME??'',/^ecobike_test_codex_[a-z0-9_]+$/);assert.ok(['127.0.0.1','localhost'].includes(process.env.DB_HOST));
-  const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await app.listen(0,'127.0.0.1');
+  const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await listenHttp(app);
   const db=app.get(DatabaseService),base=`http://127.0.0.1:${app.getHttpServer().address().port}/api`;
   try{
     assert.equal((await db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);
