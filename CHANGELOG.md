@@ -2,6 +2,7 @@
 
 ## Unreleased — 4 December 2026
 
+- UC53 adds permission-protected, read-only internal inventory reports with consistent snapshots, current physical/held/quarantine/available quantities, Vietnam-period movement aggregates, ledger diagnostics and native-ID serial/movement pagination. Management UI includes exact SKU/date filters, responsive tables and LOST/ALLOCATED exclusion. Adds actual workflow report reconciliation, timezone/HTTP/PG, component and real-browser checks; actual final gates are in handoff.
 - UC30 acceptance adds34 backend policy/DTO units,20 isolated React component tests, real multi-module stock-count workflow coverage and Chrome/axe audits. Management contrast/focus fixes preserve behavior; original application tests are retained through a shared guarded fixture. Full backend261/261 and five-width browser gates pass; WF10 inventory-report dependency remains explicit.
 
 - UC30 atomic independent Owner approve/apply, classified all-or-nothing stock adjustment, immutable surplus origin/QC/Accountant cost evidence, per-unit LOST/recovery and separate count-source QC. Real warehouse/Accountant/Owner screens, exact applied valuation, stock-ledger checks and UC14/UC28 lock coordination. Full UC/workflow acceptance remains pending.

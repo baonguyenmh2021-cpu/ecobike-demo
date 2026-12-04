@@ -54,3 +54,5 @@ Production-only dependency audit (`npm audit --omit=dev --json`) reports0 known 
 
 
 Post-integration: affected backend62/62 PASS (102065ms), component20/20 PASS (6.49s), no failures/skips/cancellations; same committed source0aba1ba as fresh full261/root build/current Chrome/axe gates. No app-source changes after those gates.
+
+Later UC53 batch closes the missing inventory-report dependency: the same implemented WF10 segment now reads actual reports after issue and reconciles all counters, alert threshold, signed period movements and ledger. See docs/testing/inventory-report.md and latest handoff for actual newer gates. Whole workflow acceptance remains distinct: explicit opening/SENT/held-reservation prerequisites do not certify initial hold/order creation/expiry or every alternative flow. Formal assistive-technology certification is still unclaimed.

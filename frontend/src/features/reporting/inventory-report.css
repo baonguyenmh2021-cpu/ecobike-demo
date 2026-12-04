@@ -1,0 +1,19 @@
+.inventory-report-filters { align-items: end; }
+.inventory-report-filters label { max-width: 100%; }
+.inventory-report-filters input { min-width: 0; max-width: 100%; }
+.inventory-report-filters button[type="button"] {
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid #aebfb1;
+  border-radius: 4px;
+  background: #fff;
+  color: #173d32;
+  font: inherit;
+  font-weight: 650;
+}
+.inventory-report-filters button[type="button"]:hover { background: #e8eee8; }
+@media (min-width: 621px) {
+  .inventory-report-stock-table { min-width: 960px; }
+  .inventory-report-stock-table th { overflow-wrap: normal; word-break: normal; }
+  .inventory-report-stock-table th:first-child { min-width: 200px; }
+}
