@@ -4,7 +4,7 @@ Status: design for the next implementation segment. Independent Owner decisions 
 
 ## Baseline compatibility
 
-Original schema uses varchar statuses for vehicle_units/stock_counts, with no closed vehicle-status enum. Existing unit constraint requires reserved_order_id exactly for RESERVED/ALLOCATED; LOST must have NULL reservation. Movement constraints require nonzero signed_qty and nonnegative known unit_cost, plus unique operation_key. Existing immutable audit JSON can retain original count classifications, QC/origin/cost confirmation and application/recovery evidence without new columns; this needs exact actor/source/version binding, not untrusted client flags. Reconfirm actual local test schema before first application tests. Preserve all57 tables and original history.
+Original schema uses varchar statuses for vehicle_units/stock_counts, with no closed vehicle-status enum. Existing unit constraint requires reserved_order_id exactly for RESERVED/ALLOCATED; LOST must have NULL reservation. Movement constraints require nonzero signed_qty and nonnegative known unit_cost, plus unique operation_key. Existing immutable audit JSON can retain original count classifications, QC/origin/cost confirmation and application/recovery evidence without new columns; this needs exact actor/source/version binding, not untrusted client flags. Guarded actual test-schema inspection confirmed these constraints/types; audit_logs.after_json is JSON (use explicit casts for JSONB-only operators). No schema mutation was performed. Preserve all57 tables and original history.
 
 ## Locks and atomicity
 
