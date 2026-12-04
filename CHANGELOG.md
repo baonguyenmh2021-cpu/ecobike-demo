@@ -2,6 +2,8 @@
 
 ## Unreleased — 4 December 2026
 
+- UC30 audit-backed inventory/serial snapshots, discrepancy drafts and frozen independent Owner submission; original serial evidence, stale-source protection and transactional retry/rollback tests. Owner decision/application remain pending.
+
 - UC55 safe independent rejection/recovery of expired, stale or malformed SUBMITTED proposals, preserving current SKU and immutable evidence; protected-source draft release and bigint pagination/latest-approval fixes.
 
 - UC26/UC55 ACTIVE warranty-only proposals, independent future decisions/application, cross-type overlap protection and old checkout policy preservation; schedule stored in original request/immutable audits without fabricated price history.

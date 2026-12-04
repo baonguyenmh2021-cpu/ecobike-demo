@@ -37,3 +37,5 @@
 
 - UC55 unapproved recovery rejects only SUBMITTED requests with both request/current-source versions and independent actor. Preserve current technical/price/policy data; release PENDING_APPROVAL activation to DRAFT only when no other pending/approved-unapplied request or unapplied price history needs protection. Never close APPROVED schedules or forge applied markers. Keep original malformed proof/audits and use safe diagnostic context; see docs/requirements/pricing-unapproved-recovery.md.
 - When transporting bigint IDs as text, qualify the native source column in ORDER BY before LIMIT/OFFSET or latest-row selection. A shadowing text alias can hide new requests and attach a wrong approval summary.
+
+- UC30: user chose independent Owner approval of every count. Warehouse only captures server snapshot, authors draft and submits frozen STOCK_COUNT/OWNER request; no inventory/serial/cost effects until a separately implemented approved adjustment. Preserve original aggregate/per-unit evidence and reject changed source/version. See docs/requirements/stock-counts-business-rules.md.

@@ -53,6 +53,9 @@ import ReceiptDetailPage from '../features/goods-receipts/ReceiptDetailPage';
 import ReceiptDebtPage from '../features/debts/ReceiptDebtPage';
 import SuppliersPage from '../features/suppliers/SuppliersPage';
 import SupplierDetailPage from '../features/suppliers/SupplierDetailPage';
+const StockCountsPage=lazy(()=>import('../features/stock-counts/StockCountsPage'));
+const NewStockCountPage=lazy(()=>import('../features/stock-counts/NewStockCountPage'));
+const StockCountDetailPage=lazy(()=>import('../features/stock-counts/StockCountDetailPage'));
 const PricingPage=lazy(()=>import('../features/pricing/PricingPage'));
 const PricingDetailPage=lazy(()=>import('../features/pricing/PricingDetailPage'));
 const ProductDraftsPage=lazy(()=>import('../features/product-drafts/ProductDraftsPage'));
@@ -87,6 +90,9 @@ export default function AppRouter() {
         <Route path="feedback/:id" element={<StaffFeedbackDetailPage />} />
         <Route path="orders" element={<StaffOrdersPage />} />
         <Route path="orders/:id" element={<StaffOrderDetailPage />} />
+        <Route path="stock-counts" element={<DraftScreen><StockCountsPage/></DraftScreen>} />
+        <Route path="stock-counts/new" element={<DraftScreen><NewStockCountPage/></DraftScreen>} />
+        <Route path="stock-counts/:id" element={<DraftScreen><StockCountDetailPage/></DraftScreen>} />
         <Route path="inventory/reservations" element={<InventoryReservationsPage />} />
         <Route path="inventory/alerts" element={<InventoryAlertsPage />} />
         <Route path="inventory/alerts/notifications" element={<StockNotificationsPage />} />
