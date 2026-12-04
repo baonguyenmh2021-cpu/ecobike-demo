@@ -51,3 +51,6 @@ Fresh final entire compiled backend/PostgreSQL regression **261/261 PASS (581543
 Dependency audit reports0 high/critical and3 moderate dev-tool findings in the preexisting unchanged Nest CLI11.0.24 -> glob13.0.6/minimatch10.2.6 chain. The suggested fix is a major CLI12 upgrade; it is recorded for separate tooling validation, not silently forced into this acceptance batch. No production vulnerability is inferred from dev-tool findings. See official [Vitest guide](https://vitest.dev/guide/), [Testing Library guidance](https://testing-library.com/docs/react-testing-library/intro/) and [Playwright accessibility guidance](https://playwright.dev/docs/accessibility-testing) for the tooling approach.
 
 Production-only dependency audit (`npm audit --omit=dev --json`) reports0 known vulnerabilities. All three moderate all-dependency findings are in the unchanged preexisting build-tool chain noted above. Guarded read-only test-schema inspection still reports57 public base tables. No migration/reseed/development mutation or immutable history cleanup was performed.
+
+
+Post-integration: affected backend62/62 PASS (102065ms), component20/20 PASS (6.49s), no failures/skips/cancellations; same committed source0aba1ba as fresh full261/root build/current Chrome/axe gates. No app-source changes after those gates.
