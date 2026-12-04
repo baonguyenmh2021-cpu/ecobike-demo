@@ -1,5 +1,5 @@
 const {randomUUID}=require('node:crypto');
-async function revenueFixture(db,actor){
+async function revenueFixture(db,actor,options={}){
  const name=(await db.query('SELECT current_database() name')).rows[0].name;
  if(!/^ecobike_test_codex_[a-z0-9_]+$/.test(name)||name!==process.env.DB_NAME||!['localhost','127.0.0.1'].includes(process.env.DB_HOST))throw Error('unsafe revenue fixture database');
  const key='REV-'+randomUUID(),product=(await db.query("SELECT id FROM products WHERE product_kind='ACCESSORY' ORDER BY id LIMIT 1")).rows[0].id;
@@ -12,15 +12,15 @@ async function revenueFixture(db,actor){
  }catch(e){await allocator.query('ROLLBACK');throw e;}finally{allocator.release();}
  const base=new Date(Date.UTC(2200,allocated,1)),year=base.getUTCFullYear(),month=String(base.getUTCMonth()+1).padStart(2,'0'),from=`${year}-${month}-01`,next=new Date(base);next.setUTCMonth(next.getUTCMonth()+1);const to=next.toISOString().slice(0,10);
  const instant=(day)=>`${year}-${month}-${String(day).padStart(2,'0')}T00:00:00Z`;
- async function order(channel,at,amount='100.00',placed=instant(2)){
-  const row=(await db.query(`INSERT INTO orders(code,channel,status,payment_status,receiver_name,subtotal,discount_amount,shipping_fee,tax_amount,total_amount,placed_at,fulfillment_method,delivered_at,completed_at)
+ async function order(channel,at,amount='100.00',placed=instant(2),lineDiscount='0',using=db){
+  const row=(await using.query(`INSERT INTO orders(code,channel,status,payment_status,receiver_name,subtotal,discount_amount,shipping_fee,tax_amount,total_amount,placed_at,fulfillment_method,delivered_at,completed_at)
    VALUES ($1,$2::text,CASE WHEN $2::text='POS' THEN 'COMPLETED' ELSE 'DELIVERED' END,'UNPAID','Private buyer must not leak',$3::numeric,10,7,9,$3::numeric+6,$4,'DELIVERY',CASE WHEN $2::text='ONLINE' THEN $5::timestamptz ELSE NULL END,CASE WHEN $2::text='POS' THEN $5::timestamptz ELSE NULL END) RETURNING id::text id,code`,[key.slice(0,8)+'-'+randomUUID(),channel,amount,placed,at])).rows[0];
-  row.item=(await db.query('INSERT INTO order_items(order_id,product_id,quantity,unit_price,discount_amount,tax_amount,sku_snapshot,name_snapshot,cogs_amount) VALUES ($1,$2,2,$3::numeric/2,0,9,$4,$4,123) RETURNING id::text id',[row.id,product,amount,key])).rows[0].id;return row;
+  row.item=(await using.query('INSERT INTO order_items(order_id,product_id,quantity,unit_price,discount_amount,tax_amount,sku_snapshot,name_snapshot,cogs_amount) VALUES ($1,$2,2,$3::numeric/2,$5,9,$4,$4,123) RETURNING id::text id',[row.id,product,amount,key,lineDiscount])).rows[0].id;return row;
  }
  const online=await order('ONLINE',instant(3)),pos=await order('POS',instant(4),'200.00');
  const unfulfilled=await order('ONLINE',null);await db.query("UPDATE orders SET status='HANDED_OVER' WHERE id=$1",[unfulfilled.id]);
- const returned=(await db.query(`INSERT INTO return_requests(code,order_id,order_item_id,request_type,requested_qty,approved_qty,status,qc_status,completed_at,net_return_amount,tax_return_amount)
-  VALUES ($1,$2,$3,'RETURN',1,1,'COMPLETED','PASSED',$4,20,2) RETURNING id::text id`,[key,online.id,online.item,instant(5)])).rows[0];
+ const returned=(await db.query(`INSERT INTO return_requests(code,order_id,order_item_id,request_type,requested_qty,approved_qty,status,qc_status,completed_at,net_return_amount,tax_return_amount,cogs_reversal_amount)
+  VALUES ($1,$2,$3,'RETURN',1,1,'COMPLETED','PASSED',$4,20,2,$5) RETURNING id::text id`,[key,online.id,online.item,instant(5),options.returnCost??null])).rows[0];
  async function cash(order,kind,at,amount){
   const source=kind==='IN'?'PAYMENT':'REFUND',table=kind==='IN'?'payments':'refunds';let id;
   if(kind==='IN')id=(await db.query("INSERT INTO payments(order_id,method,amount,status,idempotency_key,paid_at) VALUES ($1,'BANK_TRANSFER',$2,'SUCCESS',$3,$4) RETURNING id",[order.id,amount,key+randomUUID(),at])).rows[0].id;

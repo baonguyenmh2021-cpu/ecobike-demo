@@ -1,20 +1,28 @@
 import {Injectable} from '@nestjs/common';
+import type {PoolClient} from 'pg';
 import {DatabaseService} from '../../database/database.service';
 import type {RevenueReportQuery} from './revenue-report.query';
 
 // No current catalogue price, invoice join, customer fields or cost projection.
-const sources=`WITH bounds AS (
+export const revenueReportSources=`WITH bounds AS (
  SELECT $1::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AS lo,
  $2::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AS hi
+), view_sources AS MATERIALIZED (
+ SELECT order_id,channel,occurred_at,event_type,sum(net_revenue) AS amount,
+ sum(cogs) AS cost,count(*) AS lines,count(*) FILTER(WHERE cogs IS NULL) AS missing_cost
+ FROM v_revenue_events GROUP BY order_id,channel,occurred_at,event_type
 ), sale_sources AS MATERIALIZED (
  SELECT o.id,o.code,o.channel,o.placed_at,o.status,o.tax_amount,o.shipping_fee,
  CASE WHEN o.channel='POS' THEN o.completed_at ELSE o.delivered_at END AS at,
- s.gross-o.discount_amount AS amount,
+ CASE WHEN v.lines=s.n AND v.amount=s.gross-o.discount_amount THEN v.amount ELSE s.gross-o.discount_amount END AS amount,
+ (v.lines=s.n AND v.amount=s.gross-o.discount_amount) IS TRUE AS view_matches,
  (s.n>0 AND s.gross=o.subtotal AND s.gross>=o.discount_amount) AS valid
  FROM orders o LEFT JOIN LATERAL (
   SELECT count(*) AS n,sum(i.quantity::numeric*i.unit_price) AS gross
   FROM order_items i WHERE i.order_id=o.id
- ) s ON true WHERE ($3='ALL' OR o.channel=$3)
+ ) s ON true LEFT JOIN view_sources v ON v.order_id=o.id AND v.event_type='SALE'
+ AND v.occurred_at=CASE WHEN o.channel='POS' THEN o.completed_at ELSE o.delivered_at END
+ WHERE ($3='ALL' OR o.channel=$3)
 ), return_sources AS MATERIALIZED (
  SELECT r.id,s.id AS order_id,s.code,s.channel,r.completed_at AS at,
  r.net_return_amount AS amount,r.tax_return_amount AS tax,
@@ -51,11 +59,19 @@ export class RevenueReportService {
   constructor(private readonly db:DatabaseService) {}
   async read(q:RevenueReportQuery) {
     const client=await this.db.acquireClient();
-    const params=[q.from,q.to,q.channel];
     try {
       await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const report=await this.readOnClient(q,client);
+      await client.query('COMMIT');
+      return report;
+    } catch(error) {await client.query('ROLLBACK');throw error;} finally {client.release();}
+  }
+
+  // Internal composition only: caller owns the single read-only transaction.
+  async readOnClient(q:RevenueReportQuery,client:PoolClient) {
+    const params=[q.from,q.to,q.channel];
       const at=(await client.query('SELECT transaction_timestamp() AS at')).rows[0].at;
-      const summary=(await client.query(sources+`
+      const summary=(await client.query(revenueReportSources+`
        SELECT c.channel,
        COALESCE(sum(e.amount) FILTER(WHERE e.valid AND e.type='SALE'),0)::text AS sales,
        COALESCE(-sum(e.amount) FILTER(WHERE e.valid AND e.type='RETURN'),0)::text AS returns,
@@ -69,11 +85,11 @@ export class RevenueReportService {
        (SELECT count(*)::int FROM sale_sources s,bounds b WHERE s.channel=c.channel AND s.placed_at>=b.lo AND s.placed_at<b.hi) AS placed
        FROM (VALUES ('ONLINE'),('POS')) c(channel) LEFT JOIN in_period e ON e.channel=c.channel
        WHERE ($3='ALL' OR c.channel=$3) GROUP BY c.channel ORDER BY c.channel`,params)).rows;
-      const timing=(await client.query(sources+` SELECT
+      const timing=(await client.query(revenueReportSources+` SELECT
        (SELECT count(*)::int FROM sale_sources WHERE at IS NULL AND status IN ('DELIVERED','COMPLETED','RETURNED')) AS sales,
        (SELECT count(*)::int FROM return_sources WHERE at IS NULL) AS returns`,params)).rows[0];
-      const total=Number((await client.query(sources+' SELECT count(*) FROM in_period',params)).rows[0].count);
-      const posting=(await client.query(sources+` SELECT
+      const total=Number((await client.query(revenueReportSources+' SELECT count(*) FROM in_period',params)).rows[0].count);
+      const posting=(await client.query(revenueReportSources+` SELECT
        (SELECT count(*)::int FROM payments p JOIN sale_sources s ON s.id=p.order_id,bounds b
         WHERE p.status='SUCCESS' AND (p.paid_at IS NULL OR (p.paid_at>=b.lo AND p.paid_at<b.hi))
         AND NOT EXISTS(SELECT 1 FROM cash_transactions c WHERE c.source_type='PAYMENT' AND c.source_id=p.id AND c.status='POSTED')) AS payments,
@@ -83,13 +99,13 @@ export class RevenueReportService {
        (SELECT count(*)::int FROM cash_transactions c,bounds b WHERE c.status='POSTED' AND c.txn_date>=b.lo AND c.txn_date<b.hi
         AND ((c.source_type='PAYMENT' AND NOT EXISTS(SELECT 1 FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.id=c.source_id))
          OR (c.source_type='REFUND' AND NOT EXISTS(SELECT 1 FROM refunds r JOIN orders o ON o.id=r.order_id WHERE r.id=c.source_id)))) AS orphans`,params)).rows[0];
-      const entries=(await client.query(sources+` SELECT e.type,e.id::text AS id,e.order_id::text AS "orderId",e.code,e.channel,e.at,
+      const entries=(await client.query(revenueReportSources+` SELECT e.type,e.id::text AS id,e.order_id::text AS "orderId",e.code,e.channel,e.at,
        CASE WHEN e.valid THEN e.amount::text ELSE NULL END AS amount,
        CASE WHEN e.valid THEN e.tax::text ELSE NULL END AS vat,
        e.valid IS TRUE AS valid FROM in_period e ORDER BY e.at DESC,e.type,e.id DESC LIMIT 20 OFFSET $4`,[...params,(q.page-1)*20])).rows;
-      await client.query('COMMIT');
-      return {at,timezone:'Asia/Ho_Chi_Minh',...q,pageSize:20,total,summary,entries,timing,posting,
-        complete:summary.every(r=>r.issues===0)&&timing.sales===0&&timing.returns===0&&posting.payments===0&&posting.refunds===0&&posting.orphans===0};
-    } catch(error) {await client.query('ROLLBACK');throw error;} finally {client.release();}
+      const viewDiagnostics=(await client.query(revenueReportSources+` SELECT count(*)::int AS "mismatchedSales"
+       FROM sale_sources s,bounds b WHERE s.at>=b.lo AND s.at<b.hi AND NOT s.view_matches`,params)).rows[0];
+      return {at,timezone:'Asia/Ho_Chi_Minh',...q,pageSize:20,total,summary,entries,timing,posting,viewDiagnostics,
+        complete:viewDiagnostics.mismatchedSales===0&&summary.every(r=>r.issues===0)&&timing.sales===0&&timing.returns===0&&posting.payments===0&&posting.refunds===0&&posting.orphans===0};
   }
 }

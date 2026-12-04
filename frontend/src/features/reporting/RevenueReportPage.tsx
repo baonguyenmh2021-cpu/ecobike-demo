@@ -4,6 +4,7 @@ import {requestJson} from '../../services/http-client';
 import './inventory-report.css';
 export interface RevenueReport {
  at:string;from:string;to:string;channel:string;page:number;total:number;complete:boolean;
+ viewDiagnostics?:{mismatchedSales:number};
  timing:{sales:number;returns:number};posting:{payments:number;refunds:number;orphans:number};
  summary:{channel:string;sales:string;returns:string;net:string;vat:string;shipping:string;collected:string;refunded:string;delivered:number;placed:number;issues:number}[];
  entries:{type:string;id:string;orderId:string;code:string;channel:string;at:string;amount:string|null;vat:string|null;valid:boolean}[];
@@ -39,6 +40,7 @@ export default function RevenueReportPage(){
     <p>Các tổng dưới đây chỉ gồm nguồn hợp lệ. Không xem là tổng doanh thu cuối cùng khi còn nguồn chưa đối soát.</p>
     <p>Thiếu ngày ghi nhận (toàn kênh đã chọn, chưa phân kỳ): {data.timing.sales} đơn giao / {data.timing.returns} giảm trả.</p>
     <p>Khoản thành công thiếu bút toán tiền: {data.posting.payments} thu / {data.posting.refunds} hoàn. Báo cáo không tự ghi bù.</p>
+    {data.viewDiagnostics&&data.viewDiagnostics.mismatchedSales>0&&<p>{data.viewDiagnostics.mismatchedSales} sự kiện bán hàng cần đối chiếu giá trị lưu trong đơn.</p>}
     <p>Bút toán tiền trong kỳ chưa xác định được nguồn/kênh: {data.posting.orphans} (toàn cửa hàng).</p>
    </section>}
    <section className="management-section"><h2>Tổng hợp theo kênh</h2>

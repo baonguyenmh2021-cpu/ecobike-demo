@@ -2,6 +2,7 @@
 
 ## Unreleased — 4 December 2026
 
+- Partial UC44 existing-schema financial report adds protected COGS/return snapshots, same-client revenue composition, checked baseline view reuse, posted ledger and CURRENT_BALANCE debts. Captures approved DEC-REPORT01..05, exact provisional allocation policy and an unapplied persistence proposal. Expenses/operating profit remain null, full UC44/59/export acceptance pending.
 - UC52 adds private read-only revenue reporting by Vietnam period/channel, historical goods snapshots and commercial reductions, separate VAT/shipping/cash/refund/order counts, exact numeric strings, source-quality diagnostics and responsive Management UI. No financial posting or schema change.
 - UC53 adds permission-protected, read-only internal inventory reports with consistent snapshots, current physical/held/quarantine/available quantities, Vietnam-period movement aggregates, ledger diagnostics and native-ID serial/movement pagination. Management UI includes exact SKU/date filters, responsive tables and LOST/ALLOCATED exclusion. Adds actual workflow report reconciliation, timezone/HTTP/PG, component and real-browser checks; actual final gates are in handoff.
 - UC30 acceptance adds34 backend policy/DTO units,20 isolated React component tests, real multi-module stock-count workflow coverage and Chrome/axe audits. Management contrast/focus fixes preserve behavior; original application tests are retained through a shared guarded fixture. Full backend261/261 and five-width browser gates pass; WF10 inventory-report dependency remains explicit.
