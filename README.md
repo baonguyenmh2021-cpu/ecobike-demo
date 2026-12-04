@@ -4,7 +4,7 @@ Monorepo for the EcoBike retail and store management system. The tested foundati
 
 ## Requirements
 
-- Node.js 24 and npm 11
+- Node.js 24.15+ and npm 11 (including the component-test toolchain)
 - PostgreSQL (the supplied SQL targets PostgreSQL 18)
 
 Run commands from the repository root on Windows with `npm.cmd`.
@@ -86,3 +86,8 @@ UC55 also supports safe independent rejection of expired/stale/malformed SUBMITT
 UC30 warehouse stock counts now capture audit-backed server inventory/serial snapshots, save discrepancy drafts and submit a frozen request exclusively to independent Owner review. Current counters/units/cost/movements remain unchanged. Owner decisions are documented below; approved adjustment remains pending. See docs/api/stock-counts.md and docs/testing/stock-counts.md.
 
 UC30 Owner review/approve/reject is implemented at /management/stock-count-approvals with actual role/full-session/independence/proof/version checks. Warehouse sees the final decision/reason. Approval and rejection preserve inventory, serials, cost and movements; approved adjustment remains separate pending work. See docs/testing/stock-count-owner.md.
+
+
+## Stock-count acceptance checks
+
+After the root build, run `npm.cmd run test:components --workspace frontend` and `npm.cmd run test:components:types --workspace frontend`. Backend policy/DTO unit tests require only compiled code; PostgreSQL/browser tests require the guarded isolated database and disabled ordinary workers. See [UC30 acceptance evidence and commands](docs/testing/stock-count-acceptance.md). Automated axe/keyboard checks do not claim exhaustive screen-reader certification, and full WF10 still depends on UC53 inventory reporting.

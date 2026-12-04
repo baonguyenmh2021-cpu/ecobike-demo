@@ -18,3 +18,8 @@
 - GET screens show loading, empty and error states. Errors keep a route back or retry control.
 - Buttons represent available actions only. Cart and checkout controls will be added with their backend workflow; the current product detail explains the pending purchase path.
 - API authorization and business rules remain on the backend. UI visibility is not a permission check.
+
+
+## Management accessibility tokens
+
+Validated with actual Chrome/axe stock-count flows at five widths: brand subtitle/table headings use #4c6254 on light Management surfaces; section nav label uses #6e5e3d on #e9eee9. Management focus-visible uses a3px #765c30 outline with3px offset on links, buttons, inputs, selects and textareas. Keep text contrast at least4.5:1 at these small sizes; do not restore the old4.42/4.47 ratios or remove focus to match screenshots. See docs/testing/stock-count-acceptance.md for tested scope and limitations.

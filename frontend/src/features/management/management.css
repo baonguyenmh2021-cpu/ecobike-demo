@@ -1,8 +1,8 @@
 .management-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; background: #f6f7f3; color: #173d32; }
 .management-sidebar { display: flex; flex-direction: column; gap: 28px; min-width: 0; padding: 28px 22px; border-right: 1px solid #dce3dc; background: #e9eee9; }
 .management-sidebar .brand { white-space: nowrap; font-size: 1rem; }
-.management-sidebar .brand span { font-size: .62rem; }
-.management-nav-label { margin: 26px 0 0; color: #7b6b48; text-transform: uppercase; letter-spacing: .14em; font-size: .68rem; font-weight: 700; }
+.management-sidebar .brand span { font-size: .62rem; color: #4c6254; }
+.management-nav-label { margin: 26px 0 0; color: #6e5e3d; text-transform: uppercase; letter-spacing: .14em; font-size: .68rem; font-weight: 700; }
 .management-sidebar nav { display: grid; gap: 4px; }
 .management-sidebar nav a { padding: 11px 12px; border-radius: 4px; color: #36584d; text-decoration: none; font-weight: 650; }
 .management-sidebar nav a.active, .management-sidebar nav a:hover { background: #d7e2d9; color: #173d32; }
@@ -29,7 +29,7 @@
 .management-pagination button:disabled { opacity: .5; }
 .management-table-scroll { max-width: 100%; overflow-x: auto; border: 1px solid #d6ded7; background: #fff; }
 .management-table { width: 100%; min-width: 690px; border-collapse: collapse; text-align: left; }
-.management-table th { padding: 14px 18px; background: #edf1ec; color: #617267; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
+.management-table th { padding: 14px 18px; background: #edf1ec; color: #4c6254; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
 .management-table td { padding: 15px 18px; border-top: 1px solid #e2e8e2; font-size: .87rem; vertical-align: top; }
 .management-table tbody tr:hover { background: #f7f9f6; }
 .management-table td strong, .management-table td small { display: block; }
@@ -67,3 +67,5 @@
 .reconciliation-status.matched { border-color: #9fc7aa; background: #eff9f1; color: #245b33; }
 .reconciliation-status.mismatch { border-color: #e6b3ab; background: #fff3f1; color: #8b2e20; }
 @media (max-width: 620px) { .reconciliation-form { grid-template-columns: 1fr; } .reconciliation-form .primary-button { grid-column: auto; } .reconciliation-filters { margin-top: 16px; } }
+
+.management-layout :focus-visible{outline:3px solid #765c30;outline-offset:3px}

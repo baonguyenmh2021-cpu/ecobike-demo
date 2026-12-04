@@ -9,6 +9,7 @@ playwright-report/
 !.env.example
 *.log
 *.tsbuildinfo
+.cache/npm/
 .vscode/
 .idea/
 .DS_Store

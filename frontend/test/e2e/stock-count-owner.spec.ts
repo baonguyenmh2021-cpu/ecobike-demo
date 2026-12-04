@@ -1,3 +1,4 @@
+import {auditAccessibility} from './helpers/accessibility';
 import {expect,test,type APIRequestContext,type Page} from '@playwright/test';import {Pool} from 'pg';import {randomUUID} from 'node:crypto';
 async function fixture(request:APIRequestContext){
  const name=process.env.DB_NAME??'';expect(name).toMatch(/^ecobike_test_codex_[a-z0-9_]+$/);expect(['127.0.0.1','localhost']).toContain(process.env.DB_HOST);for(const key of ['INVENTORY_ALERT_WORKER_ENABLED','PRICING_WORKER_ENABLED','HOLD_SWEEP_ENABLED'])expect(process.env[key]).not.toBe('true');expect((await(await request.get('/api/health/database')).json()).database.database).toBe(name);
@@ -6,7 +7,7 @@ async function fixture(request:APIRequestContext){
  const stock=async()=>({inventories:(await db.query('SELECT * FROM inventories WHERE product_id=ANY($1::bigint[]) ORDER BY product_id',[products.map(p=>p.id)])).rows,units:(await db.query('SELECT * FROM vehicle_units WHERE product_id=ANY($1::bigint[]) ORDER BY id',[products.map(p=>p.id)])).rows,movements:(await db.query('SELECT * FROM stock_movements WHERE product_id=ANY($1::bigint[]) ORDER BY id',[products.map(p=>p.id)])).rows});return {db,products,prefix,stock};}catch(e){await db.end();throw e}
 }
 async function login(page:Page){expect((await page.request.post('/api/auth/login',{data:{identifier:'demo_warehouse',password:'Demo@1234'}})).status()).toBe(200)}
-async function widths(page:Page){for(const width of [390,768,1024,1440,1920]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true)}}
+async function widths(page:Page){for(const width of [390,768,1024,1440,1920]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);await auditAccessibility(page,width)}}
 async function pending(request:APIRequestContext,f:Awaited<ReturnType<typeof fixture>>){
  expect((await request.post('/api/auth/login',{data:{identifier:'demo_warehouse',password:'Demo@1234'}})).status()).toBe(200);const session=await(await request.get('/api/auth/me')).json();
  const post=async(path:string,data:unknown)=>{const r=await request.post('/api'+path,{headers:{'x-csrf-token':session.csrfToken,'idempotency-key':randomUUID()},data});expect(r.status()).toBe(201);return r.json()};

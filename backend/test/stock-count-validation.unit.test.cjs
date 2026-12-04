@@ -1,0 +1,13 @@
+require('reflect-metadata');
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {plainToInstance}=require('class-transformer'),{validateSync}=require('class-validator');
+const {CreateCountDto,ConfirmCountCostDto,CountRecoveryQcDto}=require('../dist/modules/stock-counts/stock-counts.dto');
+const errors=(type,value)=>validateSync(plainToInstance(type,value),{whitelist:true,forbidNonWhitelisted:true});
+const valid=()=>({snapshotId:'bc6ad481-357b-46ab-a68f-185a23e23ea8',items:[{productId:'11',expectedInventoryVersion:8,countedQty:3,actualReservedQty:1,actualQuarantineQty:1,frameNumbers:[],reason:'Actual observation'}]});
+test('UC30 DTO accepts explicit observed quantities without trusting system or approval fields',()=>{assert.deepEqual(errors(CreateCountDto,valid()),[]);const v=valid();v.items[0].systemQty=100;assert.ok(errors(CreateCountDto,v).length);const forged=valid();forged.approvedBy='7';assert.ok(errors(CreateCountDto,forged).length);});
+for(const value of [null,'1',-1,1.5,2147483648])test(`UC30 DTO rejects invalid observed reserved quantity ${JSON.stringify(value)}`,()=>{const v=valid();v.items[0].actualReservedQty=value;assert.ok(errors(CreateCountDto,v).length);});
+test('UC30 DTO validates every nested found-unit ID and proof instead of accepting a raw object',()=>{const v=valid();v.items[0].recoveredUnits=[{unitId:'0',proofUrl:'https://example.test/found',reason:'Verified frame'}];assert.ok(errors(CreateCountDto,v).length);v.items[0].recoveredUnits[0].unitId='81';assert.deepEqual(errors(CreateCountDto,v),[]);v.items[0].recoveredUnits[0].status='AVAILABLE';assert.ok(errors(CreateCountDto,v).length);});
+const cost=unitCost=>({expectedVersion:1,productId:'11',unitCost,proofUrl:'https://example.test/cost',reason:'Actual source document'});
+test('UC30 DTO preserves maximum exact decimal text and a genuinely documented zero',()=>{assert.deepEqual(errors(ConfirmCountCostDto,cost('9999999999999999.99')),[]);assert.deepEqual(errors(ConfirmCountCostDto,cost('0.00')),[]);});
+for(const value of [110,-1,'-1.00','1e3','110.001','10000000000000000.00','NaN'])test(`UC30 DTO refuses ambiguous or out-of-range cost ${JSON.stringify(value)}`,()=>{assert.ok(errors(ConfirmCountCostDto,cost(value)).length);});
+test('UC30 recovery QC accepts only actual outcomes with an explicit current version',()=>{const v={unitId:'81',expectedInventoryVersion:8,quality:'PENDING',proofUrl:'https://example.test/qc',reason:'Actual inspection'};assert.ok(errors(CountRecoveryQcDto,v).length);v.quality='REJECTED';assert.deepEqual(errors(CountRecoveryQcDto,v),[]);v.expectedInventoryVersion=0;assert.ok(errors(CountRecoveryQcDto,v).length);});

@@ -2,6 +2,8 @@
 
 ## Unreleased — 4 December 2026
 
+- UC30 acceptance adds34 backend policy/DTO units,20 isolated React component tests, real multi-module stock-count workflow coverage and Chrome/axe audits. Management contrast/focus fixes preserve behavior; original application tests are retained through a shared guarded fixture. Full backend261/261 and five-width browser gates pass; WF10 inventory-report dependency remains explicit.
+
 - UC30 atomic independent Owner approve/apply, classified all-or-nothing stock adjustment, immutable surplus origin/QC/Accountant cost evidence, per-unit LOST/recovery and separate count-source QC. Real warehouse/Accountant/Owner screens, exact applied valuation, stock-ledger checks and UC14/UC28 lock coordination. Full UC/workflow acceptance remains pending.
 
 - UC30 actual Owner review/approve/reject with full-session, independent actor, original-proof/current-source/version checks, atomic audit rollback and unchanged stock/cost; warehouse final decision visibility. This earlier decision-only segment preserves APPROVED as distinct from APPLIED.

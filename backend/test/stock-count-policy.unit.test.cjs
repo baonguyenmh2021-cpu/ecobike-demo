@@ -1,0 +1,45 @@
+// Policy unit tests: in-memory repository only, never instantiate an app or DB pool.
+require('reflect-metadata');
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {InventoryStockCountService}=require('../dist/modules/inventory/inventory-stock-count.service');
+function fixture(){
+ const snapshot={productId:'11',sku:'UNIT-SKU',name:'Policy fixture',kind:'ACCESSORY',systemQty:10,reservedQty:2,quarantineQty:1,inventoryVersion:7,units:[]};
+ const stock={product_id:'11',quantity_on_hand:10,reserved_quantity:2,quarantine_quantity:1,version:7,average_unit_cost:'50.00'};
+ const line={productId:'11',expectedInventoryVersion:7,countedQty:10,frameNumbers:[],reason:'',actualReservedQty:2,actualQuarantineQty:1};
+ const f={snapshot,stock,line,units:[],ledger:'10',activeOrder:false,lossProof:true,last:{movement_type:'COUNT_LOSS',source_type:'STOCK_COUNT',source_id:'21',cost:'50.00'},queries:[],notifications:0};
+ f.pack={snapshot:{snapshotId:'unit-snapshot',capturedAt:'2026-12-04T00:00:00.000Z',stocks:[snapshot]},items:[line]};
+ f.client={query:async(sql)=>{f.queries.push(sql);let rows;
+  if(sql.includes('FROM inventories i'))rows=[stock];
+  else if(sql.includes('FROM vehicle_units v'))rows=f.units;
+  else if(sql.includes('sum(signed_qty)'))rows=[{quantity:f.ledger}];
+  else if(sql.includes('FROM order_items'))rows=f.activeOrder?[{}]:[];
+  else if(sql.includes('FROM stock_movements'))rows=f.last?[f.last]:[];
+  else if(sql.includes('FROM audit_logs'))rows=f.lossProof?[{}]:[];
+  else throw Error('Unexpected repository operation in read-only policy preparation');
+  return {rows,rowCount:rows.length};}};
+ f.service=new InventoryStockCountService({sync:async()=>{f.notifications++}});
+ f.prepare=()=>f.service.prepare(f.client,f.pack);
+ f.surplus=()=>{line.countedQty=12;line.reason='Verified physical surplus';line.surplusEvidence={proofId:'proof',snapshotId:'unit-snapshot',productId:'11',surplusQty:2,origin:'RECONCILIATION',quality:'ACCEPTED',costSource:'MOVEMENT',sourceId:'12',unitCost:'110.00',proofUrl:'https://example.test/evidence',reason:'Verified source',checkerId:'3',checkedAt:'2026-12-04T00:00:00.000Z'}};
+ f.vehicle=()=>{snapshot.kind='VEHICLE';snapshot.systemQty=3;stock.quantity_on_hand=3;f.ledger='3';snapshot.reservedQty=stock.reserved_quantity=line.actualReservedQty=0;
+  f.units=[{id:'1',productId:'11',frameNumber:'FRAME-1',status:'AVAILABLE',reservedOrderId:null,actualCost:'50.00'},{id:'2',productId:'11',frameNumber:'FRAME-2',status:'AVAILABLE',reservedOrderId:null,actualCost:'50.00'},{id:'3',productId:'11',frameNumber:'FRAME-QC',status:'QC_PENDING',reservedOrderId:null,actualCost:'50.00'}];
+  snapshot.units=f.units.map(({actualCost,productId,...unit})=>({...unit}));line.countedQty=3;line.frameNumbers=f.units.map(u=>u.frameNumber);};
+ return f;
+}
+const codes=p=>p.issues.map(i=>i.code);
+test('UC30 policy: zero discrepancy prepares without stock, ledger or notification mutation',async()=>{const f=fixture(),before=structuredClone(f.stock),r=await f.prepare();assert.deepEqual(r.issues,[]);assert.equal(r.plans[0].delta,0);assert.deepEqual(f.stock,before);assert.equal(f.notifications,0);assert.ok(f.queries.every(q=>/^SELECT/.test(q)));});
+test('UC30 policy: legacy missing classifications cannot become an applicable adjustment',async()=>{const f=fixture();delete f.line.actualReservedQty;assert.ok(codes(await f.prepare()).includes('COUNT_CLASSIFICATION_REQUIRED'));});
+test('UC30 policy: protected classification discrepancy blocks even when total physical quantity matches',async()=>{const f=fixture();f.line.actualReservedQty=1;assert.ok(codes(await f.prepare()).includes('COUNT_PROTECTED_STOCK'));});
+test('UC30 policy: insufficient counted total cannot absorb held and quarantined stock',async()=>{const f=fixture();f.line.countedQty=2;assert.ok(codes(await f.prepare()).includes('COUNT_PROTECTED_STOCK'));});
+test('UC30 policy: stale inventory version refuses preparation rather than producing a partial plan',async()=>{const f=fixture();f.stock.version++;await assert.rejects(f.prepare(),/Snapshot/);});
+test('UC30 policy: matching counters cannot conceal an unbalanced stock ledger',async()=>{const f=fixture();f.ledger='9';assert.ok(codes(await f.prepare()).includes('COUNT_LEDGER_MISMATCH'));});
+test('UC30 policy: unknown cost on shortage is not converted to zero',async()=>{const f=fixture();f.stock.average_unit_cost=null;f.line.countedQty=9;assert.ok(codes(await f.prepare()).includes('COUNT_COST_REQUIRED'));});
+test('UC30 policy: documented zero cost is distinguishable from an unknown cost',async()=>{const f=fixture();f.stock.average_unit_cost='0.00';f.line.countedQty=9;assert.deepEqual(codes(await f.prepare()),[]);});
+for(const quality of ['PENDING','REJECTED'])test(`UC30 policy: ${quality} surplus remains ineligible despite known cost`,async()=>{const f=fixture();f.surplus();f.line.surplusEvidence.quality=quality;assert.ok(codes(await f.prepare()).includes('COUNT_QC_REQUIRED'));});
+test('UC30 policy: omitted receiving is routed to UC27 instead of double recognition',async()=>{const f=fixture();f.surplus();f.line.surplusEvidence.origin='OMITTED_RECEIPT';assert.ok(codes(await f.prepare()).includes('COUNT_USE_UC27'));});
+test('UC30 policy: surplus proof from another snapshot cannot authorize this count',async()=>{const f=fixture();f.surplus();f.line.surplusEvidence.snapshotId='other-snapshot';assert.ok(codes(await f.prepare()).includes('COUNT_ORIGIN_REQUIRED'));});
+test('UC30 policy: positive old sellable quantity requires a known old cost',async()=>{const f=fixture();f.surplus();f.stock.average_unit_cost=null;assert.ok(codes(await f.prepare()).includes('COUNT_COST_REQUIRED'));});
+test('UC30 policy: all-quarantined old stock does not invent a saleable old cost',async()=>{const f=fixture();f.surplus();f.snapshot.reservedQty=f.stock.reserved_quantity=f.line.actualReservedQty=0;f.snapshot.quarantineQty=f.stock.quarantine_quantity=f.line.actualQuarantineQty=10;f.stock.average_unit_cost=null;const r=await f.prepare();assert.deepEqual(r.issues,[]);assert.equal(r.plans[0].surplusCost,'110.00');});
+test('UC30 policy: accountant cost must bind the exact snapshot and quantity',async()=>{const f=fixture();f.surplus();f.line.surplusEvidence.costSource='ACCOUNTANT';f.line.surplusEvidence.unitCost=null;f.pack.surplusCosts=[{productId:'11',snapshotId:'unit-snapshot',surplusQty:1,unitCost:'110.00'}];assert.ok(codes(await f.prepare()).includes('COUNT_COST_REQUIRED'));f.pack.surplusCosts[0].surplusQty=2;assert.deepEqual(codes(await f.prepare()),[]);});
+test('UC30 policy: a reserved missing serial remains protected even when aggregate counts suffice',async()=>{const f=fixture();f.vehicle();f.units[1].status=f.snapshot.units[1].status='RESERVED';f.units[1].reservedOrderId=f.snapshot.units[1].reservedOrderId='51';f.snapshot.reservedQty=f.stock.reserved_quantity=f.line.actualReservedQty=1;f.line.countedQty=2;f.line.frameNumbers=['FRAME-1','FRAME-QC'];f.line.reason='Missing protected serial';f.line.lossProofUrl='https://example.test/loss';assert.ok(codes(await f.prepare()).includes('COUNT_PROTECTED_STOCK'));});
+test('UC30 policy: an available frame linked to an unresolved order cannot be marked LOST',async()=>{const f=fixture();f.vehicle();f.line.countedQty=2;f.line.frameNumbers=['FRAME-1','FRAME-QC'];f.line.reason='Verified missing frame';f.line.lossProofUrl='https://example.test/loss';f.activeOrder=true;assert.ok(codes(await f.prepare()).includes('COUNT_PROTECTED_STOCK'));});
+test('UC30 policy: found LOST requires original loss proof/cost and adds quarantine, never immediate availability',async()=>{const f=fixture();f.vehicle();const lost={id:'4',productId:'11',frameNumber:'FRAME-FOUND',status:'LOST',reservedOrderId:null,actualCost:'50.00'};f.units.push(lost);f.snapshot.recoverableUnits=[{...lost}];f.line.countedQty=4;f.line.frameNumbers.push(lost.frameNumber);f.line.recoveredUnits=[{unitId:'4',proofUrl:'https://example.test/found',reason:'Verified original frame'}];f.lossProof=false;assert.ok(codes(await f.prepare()).includes('COUNT_RECOVERY_PROOF_REQUIRED'));f.lossProof=true;f.last.cost='51.00';assert.ok(codes(await f.prepare()).includes('COUNT_RECOVERY_PROOF_REQUIRED'));f.last.cost='50.00';const r=await f.prepare();assert.deepEqual(r.issues,[]);assert.equal(r.plans[0].newQuarantine,2);assert.equal(r.plans[0].recovered[0].status,'LOST');assert.equal(f.notifications,0);});

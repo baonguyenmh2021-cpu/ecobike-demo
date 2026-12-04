@@ -1,5 +1,7 @@
 # WF10 inventory and stock count segment
 
+Current acceptance extension: `backend/test/wf10-stock-count.integration.test.cjs` links actual receipt/QC, stale refusal/recount, independent Owner application, real held-order issue and low-stock alert episodes with exact valuation/ledger checks. See [UC30 acceptance matrix](../testing/stock-count-acceptance.md). Original WF10 explicitly includes UC28–30 **and UC53**; the inventory report remains NOT_STARTED, so this evidence does not mark the whole workflow VERIFIED.
+
 Application extension: classified observations -> immutable surplus origin/QC proof -> optional actual Accountant confirmation on DRAFT -> frozen submission -> independent Owner approve-and-apply (or proven APPROVED then apply) -> all SKUs/serials/cost/movements/audit atomically APPLIED. Missing evidence, stale source or protected-stock conflict blocks the whole operation. LOST recovery reuses the original serial into physical+quarantine/QC_PENDING; separate count-source QC releases accepted units only. See [application contract](../api/stock-count-application.md) and [BR19/vehicle trace](../architecture/vehicle-stock-count-state.md). Full workflow acceptance remains IN_PROGRESS; older statements below describe earlier delivery segments.
 
 Status IN_PROGRESS. UC27 receiving/QC, UC28 issue and UC29 alerts already have their own evidence. This document records only the new UC30 count-authoring segment, not full workflow acceptance.
