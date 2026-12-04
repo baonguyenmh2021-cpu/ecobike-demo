@@ -179,7 +179,13 @@ export class StockCountsService {
   const reason=this.reason(input.reason),payload={action:approve?'APPROVE_AND_APPLY':'APPLY',id,...input,reason,...(approve?{decision:'APPROVED'}:{})};
   return this.operation(actor,key,payload,async c=>{
    const before=await this.load(c,id,true),r=await this.countRequest(c,id,true);
-   if(before.status==='APPLIED'){const pack=await this.submittedProof(c,before,r),applied=await this.applicationProof(c,before,r,pack);if(input.expectedRequestVersion!==r.version||input.expectedVersion!==(approve?r.version:applied.approvedVersion))throw new ConflictException('Phiên bản thử lại không khớp bằng chứng áp dụng.');return this.applicationResult(applied);}
+   if(before.status==='APPLIED'){
+    const pack=await this.submittedProof(c,before,r),applied=await this.applicationProof(c,before,r,pack);
+    if(input.expectedRequestVersion!==r.version||input.expectedVersion!==(approve?r.version:applied.approvedVersion))throw new ConflictException('Phiên bản thử lại không khớp bằng chứng áp dụng.');
+    // A new-key atomic retry must not become a conflicting latest decision audit.
+    if(approve&&(actor!==r.approverId||reason!==r.reason))throw new ConflictException('Phiếu đã áp dụng; chỉ thử lại đúng người duyệt và lý do quyết định gốc.');
+    return this.applicationResult(applied);
+   }
    if(before.version!==input.expectedVersion||r.version!==input.expectedRequestVersion||before.status!==(approve?'SUBMITTED':'APPROVED')||r.status!==(approve?'SUBMITTED':'APPROVED'))throw new ConflictException('Phiếu hoặc yêu cầu không còn đúng phiên bản/trạng thái.');
    if(approve&&(actor===before.createdBy||actor===r.requestedBy))throw new ForbiddenException('Không được tự duyệt và áp dụng phiếu của mình.');
    const pack=await this.submittedProof(c,before,r);
