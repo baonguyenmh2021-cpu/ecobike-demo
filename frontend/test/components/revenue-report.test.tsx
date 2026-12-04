@@ -1,0 +1,14 @@
+import {beforeEach,it,expect,vi} from 'vitest';
+import {render,screen,waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {MemoryRouter} from 'react-router-dom';
+import RevenueReportPage,{type RevenueReport} from '../../src/features/reporting/RevenueReportPage';
+import {requestJson} from '../../src/services/http-client';
+vi.mock('../../src/services/http-client',()=>({requestJson:vi.fn()}));
+const data:RevenueReport={at:'2026-12-04T00:00:00Z',from:'2026-11-01',to:'2026-12-01',channel:'ALL',page:1,total:1,complete:true,timing:{sales:0,returns:0},posting:{payments:0,refunds:0,orphans:0},summary:[{channel:'ONLINE',sales:'9999999999999999.99',returns:'20.00',net:'90.00',vat:'9.00',shipping:'7.00',collected:'106.00',refunded:'22.00',placed:2,delivered:1,issues:0}],entries:[{type:'SALE',id:'9',orderId:'8',code:'REV-TEST',channel:'ONLINE',at:'2026-11-02T00:00:00Z',amount:'100.00',vat:'9.00',valid:true}]};
+beforeEach(()=>vi.mocked(requestJson).mockResolvedValue(data));
+function mount(){render(<MemoryRouter><RevenueReportPage/></MemoryRouter>);}
+it('keeps exact monetary strings and separates net from receipts',async()=>{mount();await screen.findByText('9 999 999 999 999 999.99 VND');expect(screen.getByText('106.00 VND / 22.00 VND')).toBeTruthy();expect(screen.getByText('90.00 VND')).toBeTruthy();});
+it('applies channel once, keeps filters through failure and retries',async()=>{mount();await screen.findByText(/REV-TEST · ONLINE/);const u=userEvent.setup();vi.mocked(requestJson).mockRejectedValueOnce(new Error('Không có quyền'));await u.selectOptions(screen.getByLabelText('Kênh bán'),'POS');await u.click(screen.getByRole('button',{name:'Xem doanh thu'}));await screen.findByRole('alert');expect(requestJson).toHaveBeenCalledTimes(2);expect(vi.mocked(requestJson).mock.lastCall?.[0]).toContain('channel=POS');expect((screen.getByLabelText('Kênh bán') as HTMLSelectElement).value).toBe('POS');await u.click(screen.getByRole('button',{name:'Tải lại'}));await screen.findByText(/REV-TEST · ONLINE/);});
+it('shows incomplete sources and refuses to display their values as zero',async()=>{vi.mocked(requestJson).mockResolvedValue({...data,complete:false,timing:{sales:2,returns:1},posting:{payments:1,refunds:0,orphans:0},entries:[{...data.entries[0],valid:false,amount:null,vat:null}]});mount();await screen.findByRole('heading',{name:'Số liệu chưa đủ điều kiện chốt'});expect(screen.getByText('Cần đối soát · Nguồn chưa hợp lệ')).toBeTruthy();});
+it('represents loading, empty and period-preserving pages',async()=>{vi.mocked(requestJson).mockResolvedValue({...data,total:21,entries:[]});mount();await screen.findByText('Không có sự kiện phù hợp trong kỳ.');await userEvent.click(screen.getByRole('button',{name:'Trang sau'}));await waitFor(()=>expect(vi.mocked(requestJson).mock.lastCall?.[0]).toContain('page=2'));expect(vi.mocked(requestJson).mock.lastCall?.[0]).toContain('from=2026-11-01');});
