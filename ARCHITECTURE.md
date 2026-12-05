@@ -62,12 +62,20 @@ effect. See docs/api/employees.md and docs/workflows/wf16-employees-access.md.
 
 ## Account status ownership (UC62)
 
+UC60 creation composes users-owned identity insertion, employees-owned profile
+provisioning/revision audit, auth-owned temporary credentials and notifications-
+owned encrypted invitation on one caller transaction. Shared RBAC graph and
+active-Admin invariant locks precede identity registry and actor locks. No
+credential is returned or logged in audit packages. Role revision binds current
+graph generation; privileged direct creation fails closed pending its independent
+Owner approval workflow. See docs/api/staff-onboarding.md.
+
 UsersModule owns status transitions and immutable decision audits; auth owns
 session revocation on the same caller client. Actual concrete Admin/FULL/UC62
 revalidation follows operation/shared graph/global Admin-account/sorted user
 locks. The baseline has no account version column: revision binds safe current
 identity/role/status plus the latest native-ID-ordered decision marker. Independent
-Admin membership mutations in future UC60/61 must share the invariant lock order.
+Admin membership mutations in UC60/61 share this invariant lock order.
 Revocation uses actual execution time so a concurrent login created after BEGIN
 cannot violate the preserved revoked_at>=created_at constraint. Unlock creates
 no sessions and changes no employee/credential/role fields. See docs/api/account-status.md.

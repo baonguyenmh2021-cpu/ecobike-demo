@@ -1,0 +1,45 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
+const {setup}=require('./helpers/employee-fixture.cjs');
+const {notificationText}=require('../dist/modules/auth/otp-crypto');
+async function fixture(){const c=await setup();const admin=await c.login(await c.user('ADMIN'));const options=async()=>{const r=await c.request('/admin/staff-account-options',undefined,{actor:admin});assert.equal(r.status,200);return r.json();};const o=await options(),role=o.roles.find(r=>r.code==='SALES_STAFF');assert.ok(role?.eligible);const suffix=randomUUID().replaceAll('-','');return {...c,admin,options,input:{username:'staff_'+suffix,email:suffix+'@example.test',roleId:role.id,expectedRoleRevision:o.revision,employeeCode:'NV-'+suffix,department:'Sales',reason:'Create staff with approved business role'}};}
+test('UC60 atomic onboarding: encrypted outbox, profile, forced change and fresh full session',async()=>{const c=await fixture();try{
+ const key=randomUUID(),r=await c.request('/admin/users',c.input,{actor:c.admin,key});assert.equal(r.status,201);const result=await r.json();assert.equal(result.mustChangePassword,true);assert.equal(result.deliveryAtCreation,'QUEUED');assert.equal(result.role,'SALES_STAFF');assert.equal(r.headers.get('cache-control'),'private, no-store');
+ const user=(await c.db.query('SELECT email_verified_at,verified_at,status,must_change_password FROM users WHERE id=$1',[result.id])).rows[0];assert.equal(user.email_verified_at,null);assert.equal(user.verified_at,null);assert.equal(user.status,'ACTIVE');
+ const n=(await c.db.query('SELECT body,status FROM notifications WHERE id=$1 AND user_id=$2',[result.invitationId,result.id])).rows[0];assert.match(n.body,/^enc:v1:/);assert.equal(n.status,'PENDING');const secret=notificationText(n.body).split('\n')[1].split(': ')[1];assert.ok(secret?.length>=32,'Generated secret must have sufficient entropy');
+ assert.ok(!JSON.stringify(result).includes(secret));const audit=(await c.db.query("SELECT after_json FROM audit_logs WHERE action='STAFF_ACCOUNT_CREATED' AND entity_id=$1",[result.id])).rows;assert.equal(audit.length,1);assert.ok(!JSON.stringify(audit).includes(secret));assert.ok(!JSON.stringify(audit).includes(n.body));assert.ok(!JSON.stringify(audit).includes('password_hash'));
+ const employee=(await c.db.query('SELECT user_id::text AS uid,status FROM employees WHERE id=$1',[result.employeeId])).rows[0];assert.equal(employee.uid,result.id);assert.equal(employee.status,'ACTIVE');
+ const repeat=await c.request('/admin/users',c.input,{actor:c.admin,key});assert.equal(repeat.status,201);assert.deepEqual(await repeat.json(),result);
+ const changed=await c.request('/admin/users',{...c.input,reason:'Different business intent'},{actor:c.admin,key});assert.equal(changed.status,409);
+ const login=async password=>fetch(c.base+'/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identifier:c.input.username,password})});
+ const lr=await login(secret);assert.equal(lr.status,200);const cookie=lr.headers.get('set-cookie').split(';')[0];const limited=await(await fetch(c.base+'/auth/me',{headers:{cookie}})).json();assert.equal(limited.sessionScope,'PASSWORD_CHANGE_ONLY');assert.deepEqual(limited.permissions,['UC02','UC03']);assert.ok(new Date(limited.expiresAt)<=new Date(result.temporaryPasswordExpiresAt));
+ const denied=await c.request('/admin/staff-account-options',undefined,{actor:{cookie,...limited}});assert.equal(denied.status,403);
+ const password='ChangedStaff!234',change=await c.request('/auth/change-password',{currentPassword:secret,newPassword:password,confirmPassword:password},{actor:{cookie,...limited}});assert.equal(change.status,200);assert.equal((await fetch(c.base+'/auth/me',{headers:{cookie}})).status,401);assert.equal((await login(secret)).status,401);
+ const fresh=await login(password);assert.equal(fresh.status,200);const full=await(await fetch(c.base+'/auth/me',{headers:{cookie:fresh.headers.get('set-cookie').split(';')[0]}})).json();assert.equal(full.sessionScope,'FULL');const expected=(await c.db.query(`WITH RECURSIVE inherited(id) AS (SELECT $1::bigint UNION SELECT ri.parent_role_id FROM role_inheritance ri JOIN inherited i ON i.id=ri.role_id) SELECT DISTINCT p.code FROM inherited i JOIN role_permissions rp ON rp.role_id=i.id JOIN permissions p ON p.id=rp.permission_id ORDER BY p.code`,[c.input.roleId])).rows.map(r=>r.code);assert.deepEqual(full.permissions,expected);assert.ok(full.permissions.includes('UC20'));
+ }finally{await c.app.close();}});
+test('UC60 validation, CSRF, actual Admin authority, stale roles and privileged creation rejection',async()=>{const c=await fixture();try{
+ for(const actor of [c.actors.owner,c.actors.manager,c.actors.warehouse])assert.equal((await c.request('/admin/users',c.input,{actor})).status,403);
+ assert.equal((await c.request('/admin/users',c.input,{actor:c.admin,csrf:'wrong'})).status,403);
+ assert.equal((await c.request('/admin/users',{...c.input,temporaryPassword:'DoNotTrust!123'},{actor:c.admin})).status,400);
+ assert.equal((await c.request('/admin/users',{...c.input,expectedRoleRevision:'0'.repeat(64)},{actor:c.admin})).status,409);
+ const roles=(await c.options()).roles;for(const code of ['OWNER','ADMIN','CUSTOMER','ACCOUNT_USER']){const role=roles.find(r=>r.code===code);assert.ok(role);assert.equal(role.eligible,false);assert.equal((await c.request('/admin/users',{...c.input,roleId:role.id},{actor:c.admin})).status,['OWNER','ADMIN'].includes(code)?403:400);}
+ assert.equal((await c.db.query('SELECT count(*)::int AS n FROM users WHERE username=$1',[c.input.username])).rows[0].n,0);
+ }finally{await c.app.close();}});
+test('UC60 concurrent identical intents create once; competing identities cannot orphan rows',async()=>{const c=await fixture();try{
+ const key=randomUUID(),responses=await Promise.all([c.request('/admin/users',c.input,{actor:c.admin,key}),c.request('/admin/users',c.input,{actor:c.admin,key})]);assert.deepEqual(responses.map(r=>r.status),[201,201]);assert.deepEqual(await responses[0].json(),await responses[1].json());
+ const conflict=await c.request('/admin/users',{...c.input,username:c.input.username.toUpperCase(),employeeCode:c.input.employeeCode+'X'},{actor:c.admin});assert.equal(conflict.status,409);
+ assert.equal((await c.db.query('SELECT count(*)::int AS n FROM users WHERE lower(username)=lower($1)',[c.input.username])).rows[0].n,1);assert.equal((await c.db.query('SELECT count(*)::int AS n FROM employees WHERE employee_code=$1',[c.input.employeeCode+'X'])).rows[0].n,0);
+ }finally{await c.app.close();}});
+test('UC60 rejects absent/invalid credential policy and encryption without partial writes',async()=>{const c=await fixture();let old,secret;try{
+ await c.guard();old=(await c.db.query("SELECT setting_value FROM system_settings WHERE setting_key='TEMP_PASSWORD_HOURS'")).rows[0].setting_value;
+ await c.db.query("UPDATE system_settings SET setting_value='invalid' WHERE setting_key='TEMP_PASSWORD_HOURS'");assert.equal((await c.request('/admin/users',c.input,{actor:c.admin})).status,409);
+ await c.guard();await c.db.query("UPDATE system_settings SET setting_value=$1 WHERE setting_key='TEMP_PASSWORD_HOURS'",[old]);secret=process.env.OTP_SECRET;process.env.OTP_SECRET='short';assert.equal((await c.request('/admin/users',c.input,{actor:c.admin})).status,503);
+ assert.equal((await c.db.query('SELECT count(*)::int AS n FROM users WHERE username=$1',[c.input.username])).rows[0].n,0);
+ }finally{if(secret!==undefined)process.env.OTP_SECRET=secret;if(old!==undefined){await c.guard();await c.db.query("UPDATE system_settings SET setting_value=$1 WHERE setting_key='TEMP_PASSWORD_HOURS'",[old]);}await c.app.close();}});
+test('UC60 failure after outbox insertion rolls back user, employee, invitation and all creation audits',async()=>{const c=await fixture();const {NotificationsService}=require('../dist/modules/notifications/notifications.service'),notifications=c.app.get(NotificationsService),original=notifications.enqueueStaffInvitationOnClient;try{
+ notifications.enqueueStaffInvitationOnClient=async function(...args){await original.apply(this,args);throw new Error('Controlled outbox failure');};
+ const response=await c.request('/admin/users',c.input,{actor:c.admin});assert.equal(response.status,500);
+ assert.equal((await c.db.query('SELECT count(*)::int AS n FROM users WHERE username=$1',[c.input.username])).rows[0].n,0);
+ assert.equal((await c.db.query('SELECT count(*)::int AS n FROM employees WHERE employee_code=$1',[c.input.employeeCode])).rows[0].n,0);
+ assert.equal((await c.db.query('SELECT count(*)::int AS n FROM notifications WHERE recipient=$1',[c.input.email])).rows[0].n,0);
+ assert.equal((await c.db.query("SELECT count(*)::int AS n FROM audit_logs WHERE action='STAFF_ACCOUNT_CREATED' AND after_json->'payload'->>'username'=$1",[c.input.username])).rows[0].n,0);
+ }finally{notifications.enqueueStaffInvitationOnClient=original;await c.app.close();}});

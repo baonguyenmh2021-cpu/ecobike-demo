@@ -37,7 +37,8 @@ export class ChangePasswordService {
 
     const outcome = await this.transaction.run(async (client) => {
       const user = await this.repository.lockUser(client, session.user_id);
-      if (!user || !await this.repository.findSession(hash, client)) {
+      if (!user || !await this.repository.findSession(hash, client, true) ||
+        user.must_change_password && (!user.temporary_password_expires_at || user.temporary_password_expires_at <= new Date())) {
         throw new UnauthorizedException('Phiên không hợp lệ.');
       }
       if (user.password_hash !== candidate.password_hash) {

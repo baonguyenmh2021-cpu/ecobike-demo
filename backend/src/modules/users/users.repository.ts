@@ -7,6 +7,12 @@ const accountColumns = 'u.id::text AS id,u.username,u.role_id::text AS "roleId",
 
 @Injectable()
 export class UsersRepository {
+  async staffCreation(c:PoolClient,key:string){return(await c.query("SELECT a.after_json FROM audit_logs a WHERE a.entity='users' AND a.action='STAFF_ACCOUNT_CREATED' AND a.after_json->>'operationKey'=$1 ORDER BY a.id DESC LIMIT 1",[key])).rows[0]?.after_json;}
+  async staffIdentityExists(c:PoolClient,p:{username:string;email:string;employeeCode:string}){return(await c.query("SELECT EXISTS(SELECT 1 FROM users WHERE lower(username)=lower($1) OR lower(email)=lower($2)) OR EXISTS(SELECT 1 FROM employees WHERE employee_code=$3) AS used",[p.username,p.email,p.employeeCode])).rows[0].used as boolean;}
+  async insertStaff(c:PoolClient,p:{username:string;email:string;roleId:string},credential:{passwordHash:string;expiresAt:Date}){
+    return(await c.query(`INSERT INTO users(username,email,role_id,status,password_hash,must_change_password,temporary_password_expires_at) VALUES($1,$2,$3,'ACTIVE',$4,true,$5) RETURNING id::text AS id,username,role_id::text AS "roleId",status,must_change_password AS "mustChangePassword"`,[p.username,p.email,p.roleId,credential.passwordHash,credential.expiresAt])).rows[0];
+  }
+  async auditStaffCreation(c:PoolClient,actor:string,id:string,after:unknown){await c.query("INSERT INTO audit_logs(user_id,action,entity,entity_id,after_json) VALUES($1,'STAFF_ACCOUNT_CREATED','users',$2,$3::jsonb)",[actor,id,JSON.stringify(after)]);}
   async rbacActor(c:PoolClient,id:string){
     return (await c.query(`SELECT u.id::text AS id,u.role_id::text AS "roleId",r.code AS role,r.is_abstract AS "isAbstract",u.status,u.must_change_password AS "mustChangePassword" FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=$1`,[id])).rows[0];
   }

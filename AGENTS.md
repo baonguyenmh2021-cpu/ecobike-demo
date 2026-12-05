@@ -1,5 +1,7 @@
 # EcoBike working instructions
 
+- UC60 user decision: actual Owner independently approves Owner/Admin account creation before activation. Admin may directly create ordinary staff; current direct route refuses privileged/aliased authority until that separate workflow is implemented. Never ask the settled policy again or bypass it with client flags. Read docs/requirements/staff-onboarding-policy.md. Credentials are server-generated, expiry-configured and encrypted in the outbox on the user/employee/audit caller transaction; no password/hash/ciphertext in API/audit. QUEUED is not SMTP delivery or email verification. Limited sessions cannot outlive temporary credentials; password change rechecks live expiry under the user lock.
+
 ## Recover context
 
 - Read the latest checkpoint in `docs/handoff/fullstack-progress.md` and the relevant row of `docs/handoff/uc-tracker.csv` before continuing. Historical checkpoints describe earlier states; use the newest evidence.

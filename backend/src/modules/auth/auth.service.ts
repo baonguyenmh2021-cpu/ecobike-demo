@@ -63,7 +63,8 @@ export class AuthService {
       const minutes = sessionScope === 'FULL'
         ? settings.SESSION_ABSOLUTE_HOURS * 60
         : settings.LIMITED_SESSION_MINUTES;
-      const expiresAt = new Date(Date.now() + minutes * 60_000);
+      const expiresAt = new Date(Math.min(Date.now() + minutes * 60_000,
+        user.must_change_password ? user.temporary_password_expires_at!.getTime() : Infinity));
       await this.repository.resetFailedAttempts(client, user.id);
       await this.repository.createSession(client, user.id, tokenHash, sessionScope, expiresAt);
       await this.repository.audit(client, user.id, 'LOGIN_SUCCESS');

@@ -112,8 +112,8 @@ LOCKED accounts, with reason, explicit confirmation, revision and atomic audit.
 Locking revokes existing sessions; unlocking requires a fresh login and preserves
 employment, password and role. Pending verification, self-lock and last-Admin
 protection are enforced by the API. See [contract](docs/api/account-status.md)
-and [verification](docs/testing/account-status.md). UC60/61/63/64 and complete
-WF16 acceptance remain separate work.
+and [verification](docs/testing/account-status.md). The following sections describe
+UC60/61/64 delivery; privileged UC60, UC63 and complete WF16 acceptance remain.
 
 UC64 `/management/audit-logs` provides Admin-only read-only audit metadata with
 exact actor/action/entity/ID/date filters and paging. Raw before/after payloads,
@@ -123,3 +123,12 @@ See [contract](docs/api/audit-reader.md), [policy](docs/requirements/audit-reade
 and [verification](docs/testing/audit-reader.md).
 
 UC61 configuration review: actual Admin with FULL/UC61 opens `/management/rbac` from Account or Management to inspect direct/inherited grant sources, select roles and filter permissions. `GET /api/admin/rbac` is private and read-only. Approved graph changes now use `/management/rbac-changes`; Owner requires an explicitly granted UC61 permission (never auto-granted). See docs/api/rbac-workflow.md; see docs/api/rbac-review.md and docs/testing/rbac-review.md.
+
+UC60 ordinary onboarding: actual Admin/FULL/UC60 opens `/management/users/new`
+to create an operational staff account and working profile atomically. Server
+generates expiring temporary credentials in an encrypted email outbox. First
+login permits only password change, followed by fresh login. Queueing is not
+confirmed mail delivery. Independent Owner approval for Owner/Admin creation
+is settled policy and remains to implement; direct privileged creation is refused.
+See [contract](docs/api/staff-onboarding.md) and
+[evidence/remaining acceptance](docs/testing/staff-onboarding.md).

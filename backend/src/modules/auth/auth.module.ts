@@ -12,13 +12,14 @@ import { PasswordRecoveryService } from './password-recovery.service';
 import { RbacService } from '../rbac/rbac.service';
 import { SessionGuard } from './session.guard';
 import { PermissionGuard } from './permission.guard';
+import {StaffCredentialsService} from './staff-credentials.service';
 
 @Module({
   imports: [DatabaseModule, NotificationsModule],
   controllers: [AuthController],
   providers: [AuthRepository, AuthService, PasswordHashService, SessionService,
     ChangePasswordService, RegistrationService, PasswordRecoveryService, RbacService,
-    SessionGuard, PermissionGuard],
-  exports: [SessionService, SessionGuard, PermissionGuard],
+    SessionGuard, PermissionGuard,StaffCredentialsService],
+  exports: [SessionService, SessionGuard, PermissionGuard,StaffCredentialsService,RbacService],
 })
 export class AuthModule {}

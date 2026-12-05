@@ -62,6 +62,8 @@ export default function AccountPage() {
           <p><span>Kho</span><Link to="/management/inventory/reservations">Xuất hàng đã giữ</Link></p>}
         {session.permissions.includes('UC12') &&
           <p><span>Kế toán</span><Link to="/management/payments">Đối chiếu chuyển khoản</Link></p>}
+        {session.sessionScope === 'FULL' && session.permissions.includes('UC60') &&
+          <p><span>Nhân sự mới</span><Link to="/management/users/new">Tạo tài khoản nhân sự</Link></p>}
         {session.sessionScope === 'FULL' && session.permissions.includes('UC62') &&
           <p><span>Quản trị</span><Link to="/management/users">Quản lý trạng thái tài khoản</Link></p>}
         {session.sessionScope === 'FULL' && session.permissions.includes('UC61') &&

@@ -11,6 +11,13 @@ const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('h
 @Injectable()
 export class EmployeesService{
  constructor(private readonly tx:TransactionService,private readonly sessions:SessionService){}
+ async provisionForStaffOnClient(c:PoolClient,actor:string,token:string|null,userId:string,input:{employeeCode:string;department:string},operationKey:string){
+  await this.sessions.requirePermissionOnClient(c,token,actor,'UC60');
+  if(!(await c.query("SELECT u.id FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=$1 AND u.status='ACTIVE' AND r.code='ADMIN' AND NOT r.is_abstract",[actor])).rowCount)throw new ForbiddenException('Cần Admin có quyền tạo nhân sự.');
+  const fields=this.fields({...input,status:'ACTIVE'}),saved=(await c.query<Employee>(`INSERT INTO employees AS e(user_id,employee_code,department,status) VALUES($1,$2,$3,'ACTIVE') RETURNING ${projection}`,[userId,fields.employeeCode,fields.department||null])).rows[0];
+  const payload={sourceUseCase:'UC60',userId,...fields},result={...saved,revision:hash({row:saved,key:operationKey})};
+  await c.query("INSERT INTO audit_logs(user_id,action,entity,entity_id,after_json) VALUES($1,'EMPLOYEE_OPERATION','employees',$2,$3::jsonb)",[actor,saved.id,JSON.stringify({operationKey,fingerprint:hash({actor,payload}),payload,result})]);return result;
+ }
  private async authorize(client:PoolClient,actor:string,token:string|null){
   await this.sessions.requirePermissionOnClient(client,token,actor,'UC46');
   if(!(await client.query("SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE'",[actor])).rowCount)throw new ForbiddenException('Nhân viên thực hiện không còn hoạt động.');
