@@ -36,3 +36,12 @@ stopped. Complete compiled sequential backend465/465 PASS2613436.6386ms,
 0fail/skip/cancel/todo (uc60-privileged-regression-full.log). All actual test
 files discovered; no helper-load pseudo-tests. No backend rebuild or browser
 mutation suite overlapped the run. Post-integration gate is in handoff/tracker.
+
+Canonical integration: source745c43eae86626c402aa993bed863af64cf13692 and
+feature evidence381e600 fast-forward integrated fromccd6da8. Compiled sequential
+post-integration123/123 PASS312158.8986ms,0fail/skip/cancel/todo,
+uc60-privileged-post-integration.log. No application changes or rebuild since
+full465/browser5 gates. Test DB/current_database/57 tables reconfirmed, workers
+false, no concurrent mutation browser suite. Fresh PR create returned403 Resource
+not accessible by integration; normal Git feature push succeeded. No fake PR,
+external email delivery, formal screen-reader or full WF16 acceptance claim.

@@ -113,7 +113,7 @@ Locking revokes existing sessions; unlocking requires a fresh login and preserve
 employment, password and role. Pending verification, self-lock and last-Admin
 protection are enforced by the API. See [contract](docs/api/account-status.md)
 and [verification](docs/testing/account-status.md). The following sections describe
-UC60/61/64 delivery; privileged UC60, UC63 and complete WF16 acceptance remain.
+UC60/61/64 delivery; genuine UC60 email delivery, UC63 and complete WF16 acceptance remain.
 
 UC64 `/management/audit-logs` provides Admin-only read-only audit metadata with
 exact actor/action/entity/ID/date filters and paging. Raw before/after payloads,
