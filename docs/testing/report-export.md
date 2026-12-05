@@ -77,6 +77,11 @@ role denial and console/network checks retained; no timeout/assertion weakening.
 No PDF/UA or formal assistive-technology certification claim.
 
 Guarded read-only schema check57 base tables/0 proposed expense tables; owned
-ports3015/5185 verified closed. Post-integration gate remains to append from its
-actual outcome. Full UC45 expense-dependent acceptance/WF15/64-UC acceptance
-remain IN_PROGRESS; these tested existing-schema segments are not VERIFIED.
+ports3015/5185 verified closed. Canonical integration post-gate **24/24 PASS**
+(30584.3764ms),0fail/skip/cancel/todo (`uc45-post-integration.log`), same compiled
+source, no backend rebuild during tests. Sourcebdada8af42ff3ef6724426a0f66ae668139e5dac
+plus feature checkpoint843c606 fast-forward integrated and pushed to
+codex/fullstack-integration. Feature push also succeeded. Draft PR creation
+returned connector403 Resource not accessible by integration; no PR URL invented.
+Full UC45 expense-dependent acceptance/WF15/64-UC acceptance remain IN_PROGRESS;
+these tested existing-schema segments are not VERIFIED.
