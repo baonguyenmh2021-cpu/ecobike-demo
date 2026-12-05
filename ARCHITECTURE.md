@@ -83,3 +83,7 @@ metadata out of responses, while retaining redacted row IDs/time/actor/target.
 Filtering is exact and parameterized; order uses native audit time/ID columns.
 This preserves57-table history and prevents an audit privilege from bypassing
 financial-read permission. See docs/api/audit-reader.md.
+
+### UC61 configuration review boundary
+
+RbacReviewModule composes auth same-client live permission checks and the users-owned concrete Admin proof inside a single repeatable-read/read-only transaction. It reads only roles/permissions/role_inheritance/role_permissions and derives finite transitive grant-source closure and cycle diagnostics. Runtime RbacService is unchanged. No user/session/audit mutation or configuration repair occurs; future graph writes must retain the exclusive shared graph contract and independent approved intent.

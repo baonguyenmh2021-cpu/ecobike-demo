@@ -35,3 +35,5 @@
 - Added PostgreSQL/HTTP, specification unit and real Chrome coverage; actual gate results and code SHAs are recorded in the handoff. Complete UC26/UC55 acceptance remains pending.
 
 Earlier implementation history remains in [full-stack checkpoints](docs/handoff/fullstack-progress.md) and Git history.
+
+- UC61 read segment: protected Admin configuration snapshot and Management role/source review with exact IDs, local filtering and explicit legacy-cycle diagnostics; no graph mutation or full-UC61 acceptance claim.

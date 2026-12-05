@@ -64,6 +64,8 @@ export default function AccountPage() {
           <p><span>Kế toán</span><Link to="/management/payments">Đối chiếu chuyển khoản</Link></p>}
         {session.sessionScope === 'FULL' && session.permissions.includes('UC62') &&
           <p><span>Quản trị</span><Link to="/management/users">Quản lý trạng thái tài khoản</Link></p>}
+        {session.sessionScope === 'FULL' && session.permissions.includes('UC61') &&
+          <p><span>Phân quyền</span><Link to="/management/rbac">Tra cứu vai trò và quyền</Link></p>}
         {session.sessionScope === 'FULL' && session.permissions.includes('UC64') &&
           <p><span>Nhật ký</span><Link to="/management/audit-logs">Xem nhật ký hệ thống</Link></p>}
         {session.sessionScope === 'PASSWORD_CHANGE_ONLY' &&

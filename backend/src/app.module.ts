@@ -25,6 +25,7 @@ import { ProcurementModule } from './modules/procurement/procurement.module';
 import { GoodsReceiptsModule } from './modules/goods-receipts/goods-receipts.module';
 import { SuppliersModule } from './modules/suppliers/suppliers.module';
 import {PricingModule} from './modules/pricing/pricing.module';
+import {RbacReviewModule} from './modules/rbac/rbac-review.module';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import {PricingModule} from './modules/pricing/pricing.module';
     EmployeesModule,
     UsersModule,
     AuditModule,
+    RbacReviewModule,
   ],
 })
 export class AppModule {}

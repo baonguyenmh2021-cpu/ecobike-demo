@@ -30,3 +30,9 @@ No schema addition is proposed by
 these slices. Whole-workflow acceptance must also compose the implemented UC62
 segment. See docs/api/employees.md and docs/testing/employees.md for profile
 gates; profile/account-status tests are not acceptance of this whole16th workflow.
+
+UC61 configuration review now adds an actual Admin/FULL/UC61 read-only snapshot
+of roles, direct/inherited grant sources and legacy cycle diagnostics. It does
+not implement request/Owner decision/application or revoke sessions. The UI
+states that write limitation. See docs/api/rbac-review.md; full UC61 and WF16
+remain IN_PROGRESS even after the review segment's tests pass.
