@@ -1,0 +1,23 @@
+import {beforeEach,it,expect,vi} from 'vitest';
+import {render,screen,waitFor,fireEvent} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {MemoryRouter,Routes,Route,Outlet} from 'react-router-dom';
+import AuditPage from '../../src/features/audit/AuditPage';
+import {auditLogs,type AuditResult} from '../../src/features/audit/audit.api';
+vi.mock('../../src/features/audit/audit.api',()=>({auditLogs:vi.fn()}));
+const row={id:'9007199254740993',actorId:'12',action:'ACCOUNT_STATUS_CHANGED',entity:'users',entityId:'15',occurredAt:'2026-12-01T01:00:00Z',metadataRedacted:false,payloadHidden:true};
+const result:AuditResult={rows:[row],total:41,filters:{actor:'12',action:'',entity:'',entityId:'',from:'2026-12-01',to:'2027-01-01',page:1,limit:20},asOf:'2026-12-05T01:00:00Z',timeZone:'Asia/Ho_Chi_Minh',redaction:'METADATA_ONLY',options:{actions:['ACCOUNT_STATUS_CHANGED','LOGIN_SUCCESS'],entities:['users','employees']}};
+function mount(path='/',permissions=['UC64']){return render(<MemoryRouter initialEntries={[path]}><Routes><Route element={<Outlet context={{permissions,sessionScope:'FULL'}}/>}><Route path="*" element={<AuditPage/>}/></Route></Routes></MemoryRouter>);}
+beforeEach(()=>vi.mocked(auditLogs).mockReset());
+it('UC64 no-scope UI never requests private audit data',async()=>{mount('/',[]);await screen.findByRole('alert');expect(auditLogs).not.toHaveBeenCalled();expect(screen.queryByRole('table')).toBeNull();});
+it('UC64 loading/read error retries and empty state do not invent rows',async()=>{vi.mocked(auditLogs).mockRejectedValueOnce(new Error('Chưa tải được.')).mockResolvedValue({...result,rows:[],total:0});mount();expect(screen.getByRole('status').textContent).toContain('Đang tải');await screen.findByRole('alert');await userEvent.click(screen.getByRole('button',{name:'Tải lại nhật ký'}));await screen.findByText('Không có nhật ký phù hợp.');expect(screen.queryByRole('table')).toBeNull();});
+it('UC64 sends exact ID/action/entity/date/limit filters and resets paging on apply',async()=>{
+ vi.mocked(auditLogs).mockResolvedValue(result);mount('/?page=2');await screen.findByRole('table');const u=userEvent.setup();await u.type(screen.getByLabelText('ID người thực hiện'),'9007199254740993');await u.selectOptions(screen.getByLabelText('Hành động'),'LOGIN_SUCCESS');await u.selectOptions(screen.getByLabelText('Loại đối tượng'),'users');await u.type(screen.getByLabelText('ID đối tượng'),'17');fireEvent.change(screen.getByLabelText('Từ ngày (gồm)'),{target:{value:'2026-11-01'}});fireEvent.change(screen.getByLabelText('Đến ngày (không gồm)'),{target:{value:'2026-12-01'}});await u.selectOptions(screen.getByLabelText('Số dòng mỗi trang'),'50');await u.click(screen.getByRole('button',{name:'Lọc nhật ký'}));await waitFor(()=>expect(Object.fromEntries(vi.mocked(auditLogs).mock.lastCall![0])).toEqual({actor:'9007199254740993',action:'LOGIN_SUCCESS',entity:'users',entityId:'17',from:'2026-11-01',to:'2026-12-01',limit:'50'}));
+});
+it('UC64 paging retains applied actor and resolved Vietnam period instead of unsaved edits or a new default month',async()=>{
+ vi.mocked(auditLogs).mockResolvedValue(result);mount('/?actor=12');await screen.findByRole('table');await userEvent.type(screen.getByLabelText('ID người thực hiện'),'999');await userEvent.click(screen.getByRole('button',{name:'Trang sau'}));await waitFor(()=>expect(Object.fromEntries(vi.mocked(auditLogs).mock.lastCall![0])).toEqual({actor:'12',page:'2',from:'2026-12-01',to:'2027-01-01'}));
+});
+it('UC64 displays masked metadata and exact IDs without rendering unknown response payloads or mutation controls',async()=>{
+ const canary='NEVER_RENDER_PRIVATE_PAYLOAD',unsafe={...row,action:null,entity:null,actorId:null,metadataRedacted:true,before_json:{password:canary},after_json:{cost:canary}};vi.mocked(auditLogs).mockResolvedValue({...result,rows:[unsafe]});mount();await screen.findByText('Đã che tên hành động');expect(screen.getByText('#9007199254740993')).toBeTruthy();expect(screen.getByText('Không ghi nhận người dùng')).toBeTruthy();expect(screen.queryByText(canary)).toBeNull();expect(screen.queryByRole('button',{name:'Xóa nhật ký'})).toBeNull();
+});
+it('UC64 rejects unknown/repeated URL filters locally and clear starts a valid read',async()=>{vi.mocked(auditLogs).mockResolvedValue(result);mount('/?authorized=true');await screen.findByRole('alert');expect(auditLogs).not.toHaveBeenCalled();await userEvent.click(screen.getByRole('button',{name:'Xóa bộ lọc'}));await screen.findByRole('table');expect(vi.mocked(auditLogs).mock.calls[0][0].toString()).toBe('');});

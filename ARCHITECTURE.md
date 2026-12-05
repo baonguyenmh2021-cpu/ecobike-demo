@@ -71,3 +71,15 @@ Admin membership mutations in future UC60/61 must share the invariant lock order
 Revocation uses actual execution time so a concurrent login created after BEGIN
 cannot violate the preserved revoked_at>=created_at constraint. Unlock creates
 no sessions and changes no employee/credential/role fields. See docs/api/account-status.md.
+
+## Audit read boundary (UC64)
+
+AuditModule reads one repeatable-read/read-only snapshot for authorization,
+count and paginated metadata. Auth owns session/effective-permission proof;
+UsersService provides actual concrete Admin proof on that same client. The
+reader does not select arbitrary before/after JSON or actor names. A reviewed
+finite public action/entity catalogue keeps accidental secrets in legacy
+metadata out of responses, while retaining redacted row IDs/time/actor/target.
+Filtering is exact and parameterized; order uses native audit time/ID columns.
+This preserves57-table history and prevents an audit privilege from bypassing
+financial-read permission. See docs/api/audit-reader.md.

@@ -1,5 +1,7 @@
 # Changelog
 
+- UC64 adds protected Admin read-only audit metadata, exact filters/Vietnam periods, native bigint paging and consistent count/rows under concurrent append. Strict metadata projection and reviewed public code names keep payload secrets/PII/costs out while preserving explicitly redacted legacy records. Adds real account-decision-to-audit UI flow and private navigation, with no source-history mutation or schema change.
+
 - UC62 adds actual Admin account-status search/detail, revision/reason/confirmation-bound lock/unlock, atomic session revocation/audit, protected self/last Admin rules and concurrency/idempotency handling. Auth revocation uses execution time to preserve original session timestamp constraints after intervening logins, including password recovery. No baseline schema change or automatic employment/credential/role update.
 
 - UC46 adds private employee profile search/detail/create/edit, revision-bound idempotent writes and atomic audits, with same-client session/permission revalidation. Working status stays separate from account/role/session state; Admin offboarding remains explicit. Adds actual PG/concurrency/rollback/revocation-barrier, component and browser coverage over the existing57-table schema.

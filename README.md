@@ -114,3 +114,10 @@ employment, password and role. Pending verification, self-lock and last-Admin
 protection are enforced by the API. See [contract](docs/api/account-status.md)
 and [verification](docs/testing/account-status.md). UC60/61/63/64 and complete
 WF16 acceptance remain separate work.
+
+UC64 `/management/audit-logs` provides Admin-only read-only audit metadata with
+exact actor/action/entity/ID/date filters and paging. Raw before/after payloads,
+credentials, personal text and financial values are not exposed. Unknown legacy
+names stay visible as explicitly masked rows; original history is preserved.
+See [contract](docs/api/audit-reader.md), [policy](docs/requirements/audit-reader-policy.md)
+and [verification](docs/testing/audit-reader.md).

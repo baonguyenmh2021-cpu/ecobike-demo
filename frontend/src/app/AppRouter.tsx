@@ -56,6 +56,7 @@ const EmployeesPage=lazy(()=>import('../features/employees/EmployeesPage'));
 const EmployeeDetailPage=lazy(()=>import('../features/employees/EmployeeDetailPage'));
 const UsersPage=lazy(()=>import('../features/users/UsersPage'));
 const UserDetailPage=lazy(()=>import('../features/users/UserDetailPage'));
+const AuditPage=lazy(()=>import('../features/audit/AuditPage'));
 import SupplierDetailPage from '../features/suppliers/SupplierDetailPage';
 const InventoryReportPage=lazy(()=>import('../features/reporting/InventoryReportPage'));
 const RevenueReportPage=lazy(()=>import('../features/reporting/RevenueReportPage'));
@@ -141,6 +142,7 @@ export default function AppRouter() {
         <Route path="employees/:id" element={<DraftScreen><EmployeeDetailPage /></DraftScreen>} />
         <Route path="users" element={<DraftScreen><UsersPage /></DraftScreen>} />
         <Route path="users/:id" element={<DraftScreen><UserDetailPage /></DraftScreen>} />
+        <Route path="audit-logs" element={<DraftScreen><AuditPage /></DraftScreen>} />
         <Route path="suppliers/:id" element={<SupplierDetailPage />} />
         <Route path="pricing" element={<Suspense fallback={<p role="status">Đang tải đề xuất giá…</p>}><PricingPage/></Suspense>} />
         <Route path="pricing/:id" element={<Suspense fallback={<p role="status">Đang tải gói đề xuất…</p>}><PricingDetailPage/></Suspense>} />

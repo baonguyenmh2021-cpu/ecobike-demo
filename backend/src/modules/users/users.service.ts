@@ -18,6 +18,7 @@ export function assertAccountTransition(actor:string,target:Account,status:strin
 @Injectable()
 export class UsersService {
   constructor(private readonly tx:TransactionService,private readonly repository:UsersRepository,private readonly sessions:SessionService){}
+  isAdministratorOnClient(c:PoolClient,id:string){return this.repository.isAdministrator(c,id);}
   private async authorize(c:PoolClient,actor:string,token:string|null) {
     await this.sessions.requirePermissionOnClient(c,token,actor,'UC62');
     if(!await this.repository.isAdministrator(c,actor))throw new ForbiddenException('Chỉ Quản trị viên có quyền UC62 được quản lý trạng thái tài khoản.');
