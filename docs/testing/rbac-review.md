@@ -43,7 +43,14 @@ mobile rows, readable direct/source labels and four-digit dates, no page
 overflow.7 full-page axe reports0violations/0incomplete archived in
 test-results/uc61-review-final-reports. No nodes/rules or successful-flow console/
 network errors excluded, no formal screen-reader certification. Owned app
-servers10340/35948 stopped. Final affected post-integration gate/delivery pending.
+servers10340/35948 stopped. Final compiled sequential combined post-integration
+78/78 PASS (175059.4026ms),0fail/skip/cancel/todo,
+uc61-review-post-integration.log, on unchanged application source. Guarded local
+test DB/current_database and57 baseline tables reconfirmed, ordinary workers
+disabled; no backend rebuild/browser mutation suite overlapped the test run.
+Implementation: dfcae29d6a6c87084d973127090c5a230536af9d. Delivery links/status are
+in the handoff/tracker. No fresh full424-case backend acceptance is claimed for
+this read segment; the earlier full418 run belongs to UC64.
 
 This is read-segment coverage, not acceptance of UC61 writes or full WF16. Do not
 mark UC61 VERIFIED or infer cycle-safe mutation/Owner approval from a GET test.
