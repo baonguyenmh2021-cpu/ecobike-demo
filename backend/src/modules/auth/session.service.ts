@@ -39,6 +39,11 @@ export class SessionService {
     return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
   }
 
+  // UC62 owns the status transition and user lock; auth owns session mutation.
+  async revokeForAccountLock(client:PoolClient,userId:string):Promise<void> {
+    await this.repository.revokeAllSessions(client,userId);
+  }
+
   requireCsrf(token: string | null, header: string | undefined): void {
     if (!token) return;
     const expected = Buffer.from(csrfFor(token));

@@ -120,7 +120,7 @@ export class PasswordRecoveryService {
         must_change_password=false,temporary_password_expires_at=NULL,
         failed_login_attempts=0,last_failed_login_at=NULL,login_blocked_until=NULL
         WHERE id=$1 AND status='ACTIVE'`, [userId, newHash]);
-      await client.query('UPDATE auth_sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL',
+      await client.query('UPDATE auth_sessions SET revoked_at=clock_timestamp() WHERE user_id=$1 AND revoked_at IS NULL',
         [userId]);
       await client.query('UPDATE password_resets SET used_at=now() WHERE user_id=$1 AND used_at IS NULL',
         [userId]);

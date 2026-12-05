@@ -53,8 +53,9 @@ operation result. Audit holds necessary before/after profile evidence, not secre
 
 Offboarding: INACTIVE employee + ACTIVE account yields accountLockPending=true.
 This is a coordination warning, **not** a completed account lock. UC62 Admin
-locking/session revocation and UC60 account creation are still unimplemented and
-must be completed in their owning modules. Manager cannot invoke those powers
+locking/session revocation is now implemented separately in UsersModule; see
+docs/api/account-status.md. UC60 account creation remains pending in its owning
+module. Manager cannot invoke those powers
 through UC46. Re-activating an employee never unlocks an account.
 
 UI: `/management/employees` and `/:id`, Management UC46 nav, URL search/status/

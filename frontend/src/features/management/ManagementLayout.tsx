@@ -18,7 +18,7 @@ export default function ManagementLayout() {
     getSession().then(async (value) => {
       const access=value.sessionScope==='FULL'?await countOwnerAccess():{canDecide:false,canConfirmCost:false};
       if (!active) return;
-      if (!access.canDecide && !access.canConfirmCost && !value.permissions.includes('UC46') && !value.permissions.includes('UC44') && !value.permissions.includes('UC52') && !value.permissions.includes('UC53') && !value.permissions.includes('UC24') && !value.permissions.includes('UC49') &&
+      if (!access.canDecide && !access.canConfirmCost && !value.permissions.includes('UC62') && !value.permissions.includes('UC46') && !value.permissions.includes('UC44') && !value.permissions.includes('UC52') && !value.permissions.includes('UC53') && !value.permissions.includes('UC24') && !value.permissions.includes('UC49') &&
         !value.permissions.includes('UC20') && !value.permissions.includes('UC30') && !value.permissions.includes('UC28') && !value.permissions.includes('UC29') && !value.permissions.includes('UC31') && !value.permissions.includes('UC27') && !value.permissions.includes('UC47') && !value.permissions.includes('UC26') &&
         !value.permissions.includes('UC12') && !value.permissions.includes('UC42') &&
         !value.permissions.includes('UC22') && !value.permissions.includes('UC39') &&
@@ -41,6 +41,7 @@ export default function ManagementLayout() {
       <Link className="brand" to="/">ECOBIKE<span> / ÁI NGHĨA</span></Link>
       <p className="management-nav-label">Vận hành cửa hàng</p>
       <nav aria-label="Quản lý">
+        {session?.permissions.includes('UC62') && <NavLink to="/management/users" className={({isActive})=>isActive?'active':''}>Tài khoản</NavLink>}
         {session?.permissions.includes('UC46') && <NavLink to="/management/employees" className={({isActive})=>isActive?'active':''}>Nhân viên</NavLink>}
         {session?.permissions.includes('UC53') && <NavLink to="/management/inventory-report" className={({isActive})=>isActive?'active':''}>Báo cáo tồn kho</NavLink>}
         {session?.permissions.includes('UC52') && <NavLink to="/management/revenue-report" className={({isActive})=>isActive?'active':''}>Báo cáo doanh thu</NavLink>}

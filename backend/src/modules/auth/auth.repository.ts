@@ -133,8 +133,10 @@ export class AuthRepository {
   }
 
   async revokeAllSessions(client: PoolClient, userId: string): Promise<void> {
+    // BEGIN may precede a login that commits while this caller waits for users.
+    // Revocation must be at actual execution time, never before created_at.
     await client.query(`
-      UPDATE auth_sessions SET revoked_at=now()
+      UPDATE auth_sessions SET revoked_at=clock_timestamp()
       WHERE user_id=$1 AND revoked_at IS NULL
     `, [userId]);
   }

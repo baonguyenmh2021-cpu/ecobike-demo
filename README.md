@@ -106,3 +106,11 @@ Profiles can attach an existing unlinked staff account; account creation/roles/
 locking remain Admin-owned UC60–64 work. INACTIVE employment never silently
 locks an account. See [contract](docs/api/employees.md), [verification](docs/testing/employees.md)
 and [WF16 remaining scope](docs/workflows/wf16-employees-access.md).
+
+UC62 `/management/users` lets a concrete Admin with UC62 lock/unlock ACTIVE or
+LOCKED accounts, with reason, explicit confirmation, revision and atomic audit.
+Locking revokes existing sessions; unlocking requires a fresh login and preserves
+employment, password and role. Pending verification, self-lock and last-Admin
+protection are enforced by the API. See [contract](docs/api/account-status.md)
+and [verification](docs/testing/account-status.md). UC60/61/63/64 and complete
+WF16 acceptance remain separate work.
