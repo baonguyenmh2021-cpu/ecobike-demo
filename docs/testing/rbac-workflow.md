@@ -1,85 +1,75 @@
-# UC61 defined graph-workflow verification (TESTED; full WF16 IN_PROGRESS)
+# UC61 graph-workflow verification (TESTED; full WF16 IN_PROGRESS)
 
-Use only guarded local ecobike_test_codex_nguyen_finance_20261202. Confirm local
-host, name pattern, actual current_database and57-table preflight. All fixture
-graph writes use dedicated transactions and exclusive graph advisory locks.
-OWNER/UC61 fixture grants restore their original presence; immutable original
-requests/audits/malformed evidence are not deleted. Normal workers disabled;
-backend/browser mutation suites serialized; never rebuild backend during tests.
+Implementation: [10daac607851dad82c07da00b40007ebe9463515](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/10daac607851dad82c07da00b40007ebe9463515).
+See docs/api/rbac-workflow.md for the exact supported graph-management scope.
 
-New policy/HTTP/PostgreSQL cases cover transitive changes, canonical JSONB-safe
-proofs, exact bigint inputs, cycles/technical/Admin protections, direct/indirect
-self-escalation, independent explicitly-granted Owner decisions, no pre-apply
-effects, immutable identity/password/status, stale/expired rejection, missing
-request/decision proof, idempotent/concurrent apply, competing Owner decisions
-and atomic rollback after graph/session mutation if the applied audit fails.
-Compiled affected54/54 PASS (84954.0332ms), uc61-workflow-focused.log. New reviewed
-audit event catalogue was then added;212 compiled JS files compared, only that
-catalogue changed. Complete fresh backend regression is still required.
+Current release gates:
 
-Initial component70/70 PASS (58.55s), then contextual detail/selection improvements
-70/70 (61.47s) and single-status improvement70/70 (56.25s), strict types pass.
-Latest visual polish results must be collected separately, not inferred.
-Root builds pass; standard main-chunk warning remains visible. No assertion,
-test, permission or warning threshold was weakened.
+- Complete compiled sequential backend446/446 PASS (730764.8961ms),
+  zero failures/skips/cancellations/todos, uc61-workflow-regression-full.log.
+- Affected compiled57/57 PASS (81233.2069ms), uc61-workflow-focused.log.
+- Full components70/70 PASS (54.19s), strict types PASS, generation component logs.
+- Root generation build PASS, main500.99kB; standard Vite warning retained.
+- Final real installed Chrome8/8 PASS (50.8s), zero retries/exit0,
+  uc61-workflow-browser.log: independent real Admin/Owner sessions, actual API/PG
+  proposal/decision/application, old staff session401/fresh granted permissions,
+  immutable identity digest, keyboard, stale/invalid/transport/Manager states.
+- All15 final proposal/Owner/review screenshots at390/768/1024/1440/1920 actually
+  observed after alignment/selection-summary fixes.19 full-page axe reports with
+  zero violations/incomplete, test-results/uc61-workflow-final-reports.
+  No excluded nodes/rules, ignored successful-flow console/network failures or
+  formal screen-reader certification. Owned main servers7452/35752 stopped.
 
-Initial real Chrome2/4 exposed simultaneous loading/success status live regions;
-original failure log/trace retained in uc61-workflow-browser-status-failure.log
-and test-results/uc61-workflow-status-failure. Production now has one status
-region. Corrected combined workflow/review8/8 PASS (54.8s),0retry: separate actual
-Admin/Owner contexts, real proposal/approval/application, unchanged staff
-identity and old-session401/new-permissions login, exact inputs, keyboard,
-stale rejection, authority/transport/invalid states. API/PG fixtures are real;
-no production mocks. Visual observation found stretched single-select alignment;
-polished labels/control heights and explicit selected-grant summary follow.
-Fresh Chrome on that final polish, screenshot observation and full-page axe
-results remain to be recorded. Preserve pre-polish reports separately.
+Coverage includes exact native bigint IDs and normalized intent, JSONB-safe
+canonical proof, source/version/time/role checks, direct and indirect self-gains,
+cycles and technical/Admin foundations, no effects before apply, current source
+and expiry, original-proven rejection, missing/malformed request/decision proof,
+same-key replay/changed intent, competing Owner decisions and atomic rollback
+of graph/session changes on audit failure. Real opposite inheritance proposals
+cannot create a cycle through concurrent applications. The ABA case restores
+identical graph contents yet keeps historical approval stale through native
+immutable applied generation; a fresh explicitly superseding package gets a new
+Owner decision while the original approved header/decision stays unchanged.
 
-Do not infer VERIFIED/full WF16 or completed Owner production bootstrap from
-unit/build/HTTP200 alone. Source SHA, feature/canonical delivery, complete
-regression and post-integration outcomes belong in tracker/handoff after actual
-completion. Existing read-segment evidence is in docs/testing/rbac-review.md.
+Safety: local host, test-name pattern, actual current_database and57-table
+preflight precede fixture writes. Use only the existing isolated
+ecobike_test_codex_nguyen_finance_20261202. Dedicated writer transactions use the
+exclusive graph lock. Fixture OWNER/UC61 grants restore prior presence; old
+requests/audits/malformed evidence are never deleted or repaired. Only proven
+matching earlier factory submissions are independently rejected through the
+real Owner API to prepare a fresh self-gain test. Ordinary workers stay off;
+backend/browser mutations are serial and backend is not rebuilt during tests.
+Credential-identity assertions use exact snapshot digests, preventing hash dumps
+if an assertion fails.
 
-Latest generation hardening adds a canonical native applied-audit generation to
-source revision; application reserves its immutable applied identity once and
-binds the result to that generation. New real opposite-inheritance concurrency
-and ABA restore/re-proposal cases plus a generation unit increase new cases to26
-(expected complete suite450). First generation affected56/57 (83680.6392ms): the
-self-gain test hit an earlier valid factory OWNER submission still pending.
-Fixture preparation now independently rejects only original-proven matching
-factory submissions through the real Owner API. No old audit/request deletion,
-proof repair or assertion changes. Original failure retained in
-uc61-workflow-generation-fixture-failure.log; rerun running, not yet accepted.
+Preserved failures and fixes (assertions/timeouts/security unchanged):
 
-A post-polish combined Chrome7/8 caught real fast-typing loss (UC02 becameUC2)
-in the review search controlled directly by asynchronous URL state. Production
-now keeps immediate local text and synchronizes URL on blur/role change. The
-exact fast keyboard test/assertions remain; an exact input-value check was added.
-Original evidence retained uc61-workflow-browser-polish-focus-failure.log /
-test-results/uc61-workflow-polish-focus-failure. Latest components70/70 PASS
-(54.19s), strict types PASS; root generation build PASS. Fresh browser/screenshot
-and complete regression acceptance on this generation source remain pending.
+- Duplicate loading/success status regions: original Chrome2/4 evidence in
+  uc61-workflow-browser-status-failure.log and its trace archive. One production
+  live status region fixes the ambiguity.
+- Fast input lost0 (UC02 becameUC2) through asynchronous URL-controlled typing:
+  uc61-workflow-browser-polish-focus-failure.log/trace. Immediate local input now
+  syncs URL on blur/role change; original fast keyboard check retained and an
+  exact input-value assertion added.
+- First generation56/57 hit a prior valid factory OWNER submission still pending:
+  uc61-workflow-generation-fixture-failure.log. Real independent rejection
+  preserves all history, rather than deleting fixtures or weakening checks.
 
-Final generation gates before full regression: compiled affected57/57 PASS
-(81233.2069ms),0fail/skip/cancel/todo; full components70/70 (54.19s) and strict
-types PASS; root generation build PASS. Final real installed Chrome8/8 PASS
-(50.8s),0retry/exit0, uc61-workflow-browser.log. All15 final proposal/Owner/review
-screenshots at390/768/1024/1440/1920 were actually observed after alignment and
-selection-summary fixes.19 full-page axe reports0violations/0incomplete archived
-test-results/uc61-workflow-final-reports. No successful-flow console/network
-errors or axe nodes/rules excluded; no formal screen-reader claim. Owned main
-servers7452/35752 stopped. Fresh full compiled sequential450 suite is running;
-no acceptance or final source SHA is claimed until its actual result/delivery.
+Accounting: the expected450 estimate inherited four old helper-module import
+subtests from UC64 discovery. Every prior actual test-case name is retained;
+only employee-fixture/listen-http/revenue-fixture/stock-count-fixture file loads
+are no longer counted as acceptance. Every actual *.test.cjs file ran in446.
 
-Fresh complete compiled sequential backend446/446 PASS (730764.8961ms),
-0fail/skip/cancel/todo, uc61-workflow-regression-full.log. Preflight confirmed
-local guarded test DB/current_database and57 baseline tables. All normal workers
-were off; no backend rebuild/shared-DB browser suite overlapped this full run.
-The earlier estimate450 included four helper-module file-load subtests from the
-old UC64 discovery. Reconciled every prior root name: only helper imports
-(employee-fixture/listen-http/revenue-fixture/stock-count-fixture) are absent,
-not business tests. Current discovery includes every actual *.test.cjs file;
-no tests/assertions were removed/skipped or helper imports counted as acceptance.
-The final credential-identity assertions compare exact snapshot digests to avoid
-printing hashes on failures. Canonical integration/post gate and actual source
-SHA are recorded separately in the handoff/tracker after source commit.
+Defined graph-management behavior is TESTED, not VERIFIED/full WF16. Controlled
+Owner/UC61 bootstrap has not been performed on development/production; it is an
+explicit prerequisite, never an automatic grant. UC60/63/full workflow acceptance
+remain separate. Actual canonical post-integration result and delivery status
+are recorded below and in tracker/handoff.
+
+Canonical compiled sequential post-integration104/104 PASS (116684.8731ms),
+zero failures/skips/cancellations/todos, uc61-workflow-post-integration.log.
+Same source as full446/build/components70/finalChrome8; no rebuild during tests.
+Guarded local test DB/current_database and57-table preflight reconfirmed, normal
+workers off. Source and feature were safely fast-forward integrated; Git pushes
+work. Fresh draft PR creation returned connector403 Resource not accessible by
+integration, recorded as a PR-only access blocker rather than a fabricated URL.
