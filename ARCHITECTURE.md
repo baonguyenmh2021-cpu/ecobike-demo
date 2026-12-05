@@ -47,3 +47,15 @@ expenses/operating profit remain marked unavailable. Shared revenue aggregates
 order items once by order before joining, avoiding repeated per-order scans
 without changing original price/discount/return/cost definitions. See
 docs/api/report-export.md. Expense persistence remains deliberately deferred.
+
+## Employee profile ownership (UC46)
+
+EmployeesModule owns employee code/department/working-status writes and matching
+immutable audit records. It reads linked accounts but cannot mutate users,
+credentials, roles or sessions. Revision is derived from current profile and
+latest UC46 audit marker without schema changes. Caller-client SessionService
+permission validation composes auth-owned session lookup and RBAC reads in the
+same transaction; write locks follow operation key -> shared RBAC graph -> sorted
+users -> sorted employees. Future role-graph writes use the matching exclusive
+ecobike:rbac-graph key. Offboarding account locks stay in UC62, not a profile side
+effect. See docs/api/employees.md and docs/workflows/wf16-employees-access.md.

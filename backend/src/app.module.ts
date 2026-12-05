@@ -1,4 +1,5 @@
 import {ReportingModule} from './modules/reporting/reporting.module';
+import {EmployeesModule} from './modules/employees/employees.module';
 import {StockCountsModule} from './modules/stock-counts/stock-counts.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -50,6 +51,7 @@ import {PricingModule} from './modules/pricing/pricing.module';
     PricingModule,
     StockCountsModule,
     ReportingModule,
+    EmployeesModule,
   ],
 })
 export class AppModule {}

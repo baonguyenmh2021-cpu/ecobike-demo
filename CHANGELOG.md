@@ -1,5 +1,7 @@
 # Changelog
 
+- UC46 adds private employee profile search/detail/create/edit, revision-bound idempotent writes and atomic audits, with same-client session/permission revalidation. Working status stays separate from account/role/session state; Admin offboarding remains explicit. Adds actual PG/concurrency/rollback/revocation-barrier, component and browser coverage over the existing57-table schema.
+
 - UC45 actual permission-protected Excel/PDF export over the shared existing-schema finance snapshot, all source pages within a documented bound, exact text-cell money/IDs, embedded Vietnamese font and explicit current-debt/incomplete-expense markers. No expense migration or fabricated operating profit.
 
 ## Unreleased — 4 December 2026

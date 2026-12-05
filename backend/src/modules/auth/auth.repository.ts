@@ -107,13 +107,15 @@ export class AuthRepository {
     `, [userId, action]);
   }
 
-  async findSession(tokenHash: string, client?: PoolClient): Promise<CurrentSession | null> {
+  async findSession(tokenHash: string, client?: PoolClient,liveClock=false): Promise<CurrentSession | null> {
+      // Explicit caller revalidation must not keep BEGIN's old clock after lock waits.
+      const clock=liveClock?'clock_timestamp()':'now()';
     const sql = `
       SELECT s.id,s.user_id,u.username,u.role_id,s.session_scope,s.expires_at
       FROM auth_sessions s JOIN users u ON u.id=s.user_id
       WHERE s.session_token_hash=$1 AND s.revoked_at IS NULL
-        AND s.expires_at>now() AND u.status='ACTIVE'
-        AND s.last_activity_at > now() -
+          AND s.expires_at>${clock} AND u.status='ACTIVE'
+          AND s.last_activity_at > ${clock} -
           (SELECT setting_value::int FROM system_settings
            WHERE setting_key='SESSION_IDLE_MINUTES') * interval '1 minute'
     `;

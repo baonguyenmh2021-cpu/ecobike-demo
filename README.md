@@ -99,3 +99,10 @@ UC52 `/management/revenue-report` separates delivered goods revenue before VAT, 
 UC44 `/management/finance-report` adds Accountant-only shared revenue, historical COGS/source tables, posted ledger and explicit current whole-store debt snapshots. Expense/operating result remain unavailable pending approved document/schedule/closure storage; this is partial UC44, not full acceptance. See [contract](docs/api/finance-report.md), [approved reporting rules](docs/requirements/reporting-recognition-policy.md) and [unapplied expense-storage proposal](docs/architecture/expense-storage-proposal.md).
 
 UC45 adds actual Excel/PDF download actions to the finance page, requiring both read/export permissions. Files include all source rows within a bounded export, exact money, snapshot/filter information, current-debt basis and incomplete-expense markers. See [export contract](docs/api/report-export.md) and [verification](docs/testing/report-export.md). Expense storage remains deferred; export never substitutes zero for missing costs.
+
+UC46 `/management/employees` lets an authorized active Manager maintain employee
+codes, departments and working status, with separate readonly account status.
+Profiles can attach an existing unlinked staff account; account creation/roles/
+locking remain Admin-owned UC60–64 work. INACTIVE employment never silently
+locks an account. See [contract](docs/api/employees.md), [verification](docs/testing/employees.md)
+and [WF16 remaining scope](docs/workflows/wf16-employees-access.md).

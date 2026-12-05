@@ -5,7 +5,9 @@ const {NestFactory}=require('@nestjs/core'),{AppModule}=require('../dist/app.mod
 const {ReceiptDebtService}=require('../dist/modules/debts/receipt-debt.service'),{configureHttpApp}=require('../dist/common/bootstrap/configure-http-app');
 async function setup(){
  assert.match(process.env.DB_NAME??'',/^ecobike_test_codex_[a-z0-9_]+$/);assert.ok(['127.0.0.1','localhost'].includes(process.env.DB_HOST));assert.notEqual(process.env.INVENTORY_ALERT_WORKER_ENABLED,'true');
- const app=await NestFactory.create(AppModule,{logger:false});configureHttpApp(app);await listenHttp(app);
+ // Propagate startup errors to node:test; Nest's default exits the worker and
+ // hides the original error when its logger is disabled. No startup retry.
+ const app=await NestFactory.create(AppModule,{logger:false,abortOnError:false});configureHttpApp(app);await listenHttp(app);
  try{const db=app.get(DatabaseService);assert.equal((await db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);
   const base=`http://127.0.0.1:${app.getHttpServer().address().port}/api`,actors={};
   for(const actor of ['warehouse','accountant','user']){const r=await fetch(base+'/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identifier:`demo_${actor}`,password:'Demo@1234'})});assert.equal(r.status,200);const cookie=r.headers.get('set-cookie').split(';')[0];actors[actor]={cookie,...await(await fetch(base+'/auth/me',{headers:{cookie}})).json()};}

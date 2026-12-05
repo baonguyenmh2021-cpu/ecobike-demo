@@ -1,0 +1,15 @@
+.employee-actions { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin:20px 0; }
+.employee-actions label,.employee-form label { display:grid; gap:8px; font-weight:600; }
+.employee-form { max-width:900px; }
+.employee-form fieldset { display:grid; gap:20px; border:1px solid #9eafa4; padding:20px; margin-top:24px; min-width:0; }
+.employee-form legend { padding:0 8px; font-weight:600; }
+.employee-form input,.employee-form select,.employee-form textarea { width:100%; min-width:0; min-height:44px; padding:10px; background:#fff; color:#173d32; border:1px solid #9eafa4; font:inherit; font-weight:400; }
+.employee-form textarea { min-height:90px; resize:vertical; }
+.employee-form button[type=submit] { justify-self:start; }
+.employee-candidates { list-style:none; padding:0; }
+.employee-candidates li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid #c8d4cc; overflow-wrap:anywhere; }
+.employee-page .reconciliation-filters input { min-width:0; max-width:100%; }
+.employee-page .reconciliation-filters { align-items:end; }
+.employee-page .management-table { overflow-wrap:anywhere; }
+@media(max-width:600px) { .employee-form fieldset { padding:16px; } .employee-actions { align-items:stretch; } .employee-actions>* { max-width:100%; } }
+.employee-page { overflow-wrap:anywhere; }
