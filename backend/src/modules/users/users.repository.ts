@@ -7,6 +7,12 @@ const accountColumns = 'u.id::text AS id,u.username,u.role_id::text AS "roleId",
 
 @Injectable()
 export class UsersRepository {
+  async rbacActor(c:PoolClient,id:string){
+    return (await c.query(`SELECT u.id::text AS id,u.role_id::text AS "roleId",r.code AS role,r.is_abstract AS "isAbstract",u.status,u.must_change_password AS "mustChangePassword" FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=$1`,[id])).rows[0];
+  }
+  async lockForRbac(c:PoolClient){
+    return (await c.query(`SELECT u.id::text AS id,u.role_id::text AS "roleId",r.code AS role,r.is_abstract AS "isAbstract",u.status,u.must_change_password AS "mustChangePassword" FROM users u JOIN roles r ON r.id=u.role_id ORDER BY u.id FOR UPDATE OF u`)).rows;
+  }
   async isAdministrator(c:PoolClient,id:string) {
     return (await c.query<{allowed:boolean}>(`SELECT EXISTS(SELECT 1 FROM users u JOIN roles r ON r.id=u.role_id
       WHERE u.id=$1 AND u.status='ACTIVE' AND r.code='ADMIN' AND NOT r.is_abstract) AS allowed`,[id])).rows[0].allowed;

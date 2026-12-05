@@ -140,6 +140,9 @@ export class AuthRepository {
       WHERE user_id=$1 AND revoked_at IS NULL
     `, [userId]);
   }
+  async revokeForRbacChange(client:PoolClient,userIds:string[]):Promise<void>{
+    await client.query('UPDATE auth_sessions SET revoked_at=clock_timestamp() WHERE user_id=ANY($1::bigint[]) AND revoked_at IS NULL',[userIds]);
+  }
 
   async replacePassword(client: PoolClient, userId: string, oldHash: string,
     newHash: string): Promise<boolean> {

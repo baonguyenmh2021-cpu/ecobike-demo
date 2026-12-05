@@ -2,12 +2,13 @@
 
 `GET /api/admin/rbac` requires a live FULL session, effective UC61 and an actual
 active, concrete ADMIN role. Inheriting Admin permissions is not an Admin role.
-Responses are private/no-store; no query parameters or mutation routes exist.
+Responses are private/no-store; no query parameters or mutations exist at this exact GET route. Separate approved workflow endpoints are documented in docs/api/rbac-workflow.md.
 
 The caller uses one REPEATABLE READ READ ONLY transaction for asOf, same-client
 session/role checks, roles, permissions, role_inheritance and role_permissions.
 IDs are exact bigint strings; SQL orders qualified native columns. The revision
-is SHA256 of the complete ordered role/permission/edge/grant configuration, not
+is SHA256 of the ordered role/permission/edge/grant configuration plus native
+latest immutable RBAC_APPLIED generation, preventing ABA restoration. It is not
 a replacement for the future write authorization/version/approval protocol.
 
 Response: mode READ_ONLY, asOf, revision, permission catalogue (id/code/module/
@@ -31,8 +32,10 @@ diagnostics, refresh, loading/error/empty/denied and invalid/missing role states
 Exact IDs survive URL and selection. Unknown/repeated/invalid local parameters
 fail closed; changing filters never writes data or refetches the graph.
 
-UC61 remains IN_PROGRESS. Request creation, independent Owner decisions,
-approved version-bound application, cycle/self-escalation prevention on writes,
-affected-session revocation and full WF16 acceptance are not implemented by
-this read segment. UI explicitly states that limitation. Baseline57 unchanged;
-expense persistence57->60 remains deferred.
+The graph-write workflow is now implemented separately; see docs/api/rbac-workflow.md.
+This reader remains read-only and never authorizes a write from its revision
+alone. Full WF16 acceptance/VERIFIED and controlled Owner bootstrap remain
+separate gates. Baseline57 unchanged; expense persistence57->60 remains deferred.
+
+Permission search keeps immediate local input so fast typing cannot lose characters
+through asynchronous URL navigation; URL query synchronizes on blur/role change.

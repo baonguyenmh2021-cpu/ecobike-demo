@@ -21,8 +21,7 @@ this does not claim full WF16 acceptance.
 
 Remaining original workflow: UC60 creates actual staff account + employee via
 owners in one transaction with expiring temporary credentials/secure delivery;
-UC61 independent Owner approval of sensitive permission changes and cycle-safe
-graph updates under exclusive ecobike:rbac-graph lock; UC63 secure
+UC63 secure
 reset without unlocking. UC64's metadata-only reader is implemented and tested
 against real UC62 decisions; it never exposes raw audit secrets or
 financial payloads. See docs/api/audit-reader.md and docs/testing/audit-reader.md.
@@ -32,7 +31,8 @@ segment. See docs/api/employees.md and docs/testing/employees.md for profile
 gates; profile/account-status tests are not acceptance of this whole16th workflow.
 
 UC61 configuration review now adds an actual Admin/FULL/UC61 read-only snapshot
-of roles, direct/inherited grant sources and legacy cycle diagnostics. It does
-not implement request/Owner decision/application or revoke sessions. The UI
-states that write limitation. See docs/api/rbac-review.md; full UC61 and WF16
+of roles, direct/inherited grant sources and legacy cycle diagnostics. The reader does not mutate the graph; the separate approved write workflow is
+documented in docs/api/rbac-workflow.md. See docs/api/rbac-review.md; full UC61 and WF16
 remain IN_PROGRESS even after the review segment's tests pass.
+
+UC61 now implements the proposal -> independently granted actual Owner/UC61 decision -> actual Admin application segment. Only application changes grants/parents and revokes effective-role sessions, atomically with immutable audit proof; source drift, malformed proof, self-gains and cycles block changes. Owner/UC61 bootstrap remains a controlled configuration prerequisite, not an automatic grant. Current gates and remaining full-WF16 acceptance are in docs/testing/rbac-workflow.md. UC60/63 still remain separate work.

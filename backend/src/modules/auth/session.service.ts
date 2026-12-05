@@ -43,6 +43,9 @@ export class SessionService {
   async revokeForAccountLock(client:PoolClient,userId:string):Promise<void> {
     await this.repository.revokeAllSessions(client,userId);
   }
+  async revokeForRbacChange(client:PoolClient,userIds:string[]):Promise<void>{
+    await this.repository.revokeForRbacChange(client,userIds);
+  }
 
   requireCsrf(token: string | null, header: string | undefined): void {
     if (!token) return;

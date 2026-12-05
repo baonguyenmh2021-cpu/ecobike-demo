@@ -41,6 +41,7 @@ export default function ManagementLayout() {
       <Link className="brand" to="/">ECOBIKE<span> / ÁI NGHĨA</span></Link>
       <p className="management-nav-label">Vận hành cửa hàng</p>
       <nav aria-label="Quản lý">
+        {session?.permissions.includes('UC61') && <NavLink to="/management/rbac-changes" className={({isActive})=>isActive?'active':''}>Thay đổi phân quyền</NavLink>}
         {session?.permissions.includes('UC61') && <NavLink to="/management/rbac" className={({isActive})=>isActive?'active':''}>Vai trò và phân quyền</NavLink>}
         {session?.permissions.includes('UC64') && <NavLink to="/management/audit-logs" className={({isActive})=>isActive?'active':''}>Nhật ký hệ thống</NavLink>}
         {session?.permissions.includes('UC62') && <NavLink to="/management/users" className={({isActive})=>isActive?'active':''}>Tài khoản</NavLink>}

@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {useOutletContext,useSearchParams} from 'react-router-dom';
+import {Link,useOutletContext,useSearchParams} from 'react-router-dom';
 import type {AuthSession} from '../auth/auth.api';
 import {readRbac,type RbacReview} from './rbac.api';
 import './rbac.css';
@@ -9,6 +9,8 @@ export default function RbacReviewPage(){
  const [params,setParams]=useSearchParams(),roleId=params.get('role')??'',query=params.get('q')??'';
  const valid=!Array.from(params.keys()).some(k=>!['role','q'].includes(k)||params.getAll(k).length!==1)&&
   (!roleId||/^[1-9]\d{0,18}$/.test(roleId)&&BigInt(roleId)<=9223372036854775807n)&&query.length<=100&&!/[\x00-\x1f\x7f]/.test(query);
+ const [searchText,setSearchText]=useState(query);
+ useEffect(()=>setSearchText(query),[query]);
  const [data,setData]=useState<RbacReview|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  useEffect(()=>{let live=true;setData(null);setError('');setLoading(true);
   if(!canRead||!valid){setLoading(false);setError(canRead?'Bộ lọc phân quyền không hợp lệ.':'Bạn không có quyền xem cấu hình phân quyền.');return;}
@@ -18,12 +20,12 @@ export default function RbacReviewPage(){
  const selected=data?.roles.find(r=>roleId?r.id===roleId:r.code==='ADMIN')??(!roleId?data?.roles.find(r=>!r.isAbstract)??data?.roles[0]:undefined);
  const names=(ids:string[])=>ids.map(id=>data?.roles.find(r=>r.id===id)?.code??`#${id}`).join(', ')||'Không có';
  const rows=selected?.effectivePermissions.flatMap(e=>{const p=data!.permissions.find(p=>p.id===e.permissionId)!;
-  return `${p.code} ${p.module} ${p.action}`.toLowerCase().includes(query.trim().toLowerCase())?[{...p,...e}]:[];})??[];
- function filter(key:string,value:string){const next=new URLSearchParams(params);if(value)next.set(key,value);else next.delete(key);setParams(next,{replace:true});}
+  return `${p.code} ${p.module} ${p.action}`.toLowerCase().includes(searchText.trim().toLowerCase())?[{...p,...e}]:[];})??[];
+ function filter(key:string,value:string){const next=new URLSearchParams(params);if(key==='role'){if(searchText)next.set('q',searchText);else next.delete('q');}if(value)next.set(key,value);else next.delete(key);setParams(next,{replace:true});}
  return <main className="management-main rbac-page"><h1>Vai trò và phân quyền</h1>
   <p>Tra cứu quyền trực tiếp và quyền kế thừa của từng vai trò. Mỗi tài khoản có một vai trò trực tiếp; vai trò kỹ thuật không được gán cho tài khoản.</p>
-  <p className="rbac-scope">Hiện hỗ trợ tra cứu. Gửi yêu cầu thay đổi, Owner duyệt độc lập và áp dụng quyền chưa khả dụng.</p>
-  {canRead&&<div className="rbac-actions"><button className="primary-button" disabled={loading||!valid} onClick={()=>setRetry(v=>v+1)}>Tải lại phân quyền</button><button className="primary-button" onClick={()=>setParams({})}>Xóa bộ lọc</button></div>}
+  <p className="rbac-scope">Thay đổi quyền cần gói đề xuất, Owner duyệt độc lập và Admin áp dụng. <Link to="/management/rbac-changes">Mở yêu cầu phân quyền</Link></p>
+  {canRead&&<div className="rbac-actions"><button className="primary-button" disabled={loading||!valid} onClick={()=>setRetry(v=>v+1)}>Tải lại phân quyền</button><button className="primary-button" onClick={()=>{setSearchText('');setParams({});}}>Xóa bộ lọc</button></div>}
   {loading&&<p role="status">Đang tải cấu hình phân quyền…</p>}{error&&<p role="alert" className="form-error">{error}</p>}
   {data&&!loading&&<>
    <p>Ảnh đọc lúc {new Intl.DateTimeFormat('vi-VN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(data.asOf))} · Giờ Việt Nam · Chỉ đọc</p>
@@ -31,7 +33,7 @@ export default function RbacReviewPage(){
    {!data.roles.length?<p>Chưa có vai trò để tra cứu.</p>:<>
     <section className="management-section"><h2>Chọn vai trò</h2><div className="rbac-filters">
      <label>Vai trò<select aria-label="Vai trò" value={roleId||selected?.id||''} onChange={e=>filter('role',e.target.value)}>{roleId&&!selected&&<option value={roleId}>Không tìm thấy vai trò #{roleId}</option>}{data.roles.map(r=><option key={r.id} value={r.id}>{r.code} — {r.name}{r.isAbstract?' (kỹ thuật)':''}</option>)}</select></label>
-     <label>Tìm quyền<input maxLength={100} value={query} onChange={e=>filter('q',e.target.value)} placeholder="Mã UC, module hoặc hành động"/></label>
+     <label>Tìm quyền<input maxLength={100} value={searchText} onChange={e=>setSearchText(e.target.value)} onBlur={()=>filter('q',searchText)} placeholder="Mã UC, module hoặc hành động"/></label>
     </div></section>
     {!selected?<p role="alert" className="form-error">Không tìm thấy vai trò đã chọn. Hãy chọn lại hoặc xóa bộ lọc.</p>:<section className="management-section"><h2>{selected.name} <span className="rbac-code">{selected.code}</span></h2>
      <dl className="rbac-summary"><div><dt>Loại vai trò</dt><dd>{selected.isAbstract?'Kỹ thuật — không gán trực tiếp':'Nghiệp vụ — có thể gán trực tiếp'}</dd></div><div><dt>Kế thừa trực tiếp từ</dt><dd>{names(selected.parentRoleIds)}</dd></div><div><dt>Tổng quyền hiệu lực</dt><dd>{selected.effectivePermissions.length}</dd></div></dl>

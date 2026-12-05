@@ -37,3 +37,5 @@
 Earlier implementation history remains in [full-stack checkpoints](docs/handoff/fullstack-progress.md) and Git history.
 
 - UC61 read segment: protected Admin configuration snapshot and Management role/source review with exact IDs, local filtering and explicit legacy-cycle diagnostics; no graph mutation or full-UC61 acceptance claim.
+
+- UC61 adds frozen role-change proposals, independent Owner decisions, Admin-only atomic application/affected-session revocation and full-stack request screens; foundational/self-escalation/cycle/proof/version guards and canonical audit proof preserve baseline57.

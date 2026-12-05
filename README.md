@@ -122,4 +122,4 @@ names stay visible as explicitly masked rows; original history is preserved.
 See [contract](docs/api/audit-reader.md), [policy](docs/requirements/audit-reader-policy.md)
 and [verification](docs/testing/audit-reader.md).
 
-UC61 configuration review: actual Admin with FULL/UC61 opens `/management/rbac` from Account or Management to inspect direct/inherited grant sources, select roles and filter permissions. `GET /api/admin/rbac` is private and read-only. Change requests, independent Owner approval and application are still pending; see docs/api/rbac-review.md and docs/testing/rbac-review.md.
+UC61 configuration review: actual Admin with FULL/UC61 opens `/management/rbac` from Account or Management to inspect direct/inherited grant sources, select roles and filter permissions. `GET /api/admin/rbac` is private and read-only. Approved graph changes now use `/management/rbac-changes`; Owner requires an explicitly granted UC61 permission (never auto-granted). See docs/api/rbac-workflow.md; see docs/api/rbac-review.md and docs/testing/rbac-review.md.

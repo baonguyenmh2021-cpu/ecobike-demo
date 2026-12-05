@@ -86,4 +86,8 @@ financial-read permission. See docs/api/audit-reader.md.
 
 ### UC61 configuration review boundary
 
-RbacReviewModule composes auth same-client live permission checks and the users-owned concrete Admin proof inside a single repeatable-read/read-only transaction. It reads only roles/permissions/role_inheritance/role_permissions and derives finite transitive grant-source closure and cycle diagnostics. Runtime RbacService is unchanged. No user/session/audit mutation or configuration repair occurs; future graph writes must retain the exclusive shared graph contract and independent approved intent.
+RbacReviewService composes auth same-client live permission checks and the users-owned concrete Admin proof inside a single repeatable-read/read-only transaction. It reads only roles/permissions/role_inheritance/role_permissions and derives finite transitive grant-source closure and cycle diagnostics. Runtime RbacService is unchanged. No reader-side user/session/audit mutation or configuration repair occurs; graph writes retain the exclusive shared graph contract and independent approved intent.
+
+### UC61 approved graph writes
+
+RbacChangeService coordinates immutable approval-owned RBAC_CHANGE packages, independently granted actual Owner decisions and Admin application. One exclusive graph/user-lock transaction checks original proof/source/version, replaces approved graph sets and calls auth-owned affected-session revocation before applied/operation audits. Graph review and runtime permission reads remain unchanged in semantics; canonical package hashing accounts for JSONB key order. Baseline57 is unchanged and Owner bootstrap is an explicit prerequisite, never startup mutation.

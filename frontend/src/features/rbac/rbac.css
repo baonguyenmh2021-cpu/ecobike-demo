@@ -1,8 +1,16 @@
 .rbac-page { min-width:0; }
+.rbac-page h2,.rbac-page h3,.rbac-page p { overflow-wrap:anywhere; }
+.rbac-page fieldset { min-width:0; border:1px solid #cdd9d0; padding:16px; }
+.rbac-page legend { padding:0 8px; font-weight:600; }
+.rbac-page textarea { width:100%; min-width:0; min-height:130px; box-sizing:border-box; padding:12px; }
+.rbac-page select[multiple] { min-height:150px; padding:8px; }
+.rbac-reason { display:grid; gap:8px; font-weight:600; }
 .rbac-scope { border-left:3px solid var(--color-primary,#267443); padding:10px 14px; background:#f3f7f3; }
 .rbac-actions { display:flex; gap:12px; flex-wrap:wrap; margin:20px 0; }
-.rbac-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; }
-.rbac-filters label { display:grid; gap:8px; font-weight:600; }
+.rbac-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
+.rbac-filters label { display:grid; gap:8px; font-weight:600; align-content:start; }
+.rbac-filters select:not([multiple]) { height:44px; }
+.rbac-selection { font-size:14px; margin:16px 0; }
 .rbac-filters input,.rbac-filters select { width:100%; min-width:0; min-height:44px; box-sizing:border-box; }
 .rbac-code { display:block; font-size:14px; font-weight:500; margin-top:6px; overflow-wrap:anywhere; }
 .rbac-summary { margin:20px 0 28px; }
