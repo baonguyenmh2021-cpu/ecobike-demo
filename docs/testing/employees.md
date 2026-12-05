@@ -63,6 +63,13 @@ focus cause was not independently established; retain evidence for recurrence.
 Both owned test servers stopped. Read-only schema check:57 baseline tables,
 zero proposed expense tables; no development mutation or DDL/reseed.
 
+Canonical post-integration compiled sequential employee/auth/permission/
+transaction/receipt-debt37/37 PASS (78368.1347ms),0fail/skip/cancel/todo
+(uc46-post-integration.log), unchanged application source, no rebuild during
+tests. Source2aa30f5dd7c824a3bc58822c1742c28f262f4e4d; feature pushed and safely
+fast-forward integrated. Draft PR creation returned GitHub connector403
+Resource not accessible by integration; normal Git delivery remains available.
+
 UC46/WF16 overall remains IN_PROGRESS: Admin UC60/62..64 and sensitive-role UC61
 approval workflow are not implemented by this employee-profile slice. Employee
 INACTIVE is not account LOCKED. No VERIFIED or full offboarding acceptance.
