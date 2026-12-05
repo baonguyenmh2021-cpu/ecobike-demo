@@ -47,7 +47,7 @@ Errors:400 malformed/ineligible staff data,401 expired/revoked session,
 changed idempotent intent/invalid expiry configuration,503 unavailable credential
 encryption. Any downstream failure rolls back all creation effects.
 
-Owner/Admin approval is decided business policy, but the privileged request,
-Owner decision and activation flow is still outstanding. Restricted aliases and
-unclassified effective permission codes also fail closed. This API is not full
+Owner/Admin creation uses the separate frozen request, independent actual Owner
+decision and Admin activation flow in staff-account-approvals.md. Restricted aliases and
+unclassified effective permission codes also fail closed. Direct creation alone is not full
 UC60 or WF16 acceptance. See ../requirements/staff-onboarding-policy.md.

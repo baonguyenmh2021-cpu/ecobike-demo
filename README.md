@@ -128,7 +128,10 @@ UC60 ordinary onboarding: actual Admin/FULL/UC60 opens `/management/users/new`
 to create an operational staff account and working profile atomically. Server
 generates expiring temporary credentials in an encrypted email outbox. First
 login permits only password change, followed by fresh login. Queueing is not
-confirmed mail delivery. Independent Owner approval for Owner/Admin creation
-is settled policy and remains to implement; direct privileged creation is refused.
+confirmed mail delivery. Owner/Admin creation now uses `/management/staff-account-requests`: Admin
+proposes a frozen package, an actual Owner decides independently, then Admin
+activates it. Direct privileged creation is refused. Original decision/source
+proof and current authority are rechecked; no credential exists before activation.
+See [privileged contract](docs/api/staff-account-approvals.md).
 See [contract](docs/api/staff-onboarding.md) and
 [evidence/remaining acceptance](docs/testing/staff-onboarding.md).

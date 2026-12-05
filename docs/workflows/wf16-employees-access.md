@@ -19,8 +19,8 @@ checks and a global Admin-account invariant lock serialize cross-locks. See
 docs/api/account-status.md and docs/testing/account-status.md for current gates;
 this does not claim full WF16 acceptance.
 
-Remaining original workflow: privileged UC60 independent Owner approval, genuine
-credential delivery and UC63 secure reset without unlocking. Ordinary UC60
+Remaining original workflow acceptance: genuine credential delivery, composed
+onboarding/access gates and UC63 secure reset without unlocking. Ordinary UC60
 account/profile/credential creation is implemented below. UC64's metadata-only reader is implemented and tested
 against real UC62 decisions; it never exposes raw audit secrets or
 financial payloads. See docs/api/audit-reader.md and docs/testing/audit-reader.md.
@@ -34,6 +34,6 @@ of roles, direct/inherited grant sources and legacy cycle diagnostics. The reade
 documented in docs/api/rbac-workflow.md. See docs/api/rbac-review.md; full WF16
 remains IN_PROGRESS even after UC61 graph-management gates pass.
 
-UC61 now implements the proposal -> independently granted actual Owner/UC61 decision -> actual Admin application segment. Only application changes grants/parents and revokes effective-role sessions, atomically with immutable audit proof; source drift, malformed proof, self-gains and cycles block changes. Owner/UC61 bootstrap remains a controlled configuration prerequisite, not an automatic grant. Current gates and remaining full-WF16 acceptance are in docs/testing/rbac-workflow.md. Privileged UC60/UC63 and composed WF16 acceptance remain separate work.
+UC61 now implements the proposal -> independently granted actual Owner/UC61 decision -> actual Admin application segment. Only application changes grants/parents and revokes effective-role sessions, atomically with immutable audit proof; source drift, malformed proof, self-gains and cycles block changes. Owner/UC61 bootstrap remains a controlled configuration prerequisite, not an automatic grant. Current gates and remaining full-WF16 acceptance are in docs/testing/rbac-workflow.md. UC63 and composed WF16 acceptance remain separate work.
 
-UC60 now adds ordinary staff creation on one user/employee/encrypted invitation/audit transaction, followed by limited login, mandatory password change, old-session revocation and fresh FULL login. No email verification is fabricated and queueing does not prove SMTP delivery. User settled Owner/Admin creation: independent actual Owner approval before activation; this privileged flow is still to implement and direct creation refuses it. See docs/api/staff-onboarding.md and docs/testing/staff-onboarding.md. Whole WF16 remains IN_PROGRESS, including UC63 protected-target scope and full acceptance.
+UC60 now adds ordinary staff creation on one user/employee/encrypted invitation/audit transaction, followed by limited login, mandatory password change, old-session revocation and fresh FULL login. No email verification is fabricated and queueing does not prove SMTP delivery. Owner/Admin creation now uses a frozen Admin proposal, independent actual Owner decision and explicit Admin activation; direct creation refuses protected roles. Original proof/current authority/generation/identity are rechecked, and a superseding package requires fresh independent approval without reviving the old one. See docs/api/staff-account-approvals.md and docs/testing/staff-account-approvals.md. See docs/api/staff-onboarding.md and docs/testing/staff-onboarding.md. Whole WF16 remains IN_PROGRESS, including UC63 protected-target scope and full acceptance.

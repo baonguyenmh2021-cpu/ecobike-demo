@@ -2,7 +2,11 @@
 
 User decision, 5 December 2026: Admin may directly create ordinary operational staff. Creating Owner/Admin accounts requires independent approval by an actual Owner before activation. No self-approval or client-supplied authorization flag. This decision is settled; do not ask it again.
 
-The current slice implements ordinary staff only. Owner/Admin and roles inheriting their authority, carrying UC54–64, or carrying unclassified permissions are refused by the direct-create endpoint. The separate frozen proposal / independent Owner decision / activation flow is still to implement. This refusal is a temporary implementation boundary, not a replacement for the approved business rule.
+Ordinary staff use the direct-create endpoint. Actual Owner/Admin use a frozen proposal -> independent actual Owner decision -> actual Admin activation workflow in existing approval_requests (STAFF_ACCOUNT_CREATE, ref_type roles). No user/profile/credential exists before activation. Other privileged aliases or unclassified permissions remain refused; they are not silently treated as ordinary staff. See docs/api/staff-account-approvals.md for implementation and current verification.
+
+The Owner decision authority is explicitly scoped to this user-approved workflow and requires an actual concrete active OWNER and FULL session without must_change_password. It does not grant UC60/UC61 or permit Owner to use Admin creation/activation endpoints. Proposal/activation require actual ADMIN + FULL + effective UC60. Original Admin and deciding Owner must still be qualified at activation; self-approval is forbidden even if the proposer changes role.
+
+Frozen package and immutable request/decision/user/profile/outbox activation proofs bind identity, role generation, exact version, actors and decision timestamp. Source drift/expiry or late duplicate identity blocks activation; original-proven stale submitted packages remain rejectable. Existing expiry is honored without inventing a new duration. Stale/expired approved packages can be superseded with fresh independent approval while original final headers/history remain intact. Activation retries cannot issue a second credential or change original actor/reason.
 
 Direct creation requires a live FULL session, effective UC60 and an actual active concrete ADMIN role. A concrete staff role must inherit ACCOUNT_USER, support UC02/UC03 and have no cyclic foundation or customer ancestry. The graph revision includes applied generation and is rechecked under the shared RBAC graph lock.
 

@@ -7,6 +7,7 @@ const accountColumns = 'u.id::text AS id,u.username,u.role_id::text AS "roleId",
 
 @Injectable()
 export class UsersRepository {
+  async lockStaffActors(c:PoolClient,ids:string[]){await c.query('SELECT u.id FROM users u WHERE u.id=ANY($1::bigint[]) ORDER BY u.id FOR UPDATE OF u',[ids]);}
   async staffCreation(c:PoolClient,key:string){return(await c.query("SELECT a.after_json FROM audit_logs a WHERE a.entity='users' AND a.action='STAFF_ACCOUNT_CREATED' AND a.after_json->>'operationKey'=$1 ORDER BY a.id DESC LIMIT 1",[key])).rows[0]?.after_json;}
   async staffIdentityExists(c:PoolClient,p:{username:string;email:string;employeeCode:string}){return(await c.query("SELECT EXISTS(SELECT 1 FROM users WHERE lower(username)=lower($1) OR lower(email)=lower($2)) OR EXISTS(SELECT 1 FROM employees WHERE employee_code=$3) AS used",[p.username,p.email,p.employeeCode])).rows[0].used as boolean;}
   async insertStaff(c:PoolClient,p:{username:string;email:string;roleId:string},credential:{passwordHash:string;expiresAt:Date}){

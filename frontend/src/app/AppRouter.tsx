@@ -55,6 +55,7 @@ import SuppliersPage from '../features/suppliers/SuppliersPage';
 const EmployeesPage=lazy(()=>import('../features/employees/EmployeesPage'));
 const EmployeeDetailPage=lazy(()=>import('../features/employees/EmployeeDetailPage'));
 const UsersPage=lazy(()=>import('../features/users/UsersPage'));
+const StaffRequestsPage=lazy(()=>import('../features/users/StaffRequestsPage'));
 const NewStaffAccountPage=lazy(()=>import('../features/users/NewStaffAccountPage'));
 const UserDetailPage=lazy(()=>import('../features/users/UserDetailPage'));
 const AuditPage=lazy(()=>import('../features/audit/AuditPage'));
@@ -144,6 +145,8 @@ export default function AppRouter() {
         <Route path="employees" element={<DraftScreen><EmployeesPage /></DraftScreen>} />
         <Route path="employees/:id" element={<DraftScreen><EmployeeDetailPage /></DraftScreen>} />
         <Route path="users" element={<DraftScreen><UsersPage /></DraftScreen>} />
+        <Route path="staff-account-requests" element={<DraftScreen><StaffRequestsPage /></DraftScreen>} />
+        <Route path="staff-account-requests/new" element={<DraftScreen><NewStaffAccountPage privileged /></DraftScreen>} />
         <Route path="users/new" element={<DraftScreen><NewStaffAccountPage /></DraftScreen>} />
         <Route path="users/:id" element={<DraftScreen><UserDetailPage /></DraftScreen>} />
         <Route path="rbac-changes" element={<DraftScreen><RbacChangesPage /></DraftScreen>} />

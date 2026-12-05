@@ -1,3 +1,7 @@
 .employee-form .account-confirmation { display:flex; align-items:center; gap:12px; min-height:44px; font-weight:400; }
+.staff-request-details { display:grid; grid-template-columns:minmax(160px,1fr) minmax(0,3fr); gap:12px 24px; max-width:900px; margin:24px 0; }
+.staff-request-details dt { font-weight:600; }
+.staff-request-details dd { margin:0; }
+@media(max-width:600px) { .staff-request-details { grid-template-columns:minmax(0,1fr); gap:4px; } .staff-request-details dd { margin-bottom:12px; } }
 .employee-form .account-confirmation input { flex:none; width:20px; height:20px; min-height:20px; padding:0; margin:0; accent-color:#173d32; }
 @media(min-width:621px) { .admin-users-page .management-table td:nth-child(2) { white-space:nowrap; } }

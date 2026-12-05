@@ -19,7 +19,7 @@ export class StaffAccountsService {
  }
  options(actor:string,token:string|null){return this.tx.run(async c=>{
   await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');await this.authorize(c,actor,token);
-  return {...await this.roles.staffRolesOnClient(c),credentialPolicy:await this.credentials.policy(c),privilegedApproval:'OWNER_REQUIRED_NOT_YET_IMPLEMENTED'};
+  return {...await this.roles.staffRolesOnClient(c),credentialPolicy:await this.credentials.policy(c),privilegedApproval:'INDEPENDENT_OWNER_REQUIRED'};
  });}
  create(actor:string,token:string|null,input:StaffAccountDto,key:string){
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key))throw new BadRequestException('Cần Idempotency-Key dạng UUID.');
@@ -38,7 +38,7 @@ export class StaffAccountsService {
    const selection=await this.roles.staffRolesOnClient(c),role=selection.roles.find(r=>r.id===payload.roleId);
    if(selection.revision!==payload.expectedRoleRevision)throw new ConflictException('Danh sách quyền đã thay đổi; tải lại và kiểm tra vai trò.');
    if(!role)throw new BadRequestException('Không tìm thấy vai trò.');
-   if(role.reason==='OWNER_APPROVAL_REQUIRED')throw new ForbiddenException('Tài khoản đặc quyền cần Owner duyệt độc lập. Luồng duyệt chưa khả dụng.');
+   if(role.reason==='OWNER_APPROVAL_REQUIRED')throw new ForbiddenException('Tài khoản đặc quyền cần Owner duyệt độc lập. Trình gói đề xuất tài khoản đặc quyền.');
    if(!role.eligible)throw new BadRequestException('Vai trò không hợp lệ để tạo nhân viên trực tiếp.');
    if(await this.users.staffIdentityExists(c,payload))throw new ConflictException('Tên đăng nhập, email hoặc mã nhân viên đã được sử dụng.');
    const prepared=await this.credentials.prepare(c,payload.username);

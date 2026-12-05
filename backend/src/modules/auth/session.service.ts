@@ -28,10 +28,16 @@ export class SessionService {
   // Caller holds the actor user lock and shared RBAC graph lock for writes.
   // No separate pool read, touch, token/CSRF disclosure or session resurrection.
   async requirePermissionOnClient(client:PoolClient,token:string|null,actor:string,permission:string){
+    const session=await this.requireFullSessionOnClient(client,token,actor);
+    if(!(await this.rbac.effectivePermissions(session.role_id,client)).includes(permission))throw new ForbiddenException('Bạn không có quyền thực hiện thao tác.');
+  }
+
+  async requireFullSessionOnClient(client:PoolClient,token:string|null,actor:string){
     if(!token)throw new UnauthorizedException('Phiên không hợp lệ.');
     const session=await this.repository.findSession(createHash('sha256').update(token).digest('hex'),client,true);
     if(!session||String(session.user_id)!==actor)throw new UnauthorizedException('Phiên không còn hợp lệ.');
-    if(session.session_scope!=='FULL'||!(await this.rbac.effectivePermissions(session.role_id,client)).includes(permission))throw new ForbiddenException('Bạn không có quyền thực hiện thao tác.');
+    if(session.session_scope!=='FULL')throw new ForbiddenException('Cần phiên đăng nhập đầy đủ.');
+    return session;
   }
 
   tokenFromCookie(header: string | undefined): string | null {

@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getSession, logout, type AuthSession } from './auth.api';
+import {staffApprovalAccess} from '../users/staff-approvals.api';
 import { ApiRequestError } from '../../services/http-client';
 
 export default function AccountPage() {
   const navigate = useNavigate();
   const [session, setSession] = useState<AuthSession | null>(null);
   const [loading, setLoading] = useState(true);
+  const [staffOwner,setStaffOwner]=useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
-    getSession().then((value) => {
+    getSession().then(async (value) => {
       if (active) setSession(value);
+      if(value.sessionScope==='FULL'){const access=await staffApprovalAccess();if(active)setStaffOwner(access.canDecide);}
     }).catch((cause) => {
       if (!active) return;
       if (cause instanceof ApiRequestError && cause.status === 401) {
@@ -62,6 +65,8 @@ export default function AccountPage() {
           <p><span>Kho</span><Link to="/management/inventory/reservations">Xuất hàng đã giữ</Link></p>}
         {session.permissions.includes('UC12') &&
           <p><span>Kế toán</span><Link to="/management/payments">Đối chiếu chuyển khoản</Link></p>}
+        {session.sessionScope === 'FULL' && (staffOwner||session.permissions.includes('UC60')) &&
+          <p><span>Đề xuất nhân sự</span><Link to="/management/staff-account-requests">Đề xuất và duyệt tài khoản đặc quyền</Link></p>}
         {session.sessionScope === 'FULL' && session.permissions.includes('UC60') &&
           <p><span>Nhân sự mới</span><Link to="/management/users/new">Tạo tài khoản nhân sự</Link></p>}
         {session.sessionScope === 'FULL' && session.permissions.includes('UC62') &&

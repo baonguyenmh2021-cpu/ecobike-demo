@@ -14,7 +14,8 @@ export class RbacService {
       const ancestors=graph.roles.filter(p=>r.ancestorRoleIds.includes(p.id)).map(p=>p.code);
       const restricted=['OWNER','ADMIN'].includes(r.code)||ancestors.some(code=>['OWNER','ADMIN'].includes(code))||r.effectivePermissions.some(p=>/^UC(?:5[4-9]|6[0-4])$/.test(p.code)||!/^UC(?:0[1-9]|[1-5][0-9]|6[0-4])$/.test(p.code));
       const reason=r.isAbstract||r.code==='CUSTOMER'||ancestors.includes('CUSTOMER')?'NOT_STAFF':restricted?'OWNER_APPROVAL_REQUIRED':r.affectedByCycle||!base?.isAbstract||!r.ancestorRoleIds.includes(base.id)||!['UC02','UC03'].every(code=>r.effectivePermissions.some(p=>p.code===code))?'INVALID_ROLE_FOUNDATION':null;
-      return {id:r.id,code:r.code,name:r.name,eligible:reason===null,reason};
+      const privilegedEligible=['OWNER','ADMIN'].includes(r.code)&&!r.isAbstract&&!r.affectedByCycle&&!!base?.isAbstract&&r.ancestorRoleIds.includes(base.id)&&!ancestors.includes('CUSTOMER')&&['UC02','UC03'].every(code=>r.effectivePermissions.some(p=>p.code===code))&&r.effectivePermissions.every(p=>/^UC(?:0[1-9]|[1-5][0-9]|6[0-4])$/.test(p.code));
+      return {id:r.id,code:r.code,name:r.name,eligible:reason===null,privilegedEligible,reason};
     });
     return {roles,revision:graphHash(graph)};
   }

@@ -67,8 +67,12 @@ provisioning/revision audit, auth-owned temporary credentials and notifications-
 owned encrypted invitation on one caller transaction. Shared RBAC graph and
 active-Admin invariant locks precede identity registry and actor locks. No
 credential is returned or logged in audit packages. Role revision binds current
-graph generation; privileged direct creation fails closed pending its independent
-Owner approval workflow. See docs/api/staff-onboarding.md.
+graph generation; privileged direct creation fails closed and uses a separate frozen
+Owner approval workflow. The approvals owner persists STAFF_ACCOUNT_CREATE
+headers; Users composes private original-proof review, independent Owner decision
+and Admin activation through account/profile/auth/outbox owners. Role-only Owner
+authority is scoped to decisions without changing RBAC grants. Qualified-source
+superseding preserves immutable headers and prevents revival of prior intent. See docs/api/staff-onboarding.md.
 
 UsersModule owns status transitions and immutable decision audits; auth owns
 session revocation on the same caller client. Actual concrete Admin/FULL/UC62

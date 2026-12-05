@@ -1,3 +1,4 @@
+import {staffApprovalAccess} from '../users/staff-approvals.api';
 import {countOwnerAccess} from '../stock-counts/stock-count-approvals.api';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
@@ -10,22 +11,23 @@ export default function ManagementLayout() {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [staffOwner,setStaffOwner]=useState(false);
   const [countOwner,setCountOwner]=useState(false);
   const [countAccountant,setCountAccountant]=useState(false);
 
   useEffect(() => {
     let active = true;
     getSession().then(async (value) => {
-      const access=value.sessionScope==='FULL'?await countOwnerAccess():{canDecide:false,canConfirmCost:false};
+      const [access,staff]=value.sessionScope==='FULL'?await Promise.all([countOwnerAccess(),staffApprovalAccess()]):[{canDecide:false,canConfirmCost:false},{canDecide:false,canPropose:false}];
       if (!active) return;
-      if (!access.canDecide && !access.canConfirmCost && !value.permissions.includes('UC60') && !value.permissions.includes('UC61') && !value.permissions.includes('UC64') && !value.permissions.includes('UC62') && !value.permissions.includes('UC46') && !value.permissions.includes('UC44') && !value.permissions.includes('UC52') && !value.permissions.includes('UC53') && !value.permissions.includes('UC24') && !value.permissions.includes('UC49') &&
+      if (!staff.canDecide && !access.canDecide && !access.canConfirmCost && !value.permissions.includes('UC60') && !value.permissions.includes('UC61') && !value.permissions.includes('UC64') && !value.permissions.includes('UC62') && !value.permissions.includes('UC46') && !value.permissions.includes('UC44') && !value.permissions.includes('UC52') && !value.permissions.includes('UC53') && !value.permissions.includes('UC24') && !value.permissions.includes('UC49') &&
         !value.permissions.includes('UC20') && !value.permissions.includes('UC30') && !value.permissions.includes('UC28') && !value.permissions.includes('UC29') && !value.permissions.includes('UC31') && !value.permissions.includes('UC27') && !value.permissions.includes('UC47') && !value.permissions.includes('UC26') &&
         !value.permissions.includes('UC12') && !value.permissions.includes('UC42') &&
         !value.permissions.includes('UC22') && !value.permissions.includes('UC39') &&
         !value.permissions.includes('UC40') && !value.permissions.includes('UC43') && !value.permissions.includes('UC38') && !value.permissions.includes('UC32') && !value.permissions.includes('UC50') && !value.permissions.includes('UC58') && !value.permissions.includes('UC55')) {
         setError('Tài khoản không có quyền truy cập quản lý.'); return;
       }
-      setCountOwner(access.canDecide);setCountAccountant(access.canConfirmCost);
+      setStaffOwner(staff.canDecide);setCountOwner(access.canDecide);setCountAccountant(access.canConfirmCost);
       setSession(value);
     }).catch((cause) => {
       if (!active) return;
@@ -41,6 +43,7 @@ export default function ManagementLayout() {
       <Link className="brand" to="/">ECOBIKE<span> / ÁI NGHĨA</span></Link>
       <p className="management-nav-label">Vận hành cửa hàng</p>
       <nav aria-label="Quản lý">
+        {(staffOwner||session?.permissions.includes('UC60')) && <NavLink to="/management/staff-account-requests" className={({isActive})=>isActive?'active':''}>Đề xuất tài khoản</NavLink>}
         {session?.permissions.includes('UC60') && <NavLink to="/management/users/new" className={({isActive})=>isActive?'active':''}>Tạo nhân sự</NavLink>}
         {session?.permissions.includes('UC61') && <NavLink to="/management/rbac-changes" className={({isActive})=>isActive?'active':''}>Thay đổi phân quyền</NavLink>}
         {session?.permissions.includes('UC61') && <NavLink to="/management/rbac" className={({isActive})=>isActive?'active':''}>Vai trò và phân quyền</NavLink>}

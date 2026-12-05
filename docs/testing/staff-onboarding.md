@@ -42,9 +42,9 @@ Initial Chrome2/2 PASS51.5s; six screenshots were actually observed. Visual
 inspection found duplicate active navigation and duplicate role display; fixed
 and final rerun2/2 PASS37.8s. All six final screenshots at five widths were actually observed;7 full-page axe reports0violations/0incomplete archived in ignored test-results/uc60-final-reports. Root polished build PASS (main501.59kB; existing Vite warning retained). No formal screen-reader certification claim.
 
-Remaining: independent Owner approval for privileged creation (settled rule,
-not missing business decision), genuine external delivery acceptance and composed
-full WF16/UC63. Ordinary onboarding tests do not mark UC60/WF16 VERIFIED.
+The separate privileged creation implementation/gates now live in
+staff-account-approvals.md. Remaining acceptance includes genuine external
+delivery and composed full WF16/UC63. Ordinary onboarding tests do not mark UC60/WF16 VERIFIED.
 
 Final complete compiled sequential backend regression:453/453 PASS
 (1277484.2187ms),0fail/skip/cancel/todo, uc60-regression-full.log. All actual

@@ -1,5 +1,7 @@
 # Changelog
 
+- UC60 privileged onboarding adds frozen Admin proposals, independently scoped actual Owner decisions and proof/version/generation-bound Admin activation on the original57 tables. No account or temporary credential is issued before activation; user/profile/encrypted invitation/audits share one transaction. Adds private list/detail, source diagnostics, safe retries and real authority/rollback/concurrency tests, preserving direct ordinary creation. Genuine external email/full WF16 acceptance remains separate.
+
 - UC60 ordinary staff onboarding adds actual Admin/FULL authorization, graph-bound role selection, atomic account/employee/encrypted invitation/audit and intent-bound retries. Temporary sessions are capped at credential expiry and expired temporary credentials cannot change passwords. New Management form preserves retry intent and reports queued email honestly. Independent Owner approval for privileged accounts remains pending implementation; baseline57 is unchanged.
 
 - UC64 adds protected Admin read-only audit metadata, exact filters/Vietnam periods, native bigint paging and consistent count/rows under concurrent append. Strict metadata projection and reviewed public code names keep payload secrets/PII/costs out while preserving explicitly redacted legacy records. Adds real account-decision-to-audit UI flow and private navigation, with no source-history mutation or schema change.

@@ -8,5 +8,8 @@ import {EmployeesModule} from '../employees/employees.module';
 import {NotificationsModule} from '../notifications/notifications.module';
 import {StaffAccountsController} from './staff-accounts.controller';
 import {StaffAccountsService} from './staff-accounts.service';
-@Module({imports:[AuthModule,DatabaseModule,EmployeesModule,NotificationsModule],controllers:[UsersController,StaffAccountsController],providers:[UsersRepository,UsersService,StaffAccountsService],exports:[UsersService]})
+import {ApprovalsModule} from '../approvals/approvals.module';
+import {StaffApprovalService} from './staff-approval.service';
+import {StaffApprovalController} from './staff-approval.controller';
+@Module({imports:[AuthModule,DatabaseModule,EmployeesModule,NotificationsModule,ApprovalsModule],controllers:[UsersController,StaffAccountsController,StaffApprovalController],providers:[UsersRepository,UsersService,StaffAccountsService,StaffApprovalService],exports:[UsersService]})
 export class UsersModule {}
