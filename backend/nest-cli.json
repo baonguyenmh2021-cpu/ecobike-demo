@@ -2,6 +2,7 @@
   "collection": "@nestjs/schematics",
   "sourceRoot": "src",
   "compilerOptions": {
+    "assets": ["modules/reporting/fonts/**/*"],
     "deleteOutDir": true,
     "tsConfigPath": "tsconfig.json"
   }

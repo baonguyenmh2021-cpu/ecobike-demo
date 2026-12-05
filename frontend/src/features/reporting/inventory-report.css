@@ -17,3 +17,4 @@
   .inventory-report-stock-table th { overflow-wrap: normal; word-break: normal; }
   .inventory-report-stock-table th:first-child { min-width: 200px; }
 }
+.report-export-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }

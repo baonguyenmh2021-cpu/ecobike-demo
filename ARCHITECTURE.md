@@ -34,3 +34,16 @@ ReportingModule exposes effective-UC53 guarded GETs over inventory/products/move
 ## Shared financial read snapshot
 
 UC44 composes the internal UC52 reader on one caller PoolClient/read-only repeatable snapshot; no nested revenue transaction. Checked baseline view/source logic is shared, while Controller permission and explicit response projection keep Manager UC52 free of COGS/profit. Costs read immutable line totals/return snapshots and reject missing data before aggregation. Posted ledger stays separate from revenue and expenses; current debts are whole-store CURRENT_BALANCE/asOf, not historical period balances. Expense confirmation/schedule/closed-month persistence is an unapplied review proposal, so current expense/operating result remain null. See docs/api/finance-report.md and docs/architecture/expense-storage-proposal.md; no baseline/view DDL or full expense acceptance.
+
+## Financial export boundary (UC45)
+
+UC45 requires both UC44 read scope and UC45 export permission. It captures the
+existing finance projection on one read-only repeatable snapshot, with bounded
+all-page queries, then renders actual XLSX/PDF from explicit authorized fields
+after releasing the database client. No persistent file, new table or browser
+renderer is needed. Exact money/IDs are text in Excel; Noto Sans is embedded in
+PDF. Current debts retain their whole-store/current-time basis; unavailable
+expenses/operating profit remain marked unavailable. Shared revenue aggregates
+order items once by order before joining, avoiding repeated per-order scans
+without changing original price/discount/return/cost definitions. See
+docs/api/report-export.md. Expense persistence remains deliberately deferred.

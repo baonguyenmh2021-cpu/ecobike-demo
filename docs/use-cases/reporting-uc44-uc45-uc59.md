@@ -6,7 +6,7 @@ IN_PROGRESS: real existing-schema API/UI and tests for shared revenue, line-tota
 
 ## UC45 — Excel/PDF export
 
-NOT_STARTED: export must use the same source, one consistent snapshot, role-authorized fields, filter/time/source/completeness metadata, visible current-debt basis and unavailable expense markers. Manager scope cannot download COGS/profit through export. Actual XLSX/PDF generation, accessibility/visual checks and UI/API/export parity remain pending. No fake download action or file descriptor is implementation.
+IN_PROGRESS: actual XLSX/PDF over the existing UC44 source, one consistent snapshot, both UC44/UC45 permissions, filter/time/source/completeness metadata, visible current-debt basis and unavailable expense markers. All source rows within the documented export limit are included; no current-page truncation. Manager scope cannot download COGS/profit. See docs/api/report-export.md and docs/testing/report-export.md for actual gates. Confirmed expense-dependent content and complete WF15 acceptance remain deferred with the unapplied expense-storage proposal.
 
 ## UC59 — Owner profit report
 

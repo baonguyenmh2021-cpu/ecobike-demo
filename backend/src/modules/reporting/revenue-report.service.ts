@@ -11,16 +11,17 @@ export const revenueReportSources=`WITH bounds AS (
  SELECT order_id,channel,occurred_at,event_type,sum(net_revenue) AS amount,
  sum(cogs) AS cost,count(*) AS lines,count(*) FILTER(WHERE cogs IS NULL) AS missing_cost
  FROM v_revenue_events GROUP BY order_id,channel,occurred_at,event_type
+), item_totals AS MATERIALIZED (
+ SELECT i.order_id,count(*) AS n,sum(i.quantity::numeric*i.unit_price) AS gross
+ FROM order_items i GROUP BY i.order_id
 ), sale_sources AS MATERIALIZED (
  SELECT o.id,o.code,o.channel,o.placed_at,o.status,o.tax_amount,o.shipping_fee,
  CASE WHEN o.channel='POS' THEN o.completed_at ELSE o.delivered_at END AS at,
  CASE WHEN v.lines=s.n AND v.amount=s.gross-o.discount_amount THEN v.amount ELSE s.gross-o.discount_amount END AS amount,
  (v.lines=s.n AND v.amount=s.gross-o.discount_amount) IS TRUE AS view_matches,
- (s.n>0 AND s.gross=o.subtotal AND s.gross>=o.discount_amount) AS valid
- FROM orders o LEFT JOIN LATERAL (
-  SELECT count(*) AS n,sum(i.quantity::numeric*i.unit_price) AS gross
-  FROM order_items i WHERE i.order_id=o.id
- ) s ON true LEFT JOIN view_sources v ON v.order_id=o.id AND v.event_type='SALE'
+ (COALESCE(s.n,0)>0 AND s.gross=o.subtotal AND s.gross>=o.discount_amount) AS valid
+ FROM orders o LEFT JOIN item_totals s ON s.order_id=o.id
+ LEFT JOIN view_sources v ON v.order_id=o.id AND v.event_type='SALE'
  AND v.occurred_at=CASE WHEN o.channel='POS' THEN o.completed_at ELSE o.delivered_at END
  WHERE ($3='ALL' OR o.channel=$3)
 ), return_sources AS MATERIALIZED (
@@ -68,7 +69,7 @@ export class RevenueReportService {
   }
 
   // Internal composition only: caller owns the single read-only transaction.
-  async readOnClient(q:RevenueReportQuery,client:PoolClient) {
+  async readOnClient(q:RevenueReportQuery,client:PoolClient,pageSize=20) {
     const params=[q.from,q.to,q.channel];
       const at=(await client.query('SELECT transaction_timestamp() AS at')).rows[0].at;
       const summary=(await client.query(revenueReportSources+`
@@ -102,10 +103,10 @@ export class RevenueReportService {
       const entries=(await client.query(revenueReportSources+` SELECT e.type,e.id::text AS id,e.order_id::text AS "orderId",e.code,e.channel,e.at,
        CASE WHEN e.valid THEN e.amount::text ELSE NULL END AS amount,
        CASE WHEN e.valid THEN e.tax::text ELSE NULL END AS vat,
-       e.valid IS TRUE AS valid FROM in_period e ORDER BY e.at DESC,e.type,e.id DESC LIMIT 20 OFFSET $4`,[...params,(q.page-1)*20])).rows;
+       e.valid IS TRUE AS valid FROM in_period e ORDER BY e.at DESC,e.type,e.id DESC LIMIT $5 OFFSET $4`,[...params,(q.page-1)*pageSize,pageSize])).rows;
       const viewDiagnostics=(await client.query(revenueReportSources+` SELECT count(*)::int AS "mismatchedSales"
        FROM sale_sources s,bounds b WHERE s.at>=b.lo AND s.at<b.hi AND NOT s.view_matches`,params)).rows[0];
-      return {at,timezone:'Asia/Ho_Chi_Minh',...q,pageSize:20,total,summary,entries,timing,posting,viewDiagnostics,
+      return {at,timezone:'Asia/Ho_Chi_Minh',...q,pageSize,total,summary,entries,timing,posting,viewDiagnostics,
         complete:viewDiagnostics.mismatchedSales===0&&summary.every(r=>r.issues===0)&&timing.sales===0&&timing.returns===0&&posting.payments===0&&posting.refunds===0&&posting.orphans===0};
   }
 }

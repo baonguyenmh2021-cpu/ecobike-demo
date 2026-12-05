@@ -1,5 +1,7 @@
 # Changelog
 
+- UC45 actual permission-protected Excel/PDF export over the shared existing-schema finance snapshot, all source pages within a documented bound, exact text-cell money/IDs, embedded Vietnamese font and explicit current-debt/incomplete-expense markers. No expense migration or fabricated operating profit.
+
 ## Unreleased — 4 December 2026
 
 - Partial UC44 existing-schema financial report adds protected COGS/return snapshots, same-client revenue composition, checked baseline view reuse, posted ledger and CURRENT_BALANCE debts. Captures approved DEC-REPORT01..05, exact provisional allocation policy and an unapplied persistence proposal. Expenses/operating profit remain null, full UC44/59/export acceptance pending.

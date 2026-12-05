@@ -10,6 +10,8 @@ playwright-report/
 *.log
 *.tsbuildinfo
 .cache/npm/
+.cache/python/
+.cache/python-core/
 .vscode/
 .idea/
 .DS_Store

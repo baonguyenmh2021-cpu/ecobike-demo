@@ -3,6 +3,7 @@ import {useSearchParams} from 'react-router-dom';
 import {requestJson} from '../../services/http-client';
 import type {RevenueReport} from './RevenueReportPage';
 import './inventory-report.css';
+import FinanceExport from './FinanceExport';
 export interface FinanceReport{
  at:string;from:string;to:string;channel:string;page:number;cashPage:number;costPage:number;revenue:RevenueReport;
  costs:{channel:string;sold:string;reversed:string;net:string;issues:number}[];costTotal:number;
@@ -30,6 +31,7 @@ export default function FinanceReportPage(){
   </form><p>Kỳ [từ ngày, đến ngày), giờ Việt Nam. Bộ lọc kỳ/kênh không áp vào số dư công nợ hiện tại.</p></section>
   {loading&&<p role="status">Đang tổng hợp tài chính…</p>}{error&&<p role="alert" className="form-error">{error}</p>}
   {data&&<>
+   <FinanceExport key={`${data.from}/${data.to}/${data.channel}`} from={data.from} to={data.to} channel={data.channel}/>
    <p>Snapshot: {date.format(new Date(data.at))} · {data.from} đến trước {data.to}</p>
    <section className="management-section"><h2>Báo cáo chưa đầy đủ</h2><p>Chi phí vận hành: Chưa xác định. Kết quả hoạt động: Chưa xác định.</p><p>Chưa có nguồn chứng từ chi phí được xác nhận và lịch phân bổ đủ điều kiện. Không mặc định các khoản này bằng 0.</p>
     {!data.revenue.complete&&<p>Doanh thu còn nguồn cần đối soát hoặc thiếu ngày ghi nhận.</p>}

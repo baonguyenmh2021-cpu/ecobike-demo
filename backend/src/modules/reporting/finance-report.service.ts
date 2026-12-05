@@ -37,11 +37,12 @@ const cashSources=`WITH cash AS (
 @Injectable()
 export class FinanceReportService {
  constructor(private readonly db:DatabaseService,private readonly revenue:RevenueReportService) {}
- async read(q:FinanceReportQuery){
+ async read(q:FinanceReportQuery,exportAll=false){
+  const pageSize=exportAll?5001:20;
   const client=await this.db.acquireClient(),params=[q.from,q.to,q.channel];
   try{
    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
-   const revenue=await this.revenue.readOnClient({from:q.from,to:q.to,channel:q.channel,page:q.page},client);
+   const revenue=await this.revenue.readOnClient({from:q.from,to:q.to,channel:q.channel,page:q.page},client,pageSize);
    const costs=(await client.query(costSources+` SELECT c.channel,
     COALESCE(sum(e.amount) FILTER(WHERE e.valid AND e.type='SALE'),0)::text AS sold,
     COALESCE(-sum(e.amount) FILTER(WHERE e.valid AND e.type='RETURN'),0)::text AS reversed,
@@ -52,7 +53,7 @@ export class FinanceReportService {
    const costTotal=Number((await client.query(costSources+' SELECT count(*) FROM cost_events',params)).rows[0].count);
    const costEntries=(await client.query(costSources+` SELECT e.type,e.id::text AS id,e.order_id::text AS "orderId",e.code,e.channel,e.at,e.valid,
     CASE WHEN e.valid THEN e.amount::text ELSE NULL END AS amount FROM cost_events e
-    ORDER BY e.at DESC,e.type,e.id DESC LIMIT 20 OFFSET $4`,[...params,(q.costPage-1)*20])).rows;
+    ORDER BY e.at DESC,e.type,e.id DESC LIMIT $5 OFFSET $4`,[...params,(q.costPage-1)*pageSize,pageSize])).rows;
    const cash=(await client.query(cashSources+` SELECT
     COALESCE(sum(amount) FILTER(WHERE txn_type='IN'),0)::text AS inflow,
     COALESCE(sum(amount) FILTER(WHERE txn_type='OUT'),0)::text AS outflow,
@@ -62,7 +63,7 @@ export class FinanceReportService {
     (SELECT count(*)::int FROM selected) AS total FROM selected`,params)).rows[0];
    const cashEntries=(await client.query(cashSources+` SELECT s.id::text AS id,s.txn_type AS direction,s.amount::text AS amount,s.txn_date AS at,
     s.cash_account AS account,s.source_type AS source,s.source_id::text AS "sourceId",s.reversal_of_id::text AS "reversalOfId"
-    FROM selected s ORDER BY s.txn_date DESC,s.id DESC LIMIT 20 OFFSET $4`,[...params,(q.cashPage-1)*20])).rows;
+    FROM selected s ORDER BY s.txn_date DESC,s.id DESC LIMIT $5 OFFSET $4`,[...params,(q.cashPage-1)*pageSize,pageSize])).rows;
    const debtRows=(await client.query(`SELECT d.party_type AS party,
     count(*)::int AS count,COALESCE(sum(d.total_amount),0)::text AS total,
     COALESCE(sum(d.paid_amount),0)::text AS paid,
