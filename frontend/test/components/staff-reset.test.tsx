@@ -1,0 +1,10 @@
+import {it,expect,vi,beforeEach} from 'vitest';
+import {render,screen,waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import StaffResetPanel from '../../src/features/users/StaffResetPanel';
+import {requestJson} from '../../src/services/http-client';
+vi.mock('../../src/services/http-client',()=>({requestJson:vi.fn()}));
+const target={id:'22',username:'staff',email:'staff@example.test',status:'LOCKED',role:'SALES_STAFF',eligible:true,revision:'a'.repeat(64)};
+beforeEach(()=>vi.mocked(requestJson).mockReset());
+it('UC63 protected target never exposes a reset form',async()=>{vi.mocked(requestJson).mockResolvedValue({...target,eligible:false,email:null});render(<StaffResetPanel id="22" csrf="csrf"/>);await screen.findByText(/Đích được bảo vệ hoặc chưa có email hợp lệ/);expect(screen.queryByRole('button',{name:'Reset và thu hồi phiên cũ'})).toBeNull();});
+it('UC63 failed transport retry preserves the bound revision and key',async()=>{vi.mocked(requestJson).mockResolvedValueOnce(target).mockRejectedValueOnce(new Error('Connection lost')).mockResolvedValueOnce({}).mockResolvedValue(target);render(<StaffResetPanel id="22" csrf="csrf"/>);const u=userEvent.setup();await screen.findByLabelText('Lý do reset');await u.type(screen.getByLabelText('Lý do reset'),'Confirm employee recovery');await u.click(screen.getByRole('checkbox'));await u.click(screen.getByRole('button',{name:'Reset và thu hồi phiên cũ'}));await screen.findByRole('alert');const first=vi.mocked(requestJson).mock.calls[1];await u.click(screen.getByRole('button',{name:'Reset và thu hồi phiên cũ'}));await waitFor(()=>expect(vi.mocked(requestJson).mock.calls.length).toBeGreaterThan(2));expect(vi.mocked(requestJson).mock.calls[2][1]).toEqual(first[1]);});

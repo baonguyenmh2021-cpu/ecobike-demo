@@ -161,4 +161,10 @@ export class AuthRepository {
       WHERE user_id=$1 AND used_at IS NULL
     `, [userId]);
   }
+
+  async resetStaffCredential(client:PoolClient,userId:string,passwordHash:string,expiresAt:Date){
+    await client.query('UPDATE users SET password_hash=$2,must_change_password=true,temporary_password_expires_at=$3,password_changed_at=clock_timestamp() WHERE id=$1',[userId,passwordHash,expiresAt]);
+    await this.revokeAllSessions(client,userId);
+    await client.query('UPDATE password_resets SET used_at=clock_timestamp() WHERE user_id=$1 AND used_at IS NULL',[userId]);
+  }
 }

@@ -1,0 +1,7 @@
+# UC63 operational reset
+
+Actual active ADMIN + FULL + UC63 may review `GET /api/admin/staff-password-resets/:id` and submit `POST` to the same path with expectedRevision, reason, CSRF and UUID Idempotency-Key. Revision binds private credential state, identity, account status and current role graph; no credential/hash is exposed. Target is a concrete ordinary staff role with configured email, ACTIVE or LOCKED. Self, customers, abstract/inherited privileged roles, Owner/Admin remain refused pending the separate unresolved protected-target rule. This is an implementation boundary, not a settled ban on all future Admin recovery.
+
+One transaction locks operation → shared graph → Admin invariant → native actor/target users. Auth owns password replacement, mandatory-change expiry, session and challenge revocation (`password_resets`). Email destination comes only from locked account state; encrypted outbox and safe audit share the transaction. LOCKED and verification/counter/profile/role state are preserved. No password is returned or logged. Same intent replay returns the original safe queued receipt; changed intent or stale revision conflicts. New temporary login is limited (`PASSWORD_CHANGE_ONLY`) and must change password, as UC60. QUEUED is not SENT. Baseline57 and development database remain untouched.
+
+Genuine external SMTP delivery and full WF16 acceptance remain separate from the defined operational-reset backend/frontend/browser gates.
