@@ -50,12 +50,13 @@ export class OrdersController {
 
   @Get('quote')
   async quote(@Headers('cookie') cookie: string | undefined,
-    @Query('fulfillmentMethod') method: string | undefined) {
+    @Query('fulfillmentMethod') method: string | undefined,
+    @Query('promotionCode') promotionCode?: string) {
     if (method !== 'PICKUP' && method !== 'DELIVERY') {
       throw new BadRequestException('Cách nhận hàng không hợp lệ.');
     }
     const identity = await this.carts.identity(cookie, false);
-    return this.orders.quote(identity, method);
+    return this.orders.quote(identity, method, promotionCode);
   }
 
   @Post()

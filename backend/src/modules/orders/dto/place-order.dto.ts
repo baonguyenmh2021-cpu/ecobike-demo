@@ -21,4 +21,7 @@ export class PlaceOrderDto {
 
   @IsIn(['PAY_AT_PICKUP', 'COD', 'BANK_TRANSFER'])
   paymentPreference!: 'PAY_AT_PICKUP' | 'COD' | 'BANK_TRANSFER';
+
+  @IsOptional() @IsString() @MaxLength(80)
+  promotionCode?: string;
 }

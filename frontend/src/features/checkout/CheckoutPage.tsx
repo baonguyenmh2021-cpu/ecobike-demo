@@ -22,7 +22,12 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [promoInput, setPromoInput] = useState('');
+  const [appliedCode, setAppliedCode] = useState('');
+  const [promoBusy, setPromoBusy] = useState(false);
+  const [promoError, setPromoError] = useState('');
   const key = useRef<string | null>(null);
+  const appliedCodeRef = useRef('');
 
   useEffect(() => {
     let active = true;
@@ -31,8 +36,22 @@ export default function CheckoutPage() {
       if (!active) return;
       setCart(value);
       if (value.items.length === 0 || !value.canCheckout) return;
-      const next = await getQuote(method);
-      if (active) setQuote(next);
+      const code = appliedCodeRef.current;
+      try {
+        const next = await getQuote(method, code || undefined);
+        if (active) setQuote(next);
+      } catch (cause) {
+        if (!active) return;
+        if (code) {
+          appliedCodeRef.current = '';
+          setAppliedCode('');
+          setPromoError(cause instanceof Error ? cause.message : 'Mã khuyến mãi không còn hợp lệ.');
+          const fallback = await getQuote(method);
+          if (active) setQuote(fallback);
+        } else {
+          throw cause;
+        }
+      }
     }).catch((cause) => { if (active) setError(cause instanceof Error ? cause.message :
       'Không thể lấy báo giá.'); })
       .finally(() => { if (active) setLoading(false); });
@@ -45,6 +64,46 @@ export default function CheckoutPage() {
     if (value === 'PICKUP') setAddress('');
   }
 
+  async function applyPromo() {
+    const trimmed = promoInput.trim().toUpperCase();
+    if (!trimmed) {
+      setPromoError('Vui lòng nhập mã khuyến mãi.');
+      return;
+    }
+    setPromoBusy(true);
+    setPromoError('');
+    key.current = null;
+    try {
+      const next = await getQuote(method, trimmed);
+      const nextCode = next.promotionCode ?? trimmed;
+      appliedCodeRef.current = nextCode;
+      setQuote(next);
+      setAppliedCode(nextCode);
+      setPromoInput(nextCode);
+    } catch (cause) {
+      setPromoError(cause instanceof Error ? cause.message : 'Mã khuyến mãi không đủ điều kiện.');
+    } finally {
+      setPromoBusy(false);
+    }
+  }
+
+  async function clearPromo() {
+    setPromoBusy(true);
+    setPromoError('');
+    key.current = null;
+    try {
+      const next = await getQuote(method);
+      appliedCodeRef.current = '';
+      setQuote(next);
+      setAppliedCode('');
+      setPromoInput('');
+    } catch (cause) {
+      setPromoError(cause instanceof Error ? cause.message : 'Không thể cập nhật báo giá.');
+    } finally {
+      setPromoBusy(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!cart || !quote) return;
@@ -55,11 +114,15 @@ export default function CheckoutPage() {
         receiverEmail: email.trim(), fulfillmentMethod: method,
         ...(method === 'DELIVERY' ? { shippingAddress: address } : {}),
         paymentPreference,
-        quoteHash: quote.quoteHash }, cart.csrfToken, key.current);
+        quoteHash: quote.quoteHash,
+        ...(quote.promotionCode ? { promotionCode: quote.promotionCode } : {}) }, cart.csrfToken, key.current);
       setPlaced(result); key.current = null;
     } catch (cause) {
-      if (cause instanceof ApiRequestError && cause.status === 409) {
-        getQuote(method).then(setQuote).catch(() => {});
+      if (cause instanceof ApiRequestError && (cause.status === 409 || cause.status === 422)) {
+        getQuote(method, appliedCode || undefined).then(setQuote).catch(() => {
+          setAppliedCode('');
+          getQuote(method).then(setQuote).catch(() => {});
+        });
       }
       setError(cause instanceof Error ? cause.message : 'Không thể đặt hàng.');
     } finally { setBusy(false); }
@@ -72,7 +135,7 @@ export default function CheckoutPage() {
     {error && <p role="alert" className="form-error">{error}</p>}
     {placed ? <section className="checkout-success" role="status"><h2>Đã đặt đơn {placed.code}</h2>
       <p>Trạng thái: đã đặt, chưa thanh toán. Hàng được giữ đến {new Date(placed.holdExpiresAt).toLocaleString('vi-VN')}.</p>
-      <p>Tổng tạm tính đã chốt: <strong>{money(Number(placed.total))}</strong>.</p>
+      <p>Tổng tạm tính đã chốt: <strong>{money(Number(placed.total))}</strong>{placed.promotionCode ? ` (đã giảm ${money(Number(placed.discountAmount ?? 0))} với mã ${placed.promotionCode})` : ''}.</p>
       {paymentPreference === 'BANK_TRANSFER' && <p>Đơn đang chờ đối chiếu chuyển khoản. Liên hệ cửa hàng để nhận thông tin thanh toán; chỉ nhân viên có quyền mới xác nhận đã thu tiền.</p>}
       <p><Link to={`/track-order?code=${encodeURIComponent(placed.code)}`}>
         Xác minh email và theo dõi đơn</Link></p></section> :
@@ -113,9 +176,42 @@ export default function CheckoutPage() {
         {quote.items.map((item) => <div key={item.sku}><span>{item.name} × {item.quantity}</span>
           <strong>{money(Number(item.lineTotal))}</strong></div>)}
         <div><span>Tiền hàng</span><strong>{money(Number(quote.subtotal))}</strong></div>
+        {Number(quote.discountAmount) > 0 && (
+          <div>
+            <span>Giảm giá{quote.promotionCode ? ` (${quote.promotionCode})` : ''}</span>
+            <strong>−{money(Number(quote.discountAmount))}</strong>
+          </div>
+        )}
         <div><span>Phí giao hàng</span><strong>{money(Number(quote.shippingFee))}</strong></div>
         <div><span>Thuế</span><strong>{money(Number(quote.taxAmount))}</strong></div>
         <div className="checkout-total"><span>Tổng cộng</span><strong>{money(Number(quote.total))}</strong></div>
+        <div className="checkout-promo">
+          <label htmlFor="promotionCode">Mã khuyến mãi (tối đa 1 mã/đơn)</label>
+          <div className="checkout-promo-row">
+            <input
+              id="promotionCode"
+              maxLength={80}
+              disabled={promoBusy || busy}
+              value={promoInput}
+              onChange={(e) => { setPromoInput(e.target.value); setPromoError(''); }}
+              placeholder="VD: ECO10"
+            />
+            <button type="button" disabled={promoBusy || busy} onClick={() => void applyPromo()}>
+              {promoBusy ? 'Đang kiểm…' : 'Áp dụng mã'}
+            </button>
+            {appliedCode && (
+              <button type="button" disabled={promoBusy || busy} onClick={() => void clearPromo()}>
+                Bỏ mã
+              </button>
+            )}
+          </div>
+          {promoError && <p role="alert" className="form-error">{promoError}</p>}
+          {quote.promotionCode && (
+            <p role="status" className="checkout-promo-applied">
+              Đang áp dụng mã {quote.promotionCode} — chỉ kiểm tra giá, chưa trừ lượt cho tới khi đặt hàng.
+            </p>
+          )}
+        </div>
         <p>{quote.note}</p>
       </aside></div>}
   </main></div>;

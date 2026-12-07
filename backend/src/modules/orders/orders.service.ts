@@ -7,6 +7,7 @@ import { TransactionService } from '../../database/transaction.service';
 import { CartsService, type CartIdentity } from '../carts/carts.service';
 import { PlaceOrderDto } from './dto/place-order.dto';
 import { StockNotificationsService } from '../notifications/stock-notifications.service';
+import { PromotionQuoteService, type PromotionEvaluation } from '../promotions/promotion-quote.service';
 
 type Method = 'PICKUP' | 'DELIVERY';
 interface Line { id: string; sku: string; name: string; quantity: number;
@@ -19,7 +20,8 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly database: DatabaseService,
     private readonly transactions: TransactionService,
     private readonly carts: CartsService,
-    private readonly notifications: StockNotificationsService) {}
+    private readonly notifications: StockNotificationsService,
+    private readonly promotionQuotes: PromotionQuoteService) {}
 
   onModuleInit() {
     if (process.env.HOLD_SWEEP_ENABLED !== 'true') return;
@@ -66,13 +68,14 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return result.rows;
   }
 
-  private pricing(lines: Line[], method: Method) {
+  private pricing(lines: Line[], method: Method, promoEval: PromotionEvaluation | null = null) {
     if (lines.length === 0) throw new BadRequestException('Giỏ hàng đang trống.');
     const unavailable = lines.find((line) => line.status !== 'ACTIVE' ||
       line.available < line.quantity || line.quantity <= 0);
     if (unavailable) throw new ConflictException('Giỏ có sản phẩm ngừng bán hoặc không đủ tồn.');
     const subtotalCents = lines.reduce((sum, line) =>
       sum + this.cents(line.unit_price) * BigInt(line.quantity), 0n);
+    const discountCents = promoEval ? this.cents(promoEval.discountAmount) : 0n;
     const taxSetting = process.env.CHECKOUT_TAX_RATE_PERCENT;
     const deliverySetting = process.env.CHECKOUT_DELIVERY_FEE_VND;
     if (process.env.NODE_ENV === 'production' &&
@@ -86,9 +89,26 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       throw new ServiceUnavailableException('Chính sách thuế hoặc phí giao hàng không hợp lệ.');
     }
     const shippingCents = method === 'DELIVERY' ? BigInt(deliveryFee) * 100n : 0n;
+    const eligibleSet = new Set(promoEval?.eligibleProductIds ?? []);
+    const eligibleLines = discountCents > 0n ? lines.filter((l) => eligibleSet.has(l.id)) : [];
+    const eligibleTotalCents = eligibleLines.reduce(
+      (sum, l) => sum + this.cents(l.unit_price) * BigInt(l.quantity),
+      0n,
+    );
+    const lastEligibleId = eligibleLines.length > 0 ? eligibleLines[eligibleLines.length - 1].id : null;
+    let allocatedDiscountCents = 0n;
     const pricedItems = lines.map((line) => {
       const lineCents = this.cents(line.unit_price) * BigInt(line.quantity);
-      const lineTax = ((lineCents * BigInt(taxRate) + 5000n) / 10000n) * 100n;
+      let lineDiscount = 0n;
+      if (discountCents > 0n && eligibleSet.has(line.id) && eligibleTotalCents > 0n) {
+        lineDiscount =
+          line.id === lastEligibleId
+            ? discountCents - allocatedDiscountCents
+            : (discountCents * lineCents) / eligibleTotalCents;
+        allocatedDiscountCents += lineDiscount;
+      }
+      const taxableCents = lineCents - lineDiscount;
+      const lineTax = ((taxableCents * BigInt(taxRate) + 5000n) / 10000n) * 100n;
       return { sku: line.sku, name: line.name, quantity: line.quantity,
         unitPrice: line.unit_price, lineTotal: this.amount(lineCents),
         taxAmount: this.amount(lineTax) };
@@ -97,18 +117,44 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       sum + this.cents(item.taxAmount), 0n);
     const quote = { fulfillmentMethod: method,
       items: pricedItems,
-      subtotal: this.amount(subtotalCents), shippingFee: this.amount(shippingCents),
-      taxAmount: this.amount(taxCents), total: this.amount(subtotalCents + shippingCents + taxCents) };
-    const quoteHash = createHash('sha256').update(JSON.stringify({quote,policyVersions:lines.map(line=>line.policy_version)})).digest('hex');
+      subtotal: this.amount(subtotalCents),
+      discountAmount: this.amount(discountCents),
+      promotionCode: promoEval?.code ?? null,
+      shippingFee: this.amount(shippingCents),
+      taxAmount: this.amount(taxCents),
+      total: this.amount(subtotalCents - discountCents + shippingCents + taxCents) };
+    const quoteHash = createHash('sha256').update(JSON.stringify({
+      quote,
+      promotionId: promoEval?.id ?? null,
+      policyVersions: lines.map((line) => line.policy_version),
+    })).digest('hex');
     return { ...quote, quoteHash, note: taxSetting === undefined || deliverySetting === undefined
       ? 'Giá và tồn được kiểm tra lại khi xác nhận. Thuế/phí đang là 0 trong môi trường phát triển; chưa sẵn sàng triển khai.'
       : 'Giá và tồn được kiểm tra lại khi xác nhận; thuế và phí theo cấu hình cửa hàng.' };
   }
 
-  async quote(identity: CartIdentity, method: Method) {
-    const id = await this.cartId(identity);
-    if (!id) throw new BadRequestException('Giỏ hàng đang trống.');
-    return this.pricing(await this.lines(id), method);
+  async quote(identity: CartIdentity, method: Method, promotionCode?: string) {
+    const trimmedCode = promotionCode?.trim() || null;
+    return this.transactions.run(async (client) => {
+      await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const id = await this.cartId(identity, client);
+      if (!id) throw new BadRequestException('Giỏ hàng đang trống.');
+      const lines = await this.lines(id, client);
+      const promoEval = trimmedCode
+        ? await this.promotionQuotes.evaluateOnClient(client, {
+            rawCode: trimmedCode,
+            channel: 'ONLINE',
+            lines: lines.map((l) => ({
+              productId: l.id,
+              sku: l.sku,
+              quantity: l.quantity,
+              unitPrice: l.unit_price,
+            })),
+            lockPromotion: false,
+          })
+        : null;
+      return this.pricing(lines, method, promoEval);
+    });
   }
 
   private async holdMinutes(client: PoolClient) {
@@ -211,19 +257,25 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         !['PAY_AT_PICKUP', 'BANK_TRANSFER'].includes(input.paymentPreference))) {
       throw new BadRequestException('Thông tin nhận hàng hoặc cách thanh toán không hợp lệ.');
     }
+    const promoCode = input.promotionCode?.trim().toUpperCase() || null;
     const owner = identity.guest ? `guest:${createHash('sha256').update(identity.token).digest('hex')}`
       : `customer:${identity.customerId}`;
     const checkoutKey = `UC11:${createHash('sha256').update(owner).digest('hex').slice(0, 32)}:${key}`;
     const fingerprint = createHash('sha256').update(JSON.stringify({
       name, phone, address, email, fulfillmentMethod: input.fulfillmentMethod,
       paymentPreference: input.paymentPreference, quoteHash: input.quoteHash,
+      ...(promoCode ? { promotionCode: promoCode } : {}),
     })).digest('hex');
     return this.transactions.run(async (client) => {
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [checkoutKey]);
       const previous = await client.query<{ id: string; code: string; status: string;
-        payment_status: string; total_amount: string; hold_expires_at: Date;
-        after_json: { fingerprint: string } }>(`SELECT o.id,o.code,o.status,o.payment_status,o.total_amount,
-        o.hold_expires_at,a.after_json FROM orders o JOIN audit_logs a
+        payment_status: string; discount_amount: string; promotion_code: string | null;
+        total_amount: string; hold_expires_at: Date;
+        after_json: { fingerprint: string } }>(`SELECT o.id,o.code,o.status,o.payment_status,
+        o.discount_amount,p.code AS promotion_code,o.total_amount,
+        o.hold_expires_at,a.after_json FROM orders o
+        LEFT JOIN promotions p ON p.id=o.promotion_id
+        JOIN audit_logs a
         ON a.entity='orders' AND a.entity_id=o.id AND a.action='CHECKOUT_PLACED'
         WHERE o.checkout_key=$1 LIMIT 1`, [checkoutKey]);
       if (previous.rows[0]) {
@@ -232,7 +284,8 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         }
         const order = previous.rows[0];
         return { id: order.id, code: order.code, status: order.status,
-          paymentStatus: order.payment_status, total: order.total_amount,
+          paymentStatus: order.payment_status, discountAmount: order.discount_amount,
+          promotionCode: order.promotion_code, total: order.total_amount,
           holdExpiresAt: order.hold_expires_at };
       }
       const cartId = await this.cartId(identity, client);
@@ -240,6 +293,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       await client.query('SELECT id FROM carts WHERE id=$1 FOR UPDATE', [cartId]);
       const lines = await this.lines(cartId, client);
       if (lines.length === 0) throw new BadRequestException('Giỏ hàng đang trống.');
+      // Lock promotions before sorted product/inventory rows to match UC48 lock order.
+      if (promoCode) {
+        await client.query('SELECT id FROM promotions WHERE code=$1 FOR UPDATE', [promoCode]);
+      }
       // The cart and inventory rows are locked in stable product order.
       for (const line of lines) {
         const locked = await client.query<Line>(`SELECT p.id,p.sku,p.name,p.list_price AS unit_price,p.warranty_policy_version AS policy_version,
@@ -255,7 +312,20 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
           FROM inventories WHERE product_id=$1`, [line.id]);
         line.available = available.rows[0].available;
       }
-      const quote = this.pricing(lines, input.fulfillmentMethod);
+      const promoEval = promoCode
+        ? await this.promotionQuotes.evaluateOnClient(client, {
+            rawCode: promoCode,
+            channel: 'ONLINE',
+            lines: lines.map((l) => ({
+              productId: l.id,
+              sku: l.sku,
+              quantity: l.quantity,
+              unitPrice: l.unit_price,
+            })),
+            lockPromotion: false,
+          })
+        : null;
+      const quote = this.pricing(lines, input.fulfillmentMethod, promoEval);
       if (quote.quoteHash !== input.quoteHash) {
         throw new ConflictException('Báo giá đã thay đổi. Vui lòng xác nhận lại.');
       }
@@ -266,12 +336,12 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
         `SELECT nextval(pg_get_serial_sequence('orders','id'))::text AS id`)).rows[0].id;
       const code = `ORD${orderId}`;
       const order = await client.query<{ id: string; hold_expires_at: Date }>(`
-        INSERT INTO orders(id,code,customer_id,channel,status,payment_status,receiver_name,
+        INSERT INTO orders(id,code,customer_id,channel,status,payment_status,promotion_id,receiver_name,
           receiver_phone,receiver_email,shipping_address,subtotal,discount_amount,shipping_fee,
           tax_amount,total_amount,placed_at,checkout_key,fulfillment_method,hold_expires_at)
-        VALUES ($1,$2,$3,'ONLINE','PLACED','UNPAID',$4,$5,$6,$7,$8,0,$9,$10,$11,now(),$12,$13,$14)
-        RETURNING id,hold_expires_at`, [orderId, code, identity.customerId, name, phone, email,
-        address, quote.subtotal, quote.shippingFee, quote.taxAmount, quote.total,
+        VALUES ($1,$2,$3,'ONLINE','PLACED','UNPAID',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now(),$14,$15,$16)
+        RETURNING id,hold_expires_at`, [orderId, code, identity.customerId, promoEval?.id ?? null, name, phone, email,
+        address, quote.subtotal, quote.discountAmount, quote.shippingFee, quote.taxAmount, quote.total,
         checkoutKey, input.fulfillmentMethod, expires.rows[0].expires_at]);
       for (const [index, line] of lines.entries()) {
         const item = await client.query<{ id: string }>(`INSERT INTO order_items(order_id,
@@ -290,9 +360,11 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       await client.query(`INSERT INTO audit_logs(action,entity,entity_id,after_json)
         VALUES ('CHECKOUT_PLACED','orders',$1,$2::json)`, [orderId,
         JSON.stringify({ fingerprint, paymentPreference: input.paymentPreference,
-          quoteHash: input.quoteHash })]);
+          quoteHash: input.quoteHash, promotionId: promoEval?.id ?? null,
+          promotionCode: quote.promotionCode, discountAmount: quote.discountAmount })]);
       await client.query('DELETE FROM cart_items WHERE cart_id=$1', [cartId]);
       return { id: order.rows[0].id, code, status: 'PLACED', paymentStatus: 'UNPAID',
+        discountAmount: quote.discountAmount, promotionCode: quote.promotionCode,
         total: quote.total, holdExpiresAt: order.rows[0].hold_expires_at };
     });
   }

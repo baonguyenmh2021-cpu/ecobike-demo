@@ -6,6 +6,8 @@ export interface Quote {
   items: Array<{ sku: string; name: string; quantity: number;
     unitPrice: string; lineTotal: string; taxAmount: string }>;
   subtotal: string;
+  discountAmount: string;
+  promotionCode: string | null;
   shippingFee: string;
   taxAmount: string;
   total: string;
@@ -21,6 +23,7 @@ export interface PlaceOrderInput {
   shippingAddress?: string;
   paymentPreference: 'PAY_AT_PICKUP' | 'COD' | 'BANK_TRANSFER';
   quoteHash: string;
+  promotionCode?: string;
 }
 
 export interface PlacedOrder {
@@ -28,12 +31,17 @@ export interface PlacedOrder {
   code: string;
   status: 'PLACED';
   paymentStatus: 'UNPAID';
+  discountAmount?: string;
+  promotionCode?: string | null;
   total: string;
   holdExpiresAt: string;
 }
 
-export const getQuote = (method: FulfillmentMethod) =>
-  requestJson<Quote>(`/orders/quote?fulfillmentMethod=${method}`);
+export const getQuote = (method: FulfillmentMethod, promotionCode?: string) => {
+  const params = new URLSearchParams({ fulfillmentMethod: method });
+  if (promotionCode?.trim()) params.set('promotionCode', promotionCode.trim());
+  return requestJson<Quote>(`/orders/quote?${params.toString()}`);
+};
 
 export const placeOrder = (input: PlaceOrderInput, csrfToken: string, key: string) =>
   requestJson<PlacedOrder>('/orders', { method: 'POST',

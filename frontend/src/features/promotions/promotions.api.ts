@@ -114,3 +114,33 @@ export const transitionPromotion = (
     headers: { 'X-CSRF-Token': csrf, 'Idempotency-Key': key },
     body: JSON.stringify(input),
   });
+
+export type PromotionQuoteResponse = {
+  eligible: true;
+  channel: 'ONLINE' | 'POS';
+  previewOnly: true;
+  id: string;
+  code: string;
+  discountType: 'PERCENTAGE' | 'FIXED';
+  discountValue: string;
+  channelScope: string;
+  scopeType: 'ALL' | 'SKU';
+  subtotal: string;
+  eligibleSubtotal: string;
+  discountAmount: string;
+  finalMerchandise: string;
+  eligibleProductIds: string[];
+  requiresApproval: boolean;
+  usedCount: number;
+  maxUses: number | null;
+};
+
+export const quotePromotion = (input: {
+  code: string;
+  channel: 'ONLINE' | 'POS';
+  items: Array<{ sku: string; quantity: number }>;
+}) =>
+  requestJson<PromotionQuoteResponse>('/promotions/quote', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
