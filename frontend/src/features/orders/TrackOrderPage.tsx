@@ -126,6 +126,9 @@ export default function TrackOrderPage() {
         <p>Giữ hàng đến {new Date(detail.holdExpiresAt).toLocaleString('vi-VN')}.</p>}
       <p><Link to={`/feedback/new?code=${encodeURIComponent(detail.code)}`}>
         Gửi phản hồi về đơn này</Link></p>
+      {['DELIVERED', 'COMPLETED', 'RETURNED'].includes(detail.status) &&
+        <p><Link to={`/returns/new?code=${encodeURIComponent(detail.code)}`}>
+          Yêu cầu đổi trả đơn này (UC15)</Link></p>}
       {['PLACED', 'CONFIRMED'].includes(detail.status) &&
         <form className="tracking-form tracking-challenge" onSubmit={(event) => void cancel(event)}>
           <h3>Yêu cầu hủy đơn</h3>

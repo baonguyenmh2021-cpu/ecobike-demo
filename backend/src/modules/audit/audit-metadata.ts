@@ -12,11 +12,13 @@ export const AUDIT_ACTIONS = [
   'PRODUCT_ACTIVATION_APPLIED','PRODUCT_DRAFT_OPERATION','PRODUCT_PRICE_CHANGE_APPLIED',
   'PRODUCT_WARRANTY_CHANGE_APPLIED','PROMOTION_OPERATION','PURCHASE_APPROVAL_DECIDED','PURCHASE_BUDGET_CONFIGURED',
   'RBAC_REQUESTED','RBAC_DECIDED','RBAC_APPLIED','RBAC_OPERATION',
-  'RECEIPT_DEBT_CONFIRMED','REFUND_CREATED','REFUND_SETTLED','RESERVATION_ISSUED','SHIPMENT_OPERATION',
+  'RECEIPT_DEBT_CONFIRMED','REFUND_CREATED','REFUND_SETTLED','RESERVATION_ISSUED',
+  'RETURN_DECIDED','RETURN_EXCEPTION_REQUESTED','RETURN_QC_COMPLETED','RETURN_RECEIVED','RETURN_REQUESTED',
+  'SHIPMENT_OPERATION',
   'STAFF_ACCOUNT_CREATED','STAFF_ACCOUNT_REQUESTED','STAFF_ACCOUNT_DECIDED','STAFF_ACCOUNT_ACTIVATED','STAFF_ACCOUNT_OPERATION','STAFF_PASSWORD_RESET','STOCK_COUNT_APPLIED','STOCK_COUNT_OPERATION','SUPPLIER_DEBT_PAID','SUPPLIER_OPERATION','WARRANTY_POLICY_PUBLISHED',
 ] as const;
 export const AUDIT_ENTITIES = [
   'approval_requests','customers','debts','employees','feedbacks','goods_receipts','inventory_reservations',
-  'invoices','orders','payment_reconciliations','payments','pos_drafts','products','promotions','purchase_orders','refunds',
+  'invoices','orders','payment_reconciliations','payments','pos_drafts','products','promotions','purchase_orders','refunds','return_requests',
   'shipments','stock_counts','suppliers','system_settings','users','warranty_policies',
 ] as const;

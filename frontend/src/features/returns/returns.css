@@ -1,0 +1,248 @@
+.tracking-main .eyebrow,
+.management-main .eyebrow,
+.returns-card .eyebrow {
+  color: #5b4927;
+}
+
+.management-main h1,
+.management-main h2,
+.returns-card,
+.returns-card td,
+.returns-card p,
+.returns-card strong {
+  overflow-wrap: anywhere;
+}
+
+.returns-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.returns-card {
+  border: 1px solid #d5ded5;
+  background: #fff;
+  padding: 20px;
+  min-width: 0;
+}
+
+.returns-card h2,
+.returns-card h3 {
+  margin-top: 0;
+}
+
+.returns-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.returns-meta-item {
+  border: 1px solid #e2e8e2;
+  background: #f8faf8;
+  padding: 10px 12px;
+}
+
+.returns-meta-item span {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #4f6457;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.returns-meta-item strong {
+  display: block;
+  margin-top: 4px;
+  color: #173d32;
+  overflow-wrap: anywhere;
+}
+
+.returns-badge {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid #c3d2c5;
+  background: #eef4ef;
+  color: #173d32;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.returns-card .management-form {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+}
+
+.returns-card .management-form input,
+.returns-card .management-form select,
+.returns-card .management-form textarea,
+.returns-card .management-form button,
+.returns-card .management-form a {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.returns-badge.warn {
+  border-color: #d6b77f;
+  background: #fdf6e9;
+  color: #6b4b13;
+}
+
+.returns-badge.ok {
+  border-color: #96bfa2;
+  background: #eaf6ed;
+  color: #1d552c;
+}
+
+.returns-badge.danger {
+  border-color: #d9a097;
+  background: #fdf0ed;
+  color: #7d2416;
+}
+
+.returns-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.returns-actions-row .primary-button,
+.returns-actions-row button,
+.returns-actions-row a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.returns-secondary-button {
+  padding: 9px 14px;
+  border: 1px solid #96ab9a;
+  background: #fff;
+  color: #173d32;
+  font: inherit;
+  font-weight: 650;
+  border-radius: 4px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.returns-secondary-button:hover:not(:disabled) {
+  background: #edf3ed;
+}
+
+.returns-danger-button {
+  padding: 9px 14px;
+  border: 1px solid #8c2d1d;
+  background: #8c2d1d;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.returns-danger-button:hover:not(:disabled) {
+  background: #702114;
+}
+
+.returns-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.returns-checkbox input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+}
+
+.returns-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+
+.returns-toolbar label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #4c6254;
+}
+
+.returns-toolbar input,
+.returns-toolbar select {
+  min-height: 44px;
+  min-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid #c7d4c9;
+  background: #fff;
+  color: #173d32;
+  font: inherit;
+}
+
+.returns-item-list {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.returns-item-option {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #cfd9d0;
+  background: #fff;
+}
+
+.returns-item-option.selected {
+  border-color: #173d32;
+  background: #f3f7f3;
+}
+
+@media (max-width: 900px) {
+  .tracking-main .eyebrow,
+.management-main .eyebrow,
+.returns-card .eyebrow {
+  color: #5b4927;
+}
+
+.management-main h1,
+.management-main h2,
+.returns-card,
+.returns-card td,
+.returns-card p,
+.returns-card strong {
+  overflow-wrap: anywhere;
+}
+
+.returns-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .returns-toolbar label,
+  .returns-toolbar input,
+  .returns-toolbar select {
+    width: 100%;
+    min-width: 0;
+  }
+}

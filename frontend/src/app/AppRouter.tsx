@@ -81,6 +81,9 @@ const PromotionQuotePage=lazy(()=>import('../features/promotions/PromotionQuoteP
 const PosPage=lazy(()=>import('../features/orders/PosPage'));
 const DiscountExceptionsPage=lazy(()=>import('../features/approvals/DiscountExceptionsPage'));
 const DiscountExceptionDetailPage=lazy(()=>import('../features/approvals/DiscountExceptionDetailPage'));
+const CustomerReturnPage=lazy(()=>import('../features/returns/CustomerReturnPage'));
+const StaffReturnsPage=lazy(()=>import('../features/returns/StaffReturnsPage'));
+const StaffReturnDetailPage=lazy(()=>import('../features/returns/StaffReturnDetailPage'));
 function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện quản lý…</p></main>}>{children}</Suspense>}
 
 export default function AppRouter() {
@@ -104,6 +107,7 @@ export default function AppRouter() {
       <Route path="/account/orders" element={<OrderHistoryPage />} />
       <Route path="/feedback/new" element={<FeedbackPage />} />
       <Route path="/feedback/:id" element={<CustomerFeedbackDetailPage />} />
+      <Route path="/returns/new" element={<Suspense fallback={<main className="store-main"><p role="status">Đang tải…</p></main>}><CustomerReturnPage /></Suspense>} />
       <Route path="/management" element={<ManagementLayout />}>
         <Route path="customers" element={<StaffCustomersPage />} />
         <Route path="customers/:id" element={<StaffCustomerDetailPage />} />
@@ -174,6 +178,8 @@ export default function AppRouter() {
         <Route path="pos" element={<DraftScreen><PosPage /></DraftScreen>} />
         <Route path="discount-exceptions" element={<DraftScreen><DiscountExceptionsPage /></DraftScreen>} />
         <Route path="discount-exceptions/:id" element={<DraftScreen><DiscountExceptionDetailPage /></DraftScreen>} />
+        <Route path="returns" element={<DraftScreen><StaffReturnsPage /></DraftScreen>} />
+        <Route path="returns/:id" element={<DraftScreen><StaffReturnDetailPage /></DraftScreen>} />
         <Route path="accounting/invoices/:id" element={<InvoiceDetailPage accounting />} />
       </Route>
     </Routes>

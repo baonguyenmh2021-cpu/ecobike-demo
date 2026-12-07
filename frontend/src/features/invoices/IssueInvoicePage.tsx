@@ -8,8 +8,10 @@ export default function IssueInvoicePage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [orderId, setOrderId] = useState(params.get('orderId') ?? '');
-  const [invoiceType, setInvoiceType] = useState<'ORIGINAL' | 'ADJUSTMENT'>('ORIGINAL');
-  const [returnRequestId, setReturnRequestId] = useState('');
+  const [invoiceType, setInvoiceType] = useState<'ORIGINAL' | 'ADJUSTMENT'>(
+    params.get('invoiceType') === 'ADJUSTMENT' ? 'ADJUSTMENT' : 'ORIGINAL',
+  );
+  const [returnRequestId, setReturnRequestId] = useState(params.get('returnRequestId') ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const key = useRef<string | null>(null);

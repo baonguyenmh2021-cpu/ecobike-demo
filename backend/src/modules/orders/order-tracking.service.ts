@@ -104,6 +104,10 @@ export class OrderTrackingService {
     return this.actionToken('feedback', code, cookie);
   }
 
+  returnToken(code: string, cookie: string | undefined) {
+    return this.actionToken('return', code, cookie);
+  }
+
   private actionToken(action: string, code: string, cookie: string | undefined) {
     const session = this.sessions.tokenFromCookie(cookie);
     const guest = cookie?.split(';').map((part) => part.trim())
@@ -129,6 +133,16 @@ export class OrderTrackingService {
     supplied: string | undefined) {
     if (!supplied) throw new ForbiddenException('Thiếu mã bảo vệ thao tác.');
     const expected = Buffer.from(this.feedbackToken(code, cookie));
+    const actual = Buffer.from(supplied);
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+      throw new ForbiddenException('Mã bảo vệ thao tác không hợp lệ.');
+    }
+  }
+
+  requireReturnToken(code: string, cookie: string | undefined,
+    supplied: string | undefined) {
+    if (!supplied) throw new ForbiddenException('Thiếu mã bảo vệ thao tác.');
+    const expected = Buffer.from(this.returnToken(code, cookie));
     const actual = Buffer.from(supplied);
     if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
       throw new ForbiddenException('Mã bảo vệ thao tác không hợp lệ.');
@@ -234,6 +248,7 @@ export class OrderTrackingService {
     return { code: row.code, status: row.status, paymentStatus: row.payment_status,
       cancellationToken: this.cancellationToken(code, cookie),
       feedbackToken: this.feedbackToken(code, cookie),
+      returnToken: this.returnToken(code, cookie),
       fulfillmentMethod: row.fulfillment_method, receiverName: row.receiver_name,
       receiverPhone: row.receiver_phone, shippingAddress: row.shipping_address,
       subtotal: row.subtotal, discountAmount: row.discount_amount,

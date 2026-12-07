@@ -8,8 +8,8 @@ export default function NewRefundPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [paymentId, setPaymentId] = useState(params.get('paymentId') ?? '');
-  const [amount, setAmount] = useState('');
-  const [returnRequestId, setReturnRequestId] = useState('');
+  const [amount, setAmount] = useState(params.get('amount') ?? '');
+  const [returnRequestId, setReturnRequestId] = useState(params.get('returnRequestId') ?? '');
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);

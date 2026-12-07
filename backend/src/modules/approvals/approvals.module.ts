@@ -11,8 +11,11 @@ import { PurchaseApprovalController,LargePurchaseApprovalController } from './pu
 import { PurchaseBudgetModule } from '../settings/purchase-budget.module';
 import {ProductApprovalRequestsService} from './product-approval-requests.service';
 import { PosStateModule } from '../orders/pos-state.module';
+import { ReturnsStateModule } from '../returns/returns-state.module';
 import { DiscountExceptionController } from './discount-exception.controller';
 import { DiscountExceptionService } from './discount-exception.service';
-@Module({imports:[DatabaseModule,AuthModule,ProcurementStateModule,PurchaseBudgetModule,PosStateModule],providers: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,PurchaseApprovalService,ProductApprovalRequestsService,DiscountExceptionService],
-  controllers:[PurchaseApprovalController,LargePurchaseApprovalController,DiscountExceptionController],exports: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,ProductApprovalRequestsService,DiscountExceptionService]})
+import { ReturnsApprovalController } from './returns-approval.controller';
+import { ReturnsApprovalService } from './returns-approval.service';
+@Module({imports:[DatabaseModule,AuthModule,ProcurementStateModule,PurchaseBudgetModule,PosStateModule,ReturnsStateModule],providers: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,PurchaseApprovalService,ProductApprovalRequestsService,DiscountExceptionService,ReturnsApprovalService],
+  controllers:[PurchaseApprovalController,LargePurchaseApprovalController,DiscountExceptionController,ReturnsApprovalController],exports: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,ProductApprovalRequestsService,DiscountExceptionService,ReturnsApprovalService]})
 export class ApprovalsModule {}
