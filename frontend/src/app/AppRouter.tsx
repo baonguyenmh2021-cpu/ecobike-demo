@@ -78,6 +78,9 @@ const ProductDraftDetailPage=lazy(()=>import('../features/product-drafts/Product
 const PromotionsPage=lazy(()=>import('../features/promotions/PromotionsPage'));
 const PromotionDetailPage=lazy(()=>import('../features/promotions/PromotionDetailPage'));
 const PromotionQuotePage=lazy(()=>import('../features/promotions/PromotionQuotePage'));
+const PosPage=lazy(()=>import('../features/orders/PosPage'));
+const DiscountExceptionsPage=lazy(()=>import('../features/approvals/DiscountExceptionsPage'));
+const DiscountExceptionDetailPage=lazy(()=>import('../features/approvals/DiscountExceptionDetailPage'));
 function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện quản lý…</p></main>}>{children}</Suspense>}
 
 export default function AppRouter() {
@@ -168,6 +171,9 @@ export default function AppRouter() {
         <Route path="promotions/new" element={<DraftScreen><PromotionsPage create /></DraftScreen>} />
         <Route path="promotions/quote" element={<DraftScreen><PromotionQuotePage /></DraftScreen>} />
         <Route path="promotions/:id" element={<DraftScreen><PromotionDetailPage /></DraftScreen>} />
+        <Route path="pos" element={<DraftScreen><PosPage /></DraftScreen>} />
+        <Route path="discount-exceptions" element={<DraftScreen><DiscountExceptionsPage /></DraftScreen>} />
+        <Route path="discount-exceptions/:id" element={<DraftScreen><DiscountExceptionDetailPage /></DraftScreen>} />
         <Route path="accounting/invoices/:id" element={<InvoiceDetailPage accounting />} />
       </Route>
     </Routes>

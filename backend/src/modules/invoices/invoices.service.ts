@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { PoolClient } from 'pg';
 import { BadRequestException, ConflictException, Injectable,
   NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
@@ -192,5 +193,96 @@ export class InvoicesService {
         invoiceType: input.invoiceType, parentId })]);
       return { invoice: this.view(issued.rows[0]), changed: true };
     });
+  }
+
+  async issueOriginalOnClient(
+    client: PoolClient,
+    orderId: string,
+    operationKey: string,
+    fingerprint: string,
+    actorId: string,
+  ) {
+    const order = await client.query<{
+      id: string;
+      code: string;
+      status: string;
+      payment_status: string;
+      receiver_name: string;
+      receiver_phone: string | null;
+      customer_id: string | null;
+      channel: string;
+      subtotal: string;
+      discount_amount: string;
+      shipping_fee: string;
+      tax_amount: string;
+      total_amount: string;
+    }>(
+      `SELECT id, code, status, payment_status, receiver_name, receiver_phone,
+              customer_id, channel, subtotal, discount_amount, shipping_fee,
+              tax_amount, total_amount
+       FROM orders
+       WHERE id = $1
+       FOR UPDATE`,
+      [orderId],
+    );
+    const row = order.rows[0];
+    if (!row) throw new NotFoundException('Không tìm thấy đơn hàng.');
+    if (!['HANDED_OVER', 'DELIVERED', 'COMPLETED'].includes(row.status) || row.payment_status !== 'PAID') {
+      throw new ConflictException('Đơn chưa bàn giao/hoàn tất và thanh toán đủ.');
+    }
+    const existing = await client.query(
+      "SELECT 1 FROM invoices WHERE order_id = $1 AND invoice_type = 'ORIGINAL' AND status = 'ISSUED'",
+      [row.id],
+    );
+    if (existing.rowCount) {
+      throw new ConflictException('Đơn đã có chứng từ gốc.');
+    }
+    const items = await client.query<{
+      id: string;
+      sku_snapshot: string | null;
+      name_snapshot: string | null;
+      quantity: number;
+      unit_price: string;
+      discount_amount: string | null;
+      tax_amount: string | null;
+    }>(
+      `SELECT id, sku_snapshot, name_snapshot, quantity, unit_price, discount_amount, tax_amount
+       FROM order_items
+       WHERE order_id = $1
+       ORDER BY id`,
+      [row.id],
+    );
+    if (!items.rows.length) throw new ConflictException('Đơn không có dòng hàng.');
+    const snapshot = {
+      kind: 'INTERNAL',
+      order: row,
+      items: items.rows,
+      operationKey,
+      fingerprint,
+    };
+    let invoiceId: string;
+    let code: string;
+    do {
+      invoiceId = (
+        await client.query<{ id: string }>("SELECT nextval(pg_get_serial_sequence('invoices','id'))::text AS id")
+      ).rows[0].id;
+      code = `INV${invoiceId}`;
+    } while ((await client.query('SELECT 1 FROM invoices WHERE code = $1', [code])).rowCount);
+
+    const issued = await client.query<InvoiceRow>(
+      `INSERT INTO invoices(
+         id, code, order_id, invoice_type, parent_invoice_id, vat_amount,
+         total_amount, discount_amount, issued_at, status, snapshot
+       ) VALUES ($1, $2, $3, 'ORIGINAL', NULL, $4, $5, $6, now(), 'ISSUED', $7::jsonb)
+       RETURNING id, code, order_id, invoice_type, parent_invoice_id, vat_amount,
+                 total_amount, discount_amount, issued_at, status, snapshot`,
+      [invoiceId, code, row.id, row.tax_amount, row.total_amount, row.discount_amount, JSON.stringify(snapshot)],
+    );
+    await client.query(
+      `INSERT INTO audit_logs(user_id, action, entity, entity_id, after_json)
+       VALUES ($1, 'INVOICE_ISSUED', 'invoices', $2, $3::jsonb)`,
+      [actorId, invoiceId, JSON.stringify({ code, orderId: row.id, invoiceType: 'ORIGINAL', parentId: null })],
+    );
+    return this.view(issued.rows[0]);
   }
 }

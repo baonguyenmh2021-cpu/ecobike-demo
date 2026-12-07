@@ -1,0 +1,140 @@
+import { expect, test, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { auditAccessibility } from './helpers/accessibility';
+
+const { Pool } = createRequire(import.meta.url)('pg');
+const widths = [390, 768, 1024, 1440, 1920];
+
+async function guard(page: Page) {
+  expect(process.env.DB_NAME ?? '').toMatch(/^ecobike_test_codex_[a-z0-9_]+$/);
+  expect(['localhost', '127.0.0.1']).toContain(process.env.DB_HOST);
+  expect((await (await page.request.get('/api/health/database')).json()).database.database).toBe(process.env.DB_NAME);
+}
+
+async function login(page: Page, actor: string) {
+  await guard(page);
+  expect(
+    (await page.request.post('/api/auth/login', { data: { identifier: `demo_${actor}`, password: 'Demo@1234' } })).status(),
+  ).toBe(200);
+}
+
+async function captureWidths(page: Page, prefix: string) {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 1000 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await auditAccessibility(page, width);
+    await page.screenshot({ path: `../test-results/${prefix}-${width}.png`, fullPage: true });
+  }
+}
+
+test('UC21 -> UC56 -> UC21 POS draft persists across logout, Owner approves excess discount, and POS completes sale + invoice at 5 widths', async ({ page }) => {
+  test.setTimeout(240000);
+  await guard(page);
+
+  const db = new Pool({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT ?? 5432),
+    database: process.env.DB_NAME,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+  });
+
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('requestfailed', (r) => errors.push(r.url()));
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
+  });
+
+  try {
+    const sku = `E2EPOS_${randomUUID().replaceAll('-', '').slice(0, 6).toUpperCase()}`;
+    const prod = (
+      await db.query(
+        `INSERT INTO products(sku,name,product_kind,category_id,brand_id,vehicle_type_id,
+           list_price,cost_price_reference,warranty_months,battery_warranty_months,
+           warranty_policy_version,status,description,color)
+         SELECT $1,'Xe E2E POS','VEHICLE',category_id,brand_id,vehicle_type_id,
+           10000000,7000000,warranty_months,battery_warranty_months,
+           warranty_policy_version,'ACTIVE',description,color
+         FROM products WHERE status='ACTIVE' AND product_kind='VEHICLE' ORDER BY id LIMIT 1 RETURNING id::text AS id`,
+        [sku],
+      )
+    ).rows[0];
+    await db.query(
+      'INSERT INTO inventories(product_id,quantity_on_hand,reserved_quantity,quarantine_quantity,min_quantity) VALUES ($1,2,0,0,1)',
+      [prod.id],
+    );
+    const frame = `E2EFRM-${randomUUID().slice(0, 6).toUpperCase()}`;
+    await db.query(
+      "INSERT INTO vehicle_units(product_id,frame_number,status,actual_cost) VALUES ($1,$2,'AVAILABLE',7000000)",
+      [prod.id, frame],
+    );
+
+    // 1. SALES_STAFF creates POS draft with manual excess discount & submits UC56 request
+    await login(page, 'sales');
+    await page.goto('/management/pos');
+    await expect(page.getByRole('heading', { name: 'Bán hàng tại quầy (POS)', exact: true })).toBeVisible();
+
+    await page.getByLabel('Chọn sản phẩm').selectOption(prod.id);
+    await page.getByRole('button', { name: 'Thêm dòng', exact: true }).click();
+    await page.getByLabel('Giảm giá đề xuất thêm (đ)').fill('500000');
+    await page.getByRole('button', { name: 'Lưu đơn nháp', exact: true }).click();
+    await expect(page.getByText(/Đã lưu đơn nháp #/)).toBeVisible();
+
+    const headingText = await page.locator('.pos-card h2').first().innerText();
+    const draftId = headingText.match(/#(\d+)/)?.[1];
+    expect(draftId).toBeTruthy();
+
+    await page.getByLabel('Lý do trình Owner duyệt giảm giá').fill('Khach hang mua xe va phu kien tai quay');
+    await page.getByRole('button', { name: 'Trình Owner duyệt ngoại lệ (UC56)', exact: true }).click();
+    await expect(page.getByText(/Đã gửi yêu cầu duyệt giảm giá #/)).toBeVisible();
+    const statusText = await page.getByText(/Đã gửi yêu cầu duyệt giảm giá #/).innerText();
+    const excId = statusText.match(/#(\d+)/)?.[1];
+    expect(excId).toBeTruthy();
+
+    // 2. OWNER logs in and approves UC56 request via keyboard + 5 widths
+    await login(page, 'owner');
+    await page.goto(`/management/discount-exceptions/${excId}`);
+    await expect(page.getByRole('heading', { name: `Ngoại lệ giảm giá #${excId}` })).toBeVisible();
+    await captureWidths(page, 'uc56-exc');
+
+    const reasonInput = page.getByLabel('Lý do quyết định');
+    await reasonInput.focus();
+    await page.keyboard.type('Owner da kiem tra gia von va dong y giam gia');
+    await page.getByLabel(/Tôi xác nhận đã kiểm tra báo giá/).check();
+    await page.getByRole('button', { name: 'Duyệt ngoại lệ', exact: true }).click();
+    await expect(page.getByText(new RegExp(`Đã duyệt ngoại lệ giảm giá #${excId}`))).toBeVisible();
+
+    // 3. SALES_STAFF logs back in, opens persisted draft, assigns frame, pays cash + issues invoice at 5 widths
+    await login(page, 'sales');
+    await page.goto('/management/pos');
+    await page.getByRole('button', { name: `Mở nháp #${draftId}`, exact: true }).click();
+    await expect(page.getByText(/Duyệt bởi demo_owner/)).toBeVisible();
+    await captureWidths(page, 'uc21-pos');
+
+    await page.getByLabel(new RegExp(`Số khung xe · ${sku}`)).selectOption({ label: frame });
+    await page.getByLabel(/Đã thu đủ/).check();
+    await page.getByLabel(/Phát hành luôn chứng từ nội bộ/).check();
+    await page.getByRole('button', { name: 'Chốt bán hàng & xuất kho', exact: true }).click();
+
+    await expect(page.getByText(/Biên nhận bán hàng · POS/)).toBeVisible();
+    await expect(page.locator('.pos-success-box').getByRole('link', { name: /Xem chứng từ INV/ })).toBeVisible();
+    expect(errors).toEqual([]);
+  } finally {
+    await db.end();
+  }
+});
+
+test('UC21 and UC56 reject unauthorized roles cleanly', async ({ page }) => {
+  await login(page, 'warehouse');
+  expect((await page.request.get('/api/pos/drafts')).status()).toBe(403);
+  expect((await page.request.get('/api/discount-exceptions')).status()).toBe(403);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/management/pos');
+  await expect(page.getByRole('alert')).toContainText('không có quyền');
+  await auditAccessibility(page, 1280);
+});

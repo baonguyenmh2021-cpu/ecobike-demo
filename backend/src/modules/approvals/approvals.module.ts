@@ -10,6 +10,9 @@ import { PurchaseApprovalService } from './purchase-approval.service';
 import { PurchaseApprovalController,LargePurchaseApprovalController } from './purchase-approval.controller';
 import { PurchaseBudgetModule } from '../settings/purchase-budget.module';
 import {ProductApprovalRequestsService} from './product-approval-requests.service';
-@Module({imports:[DatabaseModule,AuthModule,ProcurementStateModule,PurchaseBudgetModule],providers: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,PurchaseApprovalService,ProductApprovalRequestsService],
-  controllers:[PurchaseApprovalController,LargePurchaseApprovalController],exports: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,ProductApprovalRequestsService]})
+import { PosStateModule } from '../orders/pos-state.module';
+import { DiscountExceptionController } from './discount-exception.controller';
+import { DiscountExceptionService } from './discount-exception.service';
+@Module({imports:[DatabaseModule,AuthModule,ProcurementStateModule,PurchaseBudgetModule,PosStateModule],providers: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,PurchaseApprovalService,ProductApprovalRequestsService,DiscountExceptionService],
+  controllers:[PurchaseApprovalController,LargePurchaseApprovalController,DiscountExceptionController],exports: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,ProductApprovalRequestsService,DiscountExceptionService]})
 export class ApprovalsModule {}
