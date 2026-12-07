@@ -1,0 +1,41 @@
+.promotions-page { overflow-wrap: anywhere; }
+.promotions-page > p { color: #526457; }
+.promotions-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0; }
+.promotions-actions button,
+.promotions-filters button,
+.promotions-secondary-button {
+  padding: 10px 15px;
+  border: 1px solid #aebfb1;
+  border-radius: 4px;
+  background: #fff;
+  color: #173d32;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.promotions-actions button:disabled,
+.promotions-secondary-button:disabled { opacity: .55; cursor: not-allowed; }
+.promotions-filters { align-items: end; margin-bottom: 24px; }
+.promotions-form { max-width: 760px; }
+.promotions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.promotions-field { display: grid; gap: 6px; align-content: start; }
+.promotions-field label { margin-top: 0; font-size: .84rem; font-weight: 700; }
+.promotions-field-wide { grid-column: 1 / -1; }
+.promotions-checkbox-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-weight: 650; cursor: pointer; }
+.promotions-checkbox-row input[type="checkbox"] { min-height: 0; width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
+.promotions-sku-box { border: 1px solid #c9d4c8; background: #fff; padding: 14px; display: grid; gap: 10px; }
+.promotions-sku-list { display: grid; gap: 8px; max-height: 220px; overflow-y: auto; padding-right: 4px; }
+.promotions-sku-item { display: flex; align-items: center; gap: 10px; font-size: .88rem; cursor: pointer; }
+.promotions-sku-item input[type="checkbox"] { min-height: 0; width: 16px; height: 16px; margin: 0; flex-shrink: 0; }
+.promotions-note { margin: 4px 0 0; color: #526457; font-size: .86rem; }
+.promotions-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 16px 0; }
+.promotions-summary dt { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: #526457; font-weight: 700; }
+.promotions-summary dd { margin: 4px 0 0; font-weight: 650; color: #173d32; }
+.promotions-danger-button { padding: 11px 18px; border: 1px solid #8b2e20; border-radius: 4px; background: #8b2e20; color: #fff; font: inherit; font-weight: 700; cursor: pointer; justify-self: start; }
+.promotions-danger-button:disabled { opacity: .6; cursor: not-allowed; }
+.promotions-page .management-table td { overflow-wrap: anywhere; }
+.promotions-page .management-table td small { color: #465b4d; }
+@media (max-width: 680px) {
+  .promotions-grid,
+  .promotions-summary { grid-template-columns: 1fr; }
+}

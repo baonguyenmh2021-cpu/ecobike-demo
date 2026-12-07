@@ -75,6 +75,8 @@ const PricingPage=lazy(()=>import('../features/pricing/PricingPage'));
 const PricingDetailPage=lazy(()=>import('../features/pricing/PricingDetailPage'));
 const ProductDraftsPage=lazy(()=>import('../features/product-drafts/ProductDraftsPage'));
 const ProductDraftDetailPage=lazy(()=>import('../features/product-drafts/ProductDraftDetailPage'));
+const PromotionsPage=lazy(()=>import('../features/promotions/PromotionsPage'));
+const PromotionDetailPage=lazy(()=>import('../features/promotions/PromotionDetailPage'));
 function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện quản lý…</p></main>}>{children}</Suspense>}
 
 export default function AppRouter() {
@@ -161,6 +163,9 @@ export default function AppRouter() {
         <Route path="cash" element={<CashPage />} />
         <Route path="accounting/invoices" element={<AccountingInvoicesPage />} />
         <Route path="shipments" element={<ShipmentsPage />} />
+        <Route path="promotions" element={<DraftScreen><PromotionsPage /></DraftScreen>} />
+        <Route path="promotions/new" element={<DraftScreen><PromotionsPage create /></DraftScreen>} />
+        <Route path="promotions/:id" element={<DraftScreen><PromotionDetailPage /></DraftScreen>} />
         <Route path="accounting/invoices/:id" element={<InvoiceDetailPage accounting />} />
       </Route>
     </Routes>

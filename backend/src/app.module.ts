@@ -25,6 +25,7 @@ import { ProcurementModule } from './modules/procurement/procurement.module';
 import { GoodsReceiptsModule } from './modules/goods-receipts/goods-receipts.module';
 import { SuppliersModule } from './modules/suppliers/suppliers.module';
 import {PricingModule} from './modules/pricing/pricing.module';
+import {PromotionsModule} from './modules/promotions/promotions.module';
 import {RbacReviewModule} from './modules/rbac/rbac-review.module';
 
 @Module({
@@ -52,6 +53,7 @@ import {RbacReviewModule} from './modules/rbac/rbac-review.module';
     GoodsReceiptsModule,
     SuppliersModule,
     PricingModule,
+    PromotionsModule,
     StockCountsModule,
     ReportingModule,
     EmployeesModule,
