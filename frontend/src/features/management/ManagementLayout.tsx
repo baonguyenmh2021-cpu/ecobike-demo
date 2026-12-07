@@ -24,7 +24,7 @@ export default function ManagementLayout() {
         !value.permissions.includes('UC20') && !value.permissions.includes('UC30') && !value.permissions.includes('UC28') && !value.permissions.includes('UC29') && !value.permissions.includes('UC31') && !value.permissions.includes('UC27') && !value.permissions.includes('UC47') && !value.permissions.includes('UC26') &&
         !value.permissions.includes('UC12') && !value.permissions.includes('UC42') &&
         !value.permissions.includes('UC22') && !value.permissions.includes('UC39') &&
-        !value.permissions.includes('UC40') && !value.permissions.includes('UC43') && !value.permissions.includes('UC38') && !value.permissions.includes('UC32') && !value.permissions.includes('UC50') && !value.permissions.includes('UC58') && !value.permissions.includes('UC55') && !value.permissions.includes('UC48') && !value.permissions.includes('UC23') && !value.permissions.includes('UC21') && !value.permissions.includes('UC56') && !value.permissions.includes('UC25') && !value.permissions.includes('UC51') && !value.permissions.includes('UC57')) {
+        !value.permissions.includes('UC40') && !value.permissions.includes('UC43') && !value.permissions.includes('UC38') && !value.permissions.includes('UC32') && !value.permissions.includes('UC50') && !value.permissions.includes('UC58') && !value.permissions.includes('UC55') && !value.permissions.includes('UC48') && !value.permissions.includes('UC23') && !value.permissions.includes('UC21') && !value.permissions.includes('UC56') && !value.permissions.includes('UC25') && !value.permissions.includes('UC51') && !value.permissions.includes('UC57') && !value.permissions.includes('UC33') && !value.permissions.includes('UC34')) {
         setError('Tài khoản không có quyền truy cập quản lý.'); return;
       }
       setStaffOwner(staff.canDecide);setCountOwner(access.canDecide);setCountAccountant(access.canConfirmCost);
@@ -61,6 +61,8 @@ export default function ManagementLayout() {
         {session?.permissions.includes('UC47') && <NavLink to="/management/suppliers" className={({isActive})=>isActive?'active':''}>Nhà cung cấp</NavLink>}
         {session?.permissions.includes('UC21') && <NavLink to="/management/pos" className={({isActive})=>isActive?'active':''}>Bán tại quầy (POS)</NavLink>}
         {(session?.permissions.includes('UC25') || session?.permissions.includes('UC51') || session?.permissions.includes('UC57')) && <NavLink to="/management/returns" className={({isActive})=>isActive?'active':''}>Đổi trả &amp; QC</NavLink>}
+        {(session?.permissions.includes('UC33') || session?.permissions.includes('UC34') || session?.permissions.includes('UC57')) && <NavLink to="/management/warranties" className={({isActive})=>isActive?'active':''}>Bảo hành</NavLink>}
+        {session?.permissions.includes('UC57') && <NavLink to="/management/after-sales-exceptions" className={({isActive})=>isActive?'active':''}>Ngoại lệ hậu mãi</NavLink>}
         {session?.permissions.includes('UC56') && <NavLink to="/management/discount-exceptions" className={({isActive})=>isActive?'active':''}>Duyệt giảm giá</NavLink>}
         {session?.permissions.includes('UC48') && <NavLink to="/management/promotions" className={({isActive})=>isActive?'active':''}>Khuyến mãi</NavLink>}
         {session?.permissions.includes('UC23') && <NavLink to="/management/promotions/quote" className={({isActive})=>isActive?'active':''}>Kiểm tra khuyến mãi</NavLink>}

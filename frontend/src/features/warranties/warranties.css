@@ -1,0 +1,243 @@
+.tracking-main .eyebrow,
+.management-main .eyebrow,
+.warranty-card .eyebrow {
+  color: #5b4927;
+}
+
+.management-main h1,
+.management-main h2,
+.warranty-card,
+.warranty-card td,
+.warranty-card p,
+.warranty-card strong,
+.warranty-card li {
+  overflow-wrap: anywhere;
+}
+
+.warranty-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.warranty-card {
+  border: 1px solid #d5ded5;
+  background: #fff;
+  padding: 20px;
+  min-width: 0;
+}
+
+.warranty-card h2,
+.warranty-card h3 {
+  margin-top: 0;
+}
+
+.warranty-card .management-form {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+}
+
+.warranty-card .management-form label {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.warranty-card .management-form label.warranty-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.warranty-card .management-form input,
+.warranty-card .management-form select,
+.warranty-card .management-form textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.warranty-card .management-form button,
+.warranty-card .management-form a {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.warranty-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.warranty-meta-item {
+  border: 1px solid #e2e8e2;
+  background: #f8faf8;
+  padding: 10px 12px;
+}
+
+.warranty-meta-item span {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #4f6457;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.warranty-meta-item strong {
+  display: block;
+  margin-top: 4px;
+  color: #173d32;
+  overflow-wrap: anywhere;
+}
+
+.warranty-badge {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid #c3d2c5;
+  background: #eef4ef;
+  color: #173d32;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.warranty-badge.warn {
+  border-color: #d6b77f;
+  background: #fdf6e9;
+  color: #6b4b13;
+}
+
+.warranty-badge.danger {
+  border-color: #dfb4b4;
+  background: #fdf0f0;
+  color: #7d1d1d;
+}
+
+.warranty-note {
+  margin: 8px 0 0;
+  color: #4c6254;
+  line-height: 1.55;
+}
+
+.warranty-policy-box {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #dbe4db;
+  background: #f8faf8;
+}
+
+.warranty-policy-box p {
+  margin: 6px 0;
+}
+
+.warranty-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.warranty-timeline li {
+  border-left: 3px solid #294b3b;
+  padding: 8px 12px;
+  background: #f7faf7;
+}
+
+.warranty-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.warranty-actions-row > * {
+  max-width: 100%;
+}
+
+.warranty-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid #aebfb1;
+  border-radius: 5px;
+  background: #fff;
+  color: #173d32;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.warranty-secondary-button:hover:not(:disabled) {
+  background: #e8eee8;
+}
+
+.warranty-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.warranty-toolbar label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #4c6254;
+}
+
+.warranty-toolbar input,
+.warranty-toolbar select {
+  min-height: 44px;
+  min-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid #c7d4c9;
+  border-radius: 4px;
+  background: #fff;
+  color: #173d32;
+  font: inherit;
+}
+
+.warranty-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  margin: 6px 0;
+}
+
+.warranty-checkbox input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+}
+
+.warranty-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 900px) {
+  .warranty-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .warranty-toolbar label,
+  .warranty-toolbar input,
+  .warranty-toolbar select {
+    width: 100%;
+    min-width: 0;
+  }
+}

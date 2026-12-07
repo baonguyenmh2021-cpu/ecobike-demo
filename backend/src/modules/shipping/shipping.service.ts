@@ -3,11 +3,12 @@ import {BadRequestException,ConflictException,Injectable,NotFoundException} from
 import type {PoolClient} from 'pg';
 import {DatabaseService} from '../../database/database.service';
 import {TransactionService} from '../../database/transaction.service';
+import {WarrantyActivationService} from '../warranties/warranty-activation.service';
 import {CreateShipmentDto,ShipmentEventDto} from './shipping.dto';
 interface Shipment {id:string;shipment_type:string;order_id:string|null;purchase_order_id:string|null;status:string;}
 @Injectable()
 export class ShippingService {
-  constructor(private readonly db:DatabaseService,private readonly tx:TransactionService){}
+  constructor(private readonly db:DatabaseService,private readonly tx:TransactionService,private readonly warrantyActivation:WarrantyActivationService){}
   async list(page:number,status:string|null){
     const result=await this.db.query<{total:number;shipments:unknown[];carriers:unknown[]}>(`WITH filtered AS (
       SELECT s.*,COALESCE(o.code,p.code) AS source_code,c.name AS carrier_name FROM shipments s
@@ -78,7 +79,10 @@ export class ShippingService {
       if(row.shipment_type==='OUTBOUND'){
         if(source.status!==(row.status==='PENDING'?'PICKED':'HANDED_OVER'))throw new ConflictException('Trạng thái đơn không khớp vận đơn.');
         if(input.status==='HANDED_OVER')await c.query("UPDATE orders SET status='HANDED_OVER',version=version+1 WHERE id=$1",[sourceId]);
-        if(input.status==='DELIVERED')await c.query("UPDATE orders SET status='DELIVERED',delivered_at=now(),version=version+1 WHERE id=$1",[sourceId]);
+        if(input.status==='DELIVERED'){
+          const delivered=(await c.query<{delivered_at:Date}>("UPDATE orders SET status='DELIVERED',delivered_at=now(),version=version+1 WHERE id=$1 RETURNING delivered_at",[sourceId])).rows[0];
+          await this.warrantyActivation.activateOrderWarrantiesOnClient(c,sourceId!,delivered.delivered_at,actor);
+        }
       }else if(!('approved_at' in source)||!source.approved_at||!['APPROVED','SENT','PARTIALLY_RECEIVED'].includes(source.status))throw new ConflictException('Đơn nhập không còn đủ điều kiện vận chuyển.');
       await c.query(`UPDATE shipments SET status=$2::text,proof_url=$3,failure_reason=$4,
         delivered_at=CASE WHEN $2::text='DELIVERED' THEN now() ELSE delivered_at END WHERE id=$1`,[id,input.status,input.proofUrl,input.status==='FAILED'?input.failureReason:null]);

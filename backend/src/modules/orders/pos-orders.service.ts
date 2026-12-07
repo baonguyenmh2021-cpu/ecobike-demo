@@ -11,6 +11,7 @@ import { SessionService } from '../auth/session.service';
 import { InventoryPosIssueService, type PosIssueLineInput } from '../inventory/inventory-pos-issue.service';
 import { PaymentsPosService } from '../payments/payments-pos.service';
 import { InvoicesService } from '../invoices/invoices.service';
+import { WarrantyActivationService } from '../warranties/warranty-activation.service';
 import { centsToMoney, moneyToCents } from '../promotions/promotion-quote.service';
 import { PosDraftsService, parsePositiveBigint, parseUuidKey } from './pos-drafts.service';
 import { CompletePosOrderDto, SavePosDraftDto, UpdatePosDraftDto } from './dto/pos.dto';
@@ -24,6 +25,7 @@ export class PosOrdersService {
     private readonly inventoryIssue: InventoryPosIssueService,
     private readonly paymentsPos: PaymentsPosService,
     private readonly invoices: InvoicesService,
+    private readonly warrantyActivation: WarrantyActivationService,
   ) {}
 
   async options(token: string | null, actor: string, q: string) {
@@ -692,6 +694,13 @@ export class PosOrdersService {
         lines: issueLines,
       });
 
+      const warrantiesActivated = await this.warrantyActivation.activateOrderWarrantiesOnClient(
+        client,
+        orderId,
+        insertedOrder.rows[0].completed_at,
+        actor,
+      );
+
       const payment = await this.paymentsPos.recordPosPaymentOnClient(client, {
         orderId,
         amount: evaluation.total,
@@ -733,6 +742,7 @@ export class PosOrdersService {
         paymentMethod: input.paymentMethod,
         bankReference: payment.bankReference,
         issuedLines: issuedUnits,
+        warrantiesActivated,
         invoice: invoice ? { id: invoice.id, code: invoice.code } : null,
       };
 

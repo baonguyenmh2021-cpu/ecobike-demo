@@ -12,10 +12,13 @@ import { PurchaseBudgetModule } from '../settings/purchase-budget.module';
 import {ProductApprovalRequestsService} from './product-approval-requests.service';
 import { PosStateModule } from '../orders/pos-state.module';
 import { ReturnsStateModule } from '../returns/returns-state.module';
+import { WarrantiesStateModule } from '../warranties/warranties-state.module';
 import { DiscountExceptionController } from './discount-exception.controller';
 import { DiscountExceptionService } from './discount-exception.service';
 import { ReturnsApprovalController } from './returns-approval.controller';
 import { ReturnsApprovalService } from './returns-approval.service';
-@Module({imports:[DatabaseModule,AuthModule,ProcurementStateModule,PurchaseBudgetModule,PosStateModule,ReturnsStateModule],providers: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,PurchaseApprovalService,ProductApprovalRequestsService,DiscountExceptionService,ReturnsApprovalService],
-  controllers:[PurchaseApprovalController,LargePurchaseApprovalController,DiscountExceptionController,ReturnsApprovalController],exports: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,ProductApprovalRequestsService,DiscountExceptionService,ReturnsApprovalService]})
+import { AfterSalesExceptionsController } from './after-sales-exceptions.controller';
+import { AfterSalesExceptionsService } from './after-sales-exceptions.service';
+@Module({imports:[DatabaseModule,AuthModule,ProcurementStateModule,PurchaseBudgetModule,PosStateModule,ReturnsStateModule,WarrantiesStateModule],providers: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,PurchaseApprovalService,ProductApprovalRequestsService,DiscountExceptionService,ReturnsApprovalService,AfterSalesExceptionsService],
+  controllers:[PurchaseApprovalController,LargePurchaseApprovalController,DiscountExceptionController,ReturnsApprovalController,AfterSalesExceptionsController],exports: [StaffApprovalRequestsService,RbacApprovalRequestsService,StockCountApprovalRequestsService,PurchaseApprovalRequestsService,ProductApprovalRequestsService,DiscountExceptionService,ReturnsApprovalService,AfterSalesExceptionsService]})
 export class ApprovalsModule {}

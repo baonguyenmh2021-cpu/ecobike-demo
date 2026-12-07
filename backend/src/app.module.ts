@@ -28,6 +28,7 @@ import {PricingModule} from './modules/pricing/pricing.module';
 import {PromotionsModule} from './modules/promotions/promotions.module';
 import {RbacReviewModule} from './modules/rbac/rbac-review.module';
 import {ReturnsModule} from './modules/returns/returns.module';
+import {WarrantiesModule} from './modules/warranties/warranties.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import {ReturnsModule} from './modules/returns/returns.module';
     CartsModule,
     OrdersModule,
     ReturnsModule,
+    WarrantiesModule,
     FeedbackModule,
     InventoryModule,
     PaymentsModule,

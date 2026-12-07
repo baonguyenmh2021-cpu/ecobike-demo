@@ -15,6 +15,7 @@ import { PosStateModule } from './pos-state.module';
 import { InventoryModule } from '../inventory/inventory.module';
 import { PaymentsModule } from '../payments/payments.module';
 import { InvoicesModule } from '../invoices/invoices.module';
+import { WarrantyPoliciesModule } from '../warranties/warranty-policies.module';
 import { PosController } from './pos.controller';
 import { PosOrdersService } from './pos-orders.service';
 
@@ -29,6 +30,7 @@ import { PosOrdersService } from './pos-orders.service';
     InventoryModule,
     PaymentsModule,
     InvoicesModule,
+    WarrantyPoliciesModule,
   ],
   controllers: [OrdersController, OrderHistoryController, StaffOrdersController, PosController],
   providers: [OrdersService, OrderTrackingService, OrderCancellationService, StaffOrdersService, PosOrdersService],

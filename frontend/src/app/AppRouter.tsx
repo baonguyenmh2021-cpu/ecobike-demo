@@ -84,6 +84,12 @@ const DiscountExceptionDetailPage=lazy(()=>import('../features/approvals/Discoun
 const CustomerReturnPage=lazy(()=>import('../features/returns/CustomerReturnPage'));
 const StaffReturnsPage=lazy(()=>import('../features/returns/StaffReturnsPage'));
 const StaffReturnDetailPage=lazy(()=>import('../features/returns/StaffReturnDetailPage'));
+const WarrantyLookupPage=lazy(()=>import('../features/warranties/WarrantyLookupPage'));
+const CustomerWarrantyRequestPage=lazy(()=>import('../features/warranties/CustomerWarrantyRequestPage'));
+const StaffWarrantyRequestsPage=lazy(()=>import('../features/warranties/StaffWarrantyRequestsPage'));
+const StaffWarrantyDetailPage=lazy(()=>import('../features/warranties/StaffWarrantyDetailPage'));
+const AfterSalesExceptionsPage=lazy(()=>import('../features/approvals/AfterSalesExceptionsPage'));
+const AfterSalesExceptionDetailPage=lazy(()=>import('../features/approvals/AfterSalesExceptionDetailPage'));
 function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện quản lý…</p></main>}>{children}</Suspense>}
 
 export default function AppRouter() {
@@ -108,6 +114,8 @@ export default function AppRouter() {
       <Route path="/feedback/new" element={<FeedbackPage />} />
       <Route path="/feedback/:id" element={<CustomerFeedbackDetailPage />} />
       <Route path="/returns/new" element={<Suspense fallback={<main className="store-main"><p role="status">Đang tải…</p></main>}><CustomerReturnPage /></Suspense>} />
+      <Route path="/warranty/lookup" element={<Suspense fallback={<main className="store-main"><p role="status">Đang tải…</p></main>}><WarrantyLookupPage /></Suspense>} />
+      <Route path="/warranty/request" element={<Suspense fallback={<main className="store-main"><p role="status">Đang tải…</p></main>}><CustomerWarrantyRequestPage /></Suspense>} />
       <Route path="/management" element={<ManagementLayout />}>
         <Route path="customers" element={<StaffCustomersPage />} />
         <Route path="customers/:id" element={<StaffCustomerDetailPage />} />
@@ -180,6 +188,10 @@ export default function AppRouter() {
         <Route path="discount-exceptions/:id" element={<DraftScreen><DiscountExceptionDetailPage /></DraftScreen>} />
         <Route path="returns" element={<DraftScreen><StaffReturnsPage /></DraftScreen>} />
         <Route path="returns/:id" element={<DraftScreen><StaffReturnDetailPage /></DraftScreen>} />
+        <Route path="warranties" element={<DraftScreen><StaffWarrantyRequestsPage /></DraftScreen>} />
+        <Route path="warranties/:id" element={<DraftScreen><StaffWarrantyDetailPage /></DraftScreen>} />
+        <Route path="after-sales-exceptions" element={<DraftScreen><AfterSalesExceptionsPage /></DraftScreen>} />
+        <Route path="after-sales-exceptions/:id" element={<DraftScreen><AfterSalesExceptionDetailPage /></DraftScreen>} />
         <Route path="accounting/invoices/:id" element={<InvoiceDetailPage accounting />} />
       </Route>
     </Routes>
