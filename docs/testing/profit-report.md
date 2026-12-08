@@ -1,0 +1,9 @@
+# UC59 & Profit Export Testing Evidence
+
+- **Backend unit** (`backend/test/profit-report.unit.test.cjs`): query/export filter rejections (`400`), `bigint` `percentRatio` rounding and `N/A` on non-positive revenue, controller `@Permissions('UC59')` / `['UC59', 'UC45']` metadata guards, overflow `400`, and XLSX unavailable-expense cell text checks.
+- **Backend integration** (`backend/test/profit-report.integration.test.cjs` on guarded `ecobike_test_codex_*`):
+  - Enforces `401`/`403` across `manager`, `accountant`, `warehouse`, `user`, delegated custom non-`OWNER` roles with `UC59`+`UC45`, inactive-employee `OWNER`, and `OWNER` without `UC45` on export.
+  - Cross-checks exact parity across `UC59` (`GET /api/reports/profit`), `UC44` (`GET /api/reports/finance`), `UC52` (`GET /api/reports/revenue`), and `UC54` (`GET /api/dashboard`) for identical `[from, to)` + channel windows.
+  - Verifies return-only periods (`grossMargin.status = 'NOT_APPLICABLE'`), `NULL` `cogs_amount` (`grossProfit.amount = null`, `status = 'INCOMPLETE'`), single `REPEATABLE READ READ ONLY` snapshot isolation across concurrent committed `SALE`, and real multi-page `UC45` XLSX/PDF downloads matching UI/API data.
+- **Frontend components** (`frontend/test/components/profit-report.test.tsx`): exact big decimal display, `N/A` & `INCOMPLETE` COGS states, `operatingExpenses`/`operatingProfit` `Chưa xác định`, independent `page` vs `costPage` pagination, filter retention across denial/retry, and strict `UC59`+`UC45` export UI gating.
+- **Browser E2E** (`frontend/test/e2e/profit-report.spec.ts`): real `demo_owner` navigation from `/management/dashboard` -> `/management/reports/profit`, verified metrics matching `UC54`/`UC44`, zero overflow & zero Axe violations across `390/768/1024/1440/1920`, screenshot inspection (`uc59-profit-*.png`), `UC45` XLSX/PDF download parity with applied-filter guard, and `manager`/`accountant` `403` isolation.

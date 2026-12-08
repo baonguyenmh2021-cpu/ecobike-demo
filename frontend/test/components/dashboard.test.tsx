@@ -138,10 +138,11 @@ it('renders exact big numbers, sources, and only permitted links without default
   expect(screen.getByText(/Nguồn: orders, order_items, return_requests/)).toBeTruthy();
   expect(screen.getByText(/Nguồn: inventories, products/)).toBeTruthy();
 
-  // Owner without UC52/UC53/UC44 sees no links to Manager/Accountant reports.
+  // Owner without UC52/UC53/UC44/UC59 sees no links to ungranted report pages.
   expect(screen.queryByRole('link', { name: 'Mở báo cáo doanh thu' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Mở báo cáo tồn kho' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Mở báo cáo tài chính' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Mở báo cáo lợi nhuận' })).toBeNull();
 
   // Owner WITH UC56 & UC58 gets direct approval links.
   expect(screen.getByRole('link', { name: 'Ngoại lệ giảm giá vượt mức' }).getAttribute('href')).toBe(
@@ -187,10 +188,11 @@ it('isolates failed KPI with retry button, never showing invented 0, and recover
 });
 
 it('keeps applied filters on global denial/failure and clears stale metrics', async () => {
-  mount(['UC54', 'UC52', 'UC53']);
+  mount(['UC54', 'UC52', 'UC53', 'UC59']);
   await screen.findByText('9 999 999 999 000 000.00 VND');
   expect(screen.getByRole('link', { name: 'Mở báo cáo doanh thu' })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Mở báo cáo tồn kho' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Mở báo cáo lợi nhuận' })).toBeTruthy();
 
   const user = userEvent.setup();
   vi.mocked(requestJson).mockRejectedValueOnce(

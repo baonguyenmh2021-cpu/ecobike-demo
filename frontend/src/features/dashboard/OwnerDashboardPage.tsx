@@ -393,6 +393,14 @@ export default function OwnerDashboardPage() {
                       Mở báo cáo tài chính
                     </Link>
                   )}
+                  {permissions.includes('UC59') && (
+                    <Link
+                      className="dashboard-link"
+                      to={`/management/reports/profit?from=${data.from}&to=${data.to}&channel=${data.channel}`}
+                    >
+                      Mở báo cáo lợi nhuận
+                    </Link>
+                  )}
                 </div>
               </article>
             )}

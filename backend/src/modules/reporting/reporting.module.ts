@@ -9,6 +9,9 @@ import { FinanceReportService } from './finance-report.service';
 import { FinanceReportController } from './finance-report.controller';
 import { ReportExportService } from './report-export.service';
 import { ReportExportController } from './report-export.controller';
+import { ProfitReportController } from './profit-report.controller';
+import { ProfitReportService } from './profit-report.service';
+import { ProfitExportService } from './profit-export.service';
 
 @Module({
   imports: [AuthModule, DatabaseModule],
@@ -17,12 +20,15 @@ import { ReportExportController } from './report-export.controller';
     RevenueReportController,
     FinanceReportController,
     ReportExportController,
+    ProfitReportController,
   ],
   providers: [
     InventoryReportService,
     RevenueReportService,
     FinanceReportService,
     ReportExportService,
+    ProfitReportService,
+    ProfitExportService,
   ],
   exports: [RevenueReportService],
 })

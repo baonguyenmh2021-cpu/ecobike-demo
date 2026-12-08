@@ -47,3 +47,21 @@ export function sumIntegers(values: Array<string | number>): string {
   }
   return total.toString();
 }
+
+/**
+ * Exact half-up percentage to 2 decimal places (`12.34` means 12.34%).
+ * Returns null when the denominator is <= 0 (`DEC-REPORT-03` N/A margin rule).
+ */
+export function percentRatio(numerator: string, denominator: string): string | null {
+  const den = decimalToCents(denominator);
+  if (den <= 0n) {
+    return null;
+  }
+  const num = decimalToCents(numerator);
+  const absNum = num < 0n ? -num : num;
+  const basisPoints = (2n * absNum * 10000n + den) / (2n * den);
+  if (basisPoints === 0n) {
+    return '0.00';
+  }
+  return `${num < 0n ? '-' : ''}${centsToDecimal(basisPoints)}`;
+}
