@@ -12,7 +12,8 @@ import { InventoryAlertWorker } from './inventory-alert-worker.service';
 import { InventoryReceiptService } from './inventory-receipt.service';
 import { InventoryPosIssueService } from './inventory-pos-issue.service';
 import { InventoryReturnService } from './inventory-return.service';
+import { InventoryRepairService } from './inventory-repair.service';
 
 @Module({ imports: [DatabaseModule, AuthModule, NotificationsModule], controllers: [InventoryController, InventoryAlertsController],
-  providers: [InventoryStockCountService,InventoryCountSnapshotService, InventoryIssueService, InventoryAlertsService, InventoryAlertWorker, InventoryReceiptService, InventoryPosIssueService, InventoryReturnService], exports:[InventoryReceiptService,InventoryCountSnapshotService,InventoryStockCountService,InventoryPosIssueService,InventoryReturnService] })
+  providers: [InventoryStockCountService,InventoryCountSnapshotService, InventoryIssueService, InventoryAlertsService, InventoryAlertWorker, InventoryReceiptService, InventoryPosIssueService, InventoryReturnService, InventoryRepairService], exports:[InventoryReceiptService,InventoryCountSnapshotService,InventoryStockCountService,InventoryPosIssueService,InventoryReturnService,InventoryRepairService] })
 export class InventoryModule {}

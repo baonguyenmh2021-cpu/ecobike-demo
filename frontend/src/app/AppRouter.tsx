@@ -90,6 +90,8 @@ const StaffWarrantyRequestsPage=lazy(()=>import('../features/warranties/StaffWar
 const StaffWarrantyDetailPage=lazy(()=>import('../features/warranties/StaffWarrantyDetailPage'));
 const AfterSalesExceptionsPage=lazy(()=>import('../features/approvals/AfterSalesExceptionsPage'));
 const AfterSalesExceptionDetailPage=lazy(()=>import('../features/approvals/AfterSalesExceptionDetailPage'));
+const StaffRepairsPage=lazy(()=>import('../features/repairs/StaffRepairsPage'));
+const StaffRepairDetailPage=lazy(()=>import('../features/repairs/StaffRepairDetailPage'));
 function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện quản lý…</p></main>}>{children}</Suspense>}
 
 export default function AppRouter() {
@@ -192,6 +194,8 @@ export default function AppRouter() {
         <Route path="warranties/:id" element={<DraftScreen><StaffWarrantyDetailPage /></DraftScreen>} />
         <Route path="after-sales-exceptions" element={<DraftScreen><AfterSalesExceptionsPage /></DraftScreen>} />
         <Route path="after-sales-exceptions/:id" element={<DraftScreen><AfterSalesExceptionDetailPage /></DraftScreen>} />
+        <Route path="repairs" element={<DraftScreen><StaffRepairsPage /></DraftScreen>} />
+        <Route path="repairs/:id" element={<DraftScreen><StaffRepairDetailPage /></DraftScreen>} />
         <Route path="accounting/invoices/:id" element={<InvoiceDetailPage accounting />} />
       </Route>
     </Routes>

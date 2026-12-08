@@ -510,8 +510,31 @@ export default function StaffWarrantyDetailPage() {
 
             {detail.status === 'ASSESSED' && hasOpenOrApprovedException && (
               <p className="warranty-note">
-                Yêu cầu này đã được trình hoặc đã có quyết định ngoại lệ UC57 từ Owner. Bạn có thể chuyển sang lập phiếu sửa chữa (giai đoạn tiếp theo).
+                Yêu cầu này đã được trình hoặc đã có quyết định ngoại lệ UC57 từ Owner. Bạn có thể chuyển sang lập phiếu sửa chữa bên dưới.
               </p>
+            )}
+
+            {detail.status === 'ASSESSED' && detail.capabilities.canRepair && (
+              <div style={{ marginTop: 18 }}>
+                <h3>Lập phiếu sửa chữa (UC35)</h3>
+                {detail.repairTickets.length > 0 ? (
+                  <ul className="warranty-timeline">
+                    {detail.repairTickets.map((t) => (
+                      <li key={t.id}>
+                        <strong>{t.code}</strong> · {t.status} · {t.isWarranty ? 'Bảo hành' : 'Có phí'}{' '}
+                        <Link to={`/management/repairs/${t.id}`}>Mở phiếu sửa chữa</Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Link
+                    className="primary-button"
+                    to={`/management/repairs?warrantyRequestId=${detail.id}&frame=${encodeURIComponent(detail.vehicle.frame_number)}`}
+                  >
+                    Lập phiếu sửa chữa (UC35)
+                  </Link>
+                )}
+              </div>
             )}
           </article>
         </div>

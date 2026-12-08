@@ -227,6 +227,19 @@
   overflow-x: auto;
 }
 
+.warranty-table-wrap .management-table td small {
+  color: #46584c;
+}
+
+.warranty-card .warranty-table-wrap .management-table {
+  min-width: 0;
+}
+
+.warranty-card .warranty-table-wrap .management-table th,
+.warranty-card .warranty-table-wrap .management-table td {
+  padding: 10px 10px;
+}
+
 @media (max-width: 900px) {
   .warranty-grid {
     grid-template-columns: minmax(0, 1fr);

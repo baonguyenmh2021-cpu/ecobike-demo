@@ -29,6 +29,7 @@ import {PromotionsModule} from './modules/promotions/promotions.module';
 import {RbacReviewModule} from './modules/rbac/rbac-review.module';
 import {ReturnsModule} from './modules/returns/returns.module';
 import {WarrantiesModule} from './modules/warranties/warranties.module';
+import {RepairsModule} from './modules/repairs/repairs.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import {WarrantiesModule} from './modules/warranties/warranties.module';
     OrdersModule,
     ReturnsModule,
     WarrantiesModule,
+    RepairsModule,
     FeedbackModule,
     InventoryModule,
     PaymentsModule,
