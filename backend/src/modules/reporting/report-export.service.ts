@@ -15,28 +15,132 @@ export function exportQuery(q:Record<string,unknown>){
  if(Object.keys(filters).some(k=>!['from','to','channel'].includes(k)))throw new BadRequestException('Chỉ nhận kỳ và kênh; file xuất gồm toàn bộ dòng trong phạm vi.');
  return {format,query:financeReportQuery(filters)} as const;
 }
-export function financeExportSections(d:Finance):Section[]{
- return [
-  {name:'Phạm vi',headers:['Tiêu chí','Giá trị'],rows:[
-   ['EcoBike','Báo cáo tài chính nội bộ - UC45'],['Snapshot / asOf',value(d.at)],['Múi giờ',d.timezone],
-   ['Từ ngày (gồm)',d.from],['Đến ngày (không gồm)',d.to],['Kênh',d.channel],['Tiền tệ','VND - số tiền dạng văn bản chính xác'],
-   ['Trạng thái','CHƯA ĐẦY ĐỦ'],['Chi phí vận hành','Chưa xác định - chưa có chứng từ và lịch phân bổ'],
-   ['Lợi nhuận hoạt động','Chưa xác định'],['Doanh thu đủ bằng chứng',String(d.revenue.complete)],
-   ['Nguồn bán lệch view',value(d.viewDiagnostics.mismatchedSales)],['Thiếu ngày sự kiện',JSON.stringify(d.revenue.timing)],
-   ['Đối soát thu / hoàn',JSON.stringify(d.revenue.posting)],['Công nợ','CURRENT_BALANCE / STORE - không lọc theo kỳ hoặc kênh'],
-   ['Sổ tiền','POSTED_LEDGER - không đồng nhất doanh thu hoặc chi phí'],['Sổ tiền đủ bằng chứng',String(d.cash.complete)],
-   ['Bút toán chưa phân kênh (toàn kỳ)',value(d.cash.unallocated)],['Sổ tiền cần đối soát',value(d.cash.issues)],
-   ['Cơ sở','SALE/RETURN lưu tại giao dịch; COGS snapshot; không tính lại giá vốn hiện tại'],
-   ['Lưu ý','Bản xuất đọc snapshot mới tại thời điểm tải; có thể khác màn hình đã mở trước đó.'],
-   ['Pháp lý','Quản trị nội bộ; không phải báo cáo tài chính hoặc báo cáo thuế chính thức.']]},
-  {name:'Doanh thu',headers:['Kênh','SALE','RETURN','Thuần','VAT','Phí giao','Cần đối soát'],rows:rows(d.revenue.summary,['channel','sales','returns','net','vat','shipping','issues'])},
-  {name:'Giá vốn',headers:['Kênh','Bán','Hoàn','Ròng','Cần đối soát'],rows:rows(d.costs,['channel','sold','reversed','net','issues'])},
-  {name:'Sổ tiền tổng hợp',headers:['Thu','Chi','Thu trừ chi'],rows:[[d.cash.inflow,d.cash.outflow,d.cash.net]]},
-  {name:'Công nợ hiện tại',headers:['Đối tượng','Số khoản','Nghĩa vụ','Đã trả','Còn lại','Cần đối soát'],rows:rows(d.debts.rows,['party','count','total','paid','outstanding','issues'])},
-  {name:'Sự kiện doanh thu',headers:['Loại','ID','Đơn','Kênh','Thời điểm UTC','Giá trị','VAT','Hợp lệ'],rows:rows(d.revenue.entries,['type','id','code','channel','at','amount','vat','valid'])},
-  {name:'Sự kiện giá vốn',headers:['Loại','ID','Đơn','Kênh','Thời điểm UTC','Giá vốn','Hợp lệ'],rows:rows(d.costEntries,['type','id','code','channel','at','amount','valid'])},
-  {name:'Bút toán sổ tiền',headers:['ID','Hướng','Giá trị','Thời điểm UTC','Quỹ','Nguồn','ID nguồn','Đảo dòng'],rows:rows(d.cash.entries,['id','direction','amount','at','account','source','sourceId','reversalOfId'])},
- ];
+export function financeExportSections(d: Finance): Section[] {
+  const expenses = d.expenses;
+  const operatingProfit = d.operatingProfit as {
+    status?: string;
+    amount?: string | null;
+  } | undefined;
+
+  const expenseEntries =
+    (expenses?.entries as unknown as Record<string, unknown>[] | undefined) ?? [];
+
+  const expenseLabel =
+    expenses?.amount !== null && expenses?.amount !== undefined
+      ? `${expenses.amount} (${expenses.status ?? 'PROVISIONAL'})`
+      : expenses?.status === 'OPEN_PERIOD_UNCLOSED'
+        ? 'Chưa khả dụng - kỳ mở chưa có chi phí hoặc chưa chốt tháng'
+        : 'Chưa xác định - chưa có chứng từ và lịch phân bổ';
+
+  const operatingProfitLabel =
+    operatingProfit?.amount !== null && operatingProfit?.amount !== undefined
+      ? `${operatingProfit.amount} (${operatingProfit.status ?? 'PROVISIONAL'})`
+      : 'Chưa xác định';
+
+  const statusLabel = d.complete
+    ? 'ĐẦY ĐỦ'
+    : operatingProfit?.status === 'PROVISIONAL'
+      ? 'TẠM TÍNH (KỲ CHƯA CHỐT HOẶC CẦN ĐỐI SOÁT)'
+      : 'CHƯA ĐẦY ĐỦ';
+
+  const sections: Section[] = [
+    {
+      name: 'Phạm vi',
+      headers: ['Tiêu chí', 'Giá trị'],
+      rows: [
+        ['EcoBike', 'Báo cáo tài chính nội bộ - UC45'],
+        ['Snapshot / asOf', value(d.at)],
+        ['Múi giờ', d.timezone],
+        ['Từ ngày (gồm)', d.from],
+        ['Đến ngày (không gồm)', d.to],
+        ['Kênh', d.channel],
+        ['Tiền tệ', 'VND - số tiền dạng văn bản chính xác'],
+        ['Trạng thái', statusLabel],
+        ['Chi phí vận hành', expenseLabel],
+        ['Chi phí chưa phân kênh (chung)', value(expenses?.unallocatedAmount ?? null)],
+        ['Lợi nhuận hoạt động', operatingProfitLabel],
+        ['Doanh thu đủ bằng chứng', String(d.revenue.complete)],
+        ['Nguồn bán lệch view', value(d.viewDiagnostics.mismatchedSales)],
+        ['Thiếu ngày sự kiện', JSON.stringify(d.revenue.timing)],
+        ['Đối soát thu / hoàn', JSON.stringify(d.revenue.posting)],
+        ['Công nợ', 'CURRENT_BALANCE / STORE - không lọc theo kỳ hoặc kênh'],
+        ['Sổ tiền', 'POSTED_LEDGER - không đồng nhất doanh thu hoặc chi phí'],
+        ['Sổ tiền đủ bằng chứng', String(d.cash.complete)],
+        ['Bút toán chưa phân kênh (toàn kỳ)', value(d.cash.unallocated)],
+        ['Sổ tiền cần đối soát', value(d.cash.issues)],
+        ['Cơ sở', 'SALE/RETURN lưu tại giao dịch; COGS snapshot; chi phí theo lịch phân bổ xác nhận'],
+        ['Lưu ý', 'Bản xuất đọc snapshot mới tại thời điểm tải; có thể khác màn hình đã mở trước đó.'],
+        ['Pháp lý', 'Quản trị nội bộ; không phải báo cáo tài chính hoặc báo cáo thuế chính thức.'],
+      ],
+    },
+    {
+      name: 'Doanh thu',
+      headers: ['Kênh', 'SALE', 'RETURN', 'Thuần', 'VAT', 'Phí giao', 'Cần đối soát'],
+      rows: rows(d.revenue.summary, ['channel', 'sales', 'returns', 'net', 'vat', 'shipping', 'issues']),
+    },
+    {
+      name: 'Giá vốn',
+      headers: ['Kênh', 'Bán', 'Hoàn', 'Ròng', 'Cần đối soát'],
+      rows: rows(d.costs, ['channel', 'sold', 'reversed', 'net', 'issues']),
+    },
+    {
+      name: 'Sổ tiền tổng hợp',
+      headers: ['Thu', 'Chi', 'Thu trừ chi'],
+      rows: [[d.cash.inflow, d.cash.outflow, d.cash.net]],
+    },
+    {
+      name: 'Công nợ hiện tại',
+      headers: ['Đối tượng', 'Số khoản', 'Nghĩa vụ', 'Đã trả', 'Còn lại', 'Cần đối soát'],
+      rows: rows(d.debts.rows, ['party', 'count', 'total', 'paid', 'outstanding', 'issues']),
+    },
+    {
+      name: 'Sự kiện doanh thu',
+      headers: ['Loại', 'ID', 'Đơn', 'Kênh', 'Thời điểm UTC', 'Giá trị', 'VAT', 'Hợp lệ'],
+      rows: rows(d.revenue.entries, ['type', 'id', 'code', 'channel', 'at', 'amount', 'vat', 'valid']),
+    },
+    {
+      name: 'Sự kiện giá vốn',
+      headers: ['Loại', 'ID', 'Đơn', 'Kênh', 'Thời điểm UTC', 'Giá vốn', 'Hợp lệ'],
+      rows: rows(d.costEntries, ['type', 'id', 'code', 'channel', 'at', 'amount', 'valid']),
+    },
+    {
+      name: 'Bút toán sổ tiền',
+      headers: ['ID', 'Hướng', 'Giá trị', 'Thời điểm UTC', 'Quỹ', 'Nguồn', 'ID nguồn', 'Đảo dòng'],
+      rows: rows(d.cash.entries, ['id', 'direction', 'amount', 'at', 'account', 'source', 'sourceId', 'reversalOfId']),
+    },
+  ];
+
+  if (expenses?.storageReady && expenseEntries.length > 0) {
+    sections.push({
+      name: 'Chi tiết phân bổ chi phí',
+      headers: [
+        'Mã chứng từ',
+        'Loại chi phí',
+        'Phạm vi kênh',
+        'Ngày dịch vụ',
+        'Tháng',
+        'Tổng lịch',
+        'ONLINE',
+        'POS',
+        'Chưa phân kênh',
+        'Trạng thái',
+      ],
+      rows: rows(expenseEntries, [
+        'expenseCode',
+        'expenseCategory',
+        'channelScope',
+        'serviceDate',
+        'periodMonth',
+        'scheduledAmount',
+        'onlineAmount',
+        'posAmount',
+        'unallocatedAmount',
+        'effectiveStatus',
+      ]),
+    });
+  }
+
+  return sections;
 }
 export async function renderWorkbook(sections:Section[]){
  const workbook=new Workbook();workbook.creator='EcoBike';
@@ -80,7 +184,11 @@ export class ReportExportService{
  constructor(private readonly finance:FinanceReportService){}
  async read(q:Record<string,unknown>){
   const {format,query}=exportQuery(q),data=await this.finance.read(query,true);
-  if(Math.max(data.revenue.total,data.costTotal,data.cash.total)>5000)throw new BadRequestException('Báo cáo vượt 5000 dòng mỗi nguồn. Hãy thu hẹp kỳ hoặc kênh. Không có dòng nào bị cắt khỏi file.');
+  const expenseTotal =
+   (data.expenses as { totalAllocations?: number } | undefined)?.totalAllocations ?? 0;
+  if (Math.max(data.revenue.total, data.costTotal, data.cash.total, expenseTotal) > 5000) {
+   throw new BadRequestException('Báo cáo vượt 5000 dòng mỗi nguồn. Hãy thu hẹp kỳ hoặc kênh. Không có dòng nào bị cắt khỏi file.');
+  }
   const sections=financeExportSections(data);
   return {buffer:await(format==='xlsx'?renderWorkbook(sections):renderPdf(sections)),
    filename:`ecobike-finance-${query.from}-${query.to}-${query.channel}.${format}`,

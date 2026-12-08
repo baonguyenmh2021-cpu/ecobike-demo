@@ -20,12 +20,9 @@ const formatMoney = (value: string | null) =>
     ? 'Chưa xác định'
     : `${value.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} VND`;
 
-const formatMargin = (
-  status: 'OK' | 'INCOMPLETE' | 'NOT_APPLICABLE',
-  percentage: string | null,
-) => {
-  if (status === 'OK' && percentage !== null) {
-    return `${percentage}%`;
+const formatMargin = (status: string, percentage: string | null) => {
+  if ((status === 'OK' || status === 'PROVISIONAL') && percentage !== null) {
+    return status === 'PROVISIONAL' ? `${percentage}% (tạm tính)` : `${percentage}%`;
   }
   if (status === 'NOT_APPLICABLE') {
     return 'N/A (doanh thu thuần <= 0)';
@@ -108,7 +105,7 @@ export default function ProfitReportPage() {
     };
   }, [query, retryCount]);
 
-  function changePage(key: 'page' | 'costPage', nextPage: number) {
+  function changePage(key: 'page' | 'costPage' | 'expensePage', nextPage: number) {
     const next = new URLSearchParams(query);
     next.set(key, String(nextPage));
     if (data) {
@@ -206,14 +203,39 @@ export default function ProfitReportPage() {
           </p>
 
           <section className="management-section">
-            <h2>Báo cáo chưa đầy đủ</h2>
-            <p>
-              Chi phí vận hành: Chưa xác định. Lợi nhuận hoạt động: Chưa xác định.
-            </p>
-            <p>
-              Chưa có chứng từ chi phí được kế toán xác nhận và lịch phân bổ tháng theo đề
-              xuất lưu trữ chi phí. Không mặc định các khoản này bằng 0.
-            </p>
+            <h2>
+              {data.complete
+                ? 'Báo cáo đã chốt đủ dữ liệu kỳ'
+                : data.operatingExpenses.amount === null
+                  ? 'Báo cáo chưa đầy đủ'
+                  : 'Báo cáo tạm tính (kỳ mở hoặc chưa phân kênh hết)'}
+            </h2>
+            {data.operatingExpenses.amount === null ? (
+              <>
+                <p>
+                  Chi phí vận hành: Chưa xác định. Lợi nhuận hoạt động: Chưa xác định.
+                </p>
+                <p>
+                  Chưa có chứng từ chi phí được kế toán xác nhận trong kỳ hoặc tháng đang
+                  mở chưa chốt. Không mặc định các khoản này bằng 0.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  Chi phí vận hành: {formatMoney(data.operatingExpenses.amount)} (
+                  {data.operatingExpenses.status}) · Lợi nhuận hoạt động:{' '}
+                  {formatMoney(data.operatingProfit.amount)} (
+                  {data.operatingProfit.status}).
+                </p>
+                {data.operatingExpenses.hasUnallocated && (
+                  <p className="dashboard-warning">
+                    Có {formatMoney(data.operatingExpenses.unallocatedAmount ?? null)} chi
+                    phí dùng chung trong tháng chưa phát sinh doanh số SALE để phân kênh.
+                  </p>
+                )}
+              </>
+            )}
             {!data.grossComplete && (
               <p className="dashboard-warning">
                 Nguồn doanh thu hoặc giá vốn trong kỳ chưa đầy đủ (lỗi doanh thu:{' '}
@@ -256,11 +278,33 @@ export default function ProfitReportPage() {
               </div>
               <div>
                 <dt>Chi phí vận hành</dt>
-                <dd>Chưa xác định</dd>
+                <dd>
+                  {data.operatingExpenses.amount === null
+                    ? 'Chưa xác định'
+                    : data.operatingExpenses.status === 'PROVISIONAL' ||
+                        data.operatingExpenses.status === 'PROVISIONAL_UNALLOCATED'
+                      ? `${formatMoney(data.operatingExpenses.amount)} (tạm tính)`
+                      : formatMoney(data.operatingExpenses.amount)}
+                </dd>
               </div>
               <div>
                 <dt>Lợi nhuận hoạt động</dt>
-                <dd>Chưa xác định</dd>
+                <dd>
+                  {data.operatingProfit.amount === null
+                    ? 'Chưa xác định'
+                    : data.operatingProfit.status === 'PROVISIONAL'
+                      ? `${formatMoney(data.operatingProfit.amount)} (tạm tính)`
+                      : formatMoney(data.operatingProfit.amount)}
+                </dd>
+              </div>
+              <div>
+                <dt>Biên lợi nhuận hoạt động</dt>
+                <dd>
+                  {formatMargin(
+                    data.operatingMargin.status,
+                    data.operatingMargin.percentage,
+                  )}
+                </dd>
               </div>
             </dl>
           </section>
@@ -392,6 +436,54 @@ export default function ProfitReportPage() {
               change={(nextPage) => changePage('costPage', nextPage)}
             />
           </section>
+
+          {Boolean(data.operatingExpenses.entries?.length) && (
+            <section className="management-section">
+              <h2>
+                Phân bổ chi phí vận hành · {data.operatingExpenses.totalAllocations ?? 0} dòng
+              </h2>
+              <div className="management-table-scroll">
+                <table className="management-table feedback-table">
+                  <thead>
+                    <tr>
+                      <th>Chứng từ</th>
+                      <th>Ngày / Tháng</th>
+                      <th>Tổng lịch</th>
+                      <th>ONLINE</th>
+                      <th>POS</th>
+                      <th>Chưa phân kênh</th>
+                      <th>Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(data.operatingExpenses.entries ?? []).map((entry) => (
+                      <tr key={entry.allocationId}>
+                        <td data-label="Chứng từ">
+                          {entry.expenseCode} · {entry.channelScope}
+                        </td>
+                        <td data-label="Ngày / Tháng">
+                          {entry.serviceDate} ({entry.periodMonth})
+                        </td>
+                        <td data-label="Tổng lịch">{formatMoney(entry.scheduledAmount)}</td>
+                        <td data-label="ONLINE">{formatMoney(entry.onlineAmount)}</td>
+                        <td data-label="POS">{formatMoney(entry.posAmount)}</td>
+                        <td data-label="Chưa phân kênh">
+                          {formatMoney(entry.unallocatedAmount)}
+                        </td>
+                        <td data-label="Trạng thái">{entry.effectiveStatus}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pager
+                label="Phân trang chi phí lợi nhuận"
+                page={data.expensePage ?? 1}
+                total={data.operatingExpenses.totalAllocations ?? 0}
+                change={(nextPage) => changePage('expensePage', nextPage)}
+              />
+            </section>
+          )}
 
           <p className="dashboard-note">
             Báo cáo quản trị nội bộ, không đồng nhất với tiền thu/chi và không phải báo cáo

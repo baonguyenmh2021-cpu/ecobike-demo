@@ -3,7 +3,7 @@
 export const AUDIT_ACTIONS = [
   'ACCOUNT_REGISTERED','ACCOUNT_STATUS_CHANGED','ACCOUNT_VERIFIED','AFTER_SALES_EXCEPTION_DECIDED','BANK_TRANSFER_CONFIRMED','CHECKOUT_PLACED',
   'CUSTOMER_EMAIL_CHANGED','CUSTOMER_EMAIL_CHANGE_REQUESTED','CUSTOMER_PROFILE_UPDATED',
-  'DISCOUNT_EXCEPTION_DECIDED','DISCOUNT_EXCEPTION_REQUESTED','DISCOUNT_POLICY_CONFIGURED','EMPLOYEE_OPERATION',
+  'DISCOUNT_EXCEPTION_DECIDED','DISCOUNT_EXCEPTION_REQUESTED','DISCOUNT_POLICY_CONFIGURED','EMPLOYEE_OPERATION','EXPENSE_ADJUSTMENT_CREATED','EXPENSE_CONFIRMED','EXPENSE_PERIOD_CLOSED',
   'FEEDBACK_ASSIGNED','FEEDBACK_CREATED','FEEDBACK_REPLIED','FEEDBACK_RESOLVED','GOODS_RECEIPT_OPERATION',
   'GUEST_CUSTOMER_CREATED','GUEST_CUSTOMER_UPDATED','HOLD_EXPIRED_REFUND_PENDING','INVOICE_ISSUED',
   'LOGIN_FAILED','LOGIN_SUCCESS','LOGOUT_ALL','ORDER_CANCELED','ORDER_CANCELLATION_REFUND_PENDING',
@@ -19,7 +19,7 @@ export const AUDIT_ACTIONS = [
   'WARRANTY_ACTIVATED','WARRANTY_ASSESSED','WARRANTY_EXCEPTION_REQUESTED','WARRANTY_LOOKUP_VERIFIED','WARRANTY_POLICY_PUBLISHED','WARRANTY_RECEIVED','WARRANTY_REQUEST_SUBMITTED',
 ] as const;
 export const AUDIT_ENTITIES = [
-  'approval_requests','customers','debts','employees','feedbacks','goods_receipts','inventory_reservations',
-  'invoices','orders','payment_reconciliations','payments','pos_drafts','products','promotions','purchase_orders','refunds','repair_parts','repair_progress','repair_tickets','return_requests',
+  'approval_requests','customers','debts','employees','expense_allocations','expense_period_closures','feedbacks','goods_receipts','inventory_reservations',
+  'invoices','operating_expenses','orders','payment_reconciliations','payments','pos_drafts','products','promotions','purchase_orders','refunds','repair_parts','repair_progress','repair_tickets','return_requests',
   'shipments','stock_counts','suppliers','system_settings','users','warranties','warranty_policies','warranty_requests',
 ] as const;

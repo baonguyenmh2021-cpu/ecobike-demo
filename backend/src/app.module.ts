@@ -31,6 +31,7 @@ import {RbacReviewModule} from './modules/rbac/rbac-review.module';
 import {ReturnsModule} from './modules/returns/returns.module';
 import {WarrantiesModule} from './modules/warranties/warranties.module';
 import {RepairsModule} from './modules/repairs/repairs.module';
+import {ExpensesModule} from './modules/expenses/expenses.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import {RepairsModule} from './modules/repairs/repairs.module';
     PromotionsModule,
     StockCountsModule,
     ReportingModule,
+    ExpensesModule,
     DashboardModule,
     EmployeesModule,
     UsersModule,

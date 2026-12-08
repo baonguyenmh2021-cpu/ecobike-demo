@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import type { PoolClient } from 'pg';
 import { TransactionService } from '../../database/transaction.service';
 import { SessionService } from '../auth/session.service';
 import { readCostReportOnClient } from './cost-report.source';
+import { ExpenseReadService } from './expense-read.service';
 import { requireActiveOwnerOnClient } from './owner-report-access';
 import type { ProfitReportQuery } from './profit-report.query';
 import {
@@ -21,11 +22,16 @@ export interface ProfitReadOptions {
 
 @Injectable()
 export class ProfitReportService {
+  private readonly expenseReader: ExpenseReadService;
+
   constructor(
     private readonly tx: TransactionService,
     private readonly sessions: SessionService,
     private readonly revenue: RevenueReportService,
-  ) {}
+    @Optional() expenseRead?: ExpenseReadService,
+  ) {
+    this.expenseReader = expenseRead ?? new ExpenseReadService();
+  }
 
   read(
     actor: string,
@@ -60,6 +66,12 @@ export class ProfitReportService {
       client,
       q,
       q.costPage,
+      pageSize,
+    );
+    const expenseProjection = await this.expenseReader.readPeriodSummaryOnClient(
+      client,
+      q,
+      q.expensePage ?? 1,
       pageSize,
     );
 
@@ -129,6 +141,41 @@ export class ProfitReportService {
       (entry) => entry.type === 'SALE' || entry.type === 'RETURN',
     );
 
+    let operatingProfit: {
+      status: 'COMPLETE' | 'PROVISIONAL' | 'INCOMPLETE_EXPENSES' | 'INCOMPLETE_COGS_OR_REVENUE';
+      amount: string | null;
+    };
+    let operatingMargin: {
+      status: 'OK' | 'PROVISIONAL' | 'NOT_APPLICABLE' | 'INCOMPLETE_EXPENSES' | 'INCOMPLETE_COGS_OR_REVENUE';
+      percentage: string | null;
+    };
+
+    if (!expenseProjection.storageReady || expenseProjection.amount === null) {
+      operatingProfit = { status: 'INCOMPLETE_EXPENSES', amount: null };
+      operatingMargin = { status: 'INCOMPLETE_EXPENSES', percentage: null };
+    } else if (!grossComplete) {
+      operatingProfit = { status: 'INCOMPLETE_COGS_OR_REVENUE', amount: null };
+      operatingMargin = { status: 'INCOMPLETE_COGS_OR_REVENUE', percentage: null };
+    } else {
+      const opAmount = subtractDecimals(totalGrossAmount, expenseProjection.amount);
+      const opMarginPct = percentRatio(opAmount, totalNetRevenue);
+      if (expenseProjection.status === 'COMPLETE') {
+        operatingProfit = { status: 'COMPLETE', amount: opAmount };
+        operatingMargin = {
+          status: opMarginPct === null ? 'NOT_APPLICABLE' : 'OK',
+          percentage: opMarginPct,
+        };
+      } else {
+        operatingProfit = { status: 'PROVISIONAL', amount: opAmount };
+        operatingMargin = {
+          status: opMarginPct === null ? 'NOT_APPLICABLE' : 'PROVISIONAL',
+          percentage: opMarginPct,
+        };
+      }
+    }
+
+    const complete = grossComplete && expenseProjection.status === 'COMPLETE';
+
     return {
       at: revenue.at,
       timezone: 'Asia/Ho_Chi_Minh',
@@ -137,6 +184,7 @@ export class ProfitReportService {
       channel: q.channel,
       page: q.page,
       costPage: q.costPage,
+      expensePage: q.expensePage ?? 1,
       pageSize,
       basis: 'ACCRUAL_SNAPSHOT_NOT_CASH' as const,
       revenueTotal: revenue.total,
@@ -167,24 +215,15 @@ export class ProfitReportService {
         percentage: totalMarginPct,
         nonPositiveRevenue: decimalToCents(totalNetRevenue) <= 0n,
       },
-      operatingExpenses: {
-        status: 'STORAGE_REVIEW_REQUIRED' as const,
-        amount: null,
-      },
-      operatingProfit: {
-        status: 'INCOMPLETE_EXPENSES' as const,
-        amount: null,
-      },
-      operatingMargin: {
-        status: 'INCOMPLETE_EXPENSES' as const,
-        percentage: null,
-      },
+      operatingExpenses: expenseProjection,
+      operatingProfit,
+      operatingMargin,
       diagnostics: {
         timing: revenue.timing,
         viewDiagnostics: revenue.viewDiagnostics,
         posting: revenue.posting,
       },
-      complete: false as const,
+      complete,
     };
   }
 }

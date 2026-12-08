@@ -9,7 +9,7 @@ button:disabled { cursor: wait; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #b59865; outline-offset: 3px; }
 .brand { color: #173d32; font-size: 1.15rem; font-weight: 800; letter-spacing: .13em; text-decoration: none; }
 .brand span { color: #63756b; font-size: .7rem; font-weight: 600; letter-spacing: .08em; }
-.eyebrow { color: #8c754d; font-size: .72rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+.eyebrow { color: #6d5730; font-size: .72rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
 .auth-page { display: grid; width: 100%; min-height: 100vh; grid-template-columns: minmax(0, 1fr) minmax(420px, 48%); }
 .auth-intro { display: flex; flex-direction: column; min-width: 0; padding: 48px clamp(32px, 6vw, 120px); background: #e9eee8; }
 .auth-intro .eyebrow { margin-top: auto; }

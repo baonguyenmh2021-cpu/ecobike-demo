@@ -10,13 +10,14 @@ function parsePage(value: unknown) {
 }
 
 export function profitReportQuery(q: Record<string, unknown>, now = new Date()) {
-  const { costPage, ...base } = q;
+  const { costPage, expensePage, ...base } = q;
   if ('cashPage' in q || 'format' in q) {
     throw new BadRequestException('Bộ lọc báo cáo lợi nhuận không hợp lệ.');
   }
   return {
     ...revenueReportQuery(base, now),
     costPage: parsePage(costPage),
+    expensePage: parsePage(expensePage),
   };
 }
 

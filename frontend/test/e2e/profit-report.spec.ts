@@ -159,7 +159,7 @@ test('UC59 Owner profit report and UC45 export match dashboard/finance, pass 5 w
         const summary = book.getWorksheet('Tổng hợp lợi nhuận');
         expect(summary.getCell('B4').value).toBe('260.00');
         expect(summary.getCell('B8').value).toBe('75.50');
-        expect(summary.getCell('B10').value).toBe('Chưa khả dụng');
+        expect(String(summary.getCell('B10').value)).toMatch(/^Chưa khả dụng/);
       } else {
         expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
       }
@@ -182,6 +182,7 @@ test('UC59 Owner profit report and UC45 export match dashboard/finance, pass 5 w
       await page.goto(
         actor === 'manager' ? '/management/revenue-report' : '/management/finance-report',
       );
+      await expect(page.getByRole('table').first()).toBeVisible();
       await expect(page.getByRole('link', { name: 'Báo cáo lợi nhuận' })).toHaveCount(0);
     }
 

@@ -28,3 +28,30 @@ export async function requireActiveOwnerOnClient(
     throw new ForbiddenException(message);
   }
 }
+
+/**
+ * Expense confirmation and monthly closure writes require an active concrete
+ * ACCOUNTANT user with an active employee profile in addition to UC41.
+ */
+export async function requireActiveAccountantOnClient(
+  client: PoolClient,
+  actor: string,
+  message: string,
+): Promise<void> {
+  const accountant = await client.query<{ id: string }>(
+    `SELECT u.id::text AS id
+     FROM users u
+     JOIN roles r ON r.id = u.role_id
+     JOIN employees e ON e.user_id = u.id
+     WHERE u.id = $1
+       AND u.status = 'ACTIVE'
+       AND NOT u.must_change_password
+       AND r.code = 'ACCOUNTANT'
+       AND NOT r.is_abstract
+       AND e.status = 'ACTIVE'`,
+    [actor],
+  );
+  if (!accountant.rowCount) {
+    throw new ForbiddenException(message);
+  }
+}

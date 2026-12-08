@@ -28,7 +28,32 @@ export function profitExportSections(d: ProfitReport): Section[] {
         ? 'N/A (doanh thu thuần <= 0)'
         : 'Chưa xác định - thiếu nguồn doanh thu hoặc giá vốn';
 
-  return [
+  const expenses = d.operatingExpenses;
+  const opProfit = d.operatingProfit;
+  const opMargin = d.operatingMargin;
+  const expenseLabel =
+    expenses?.amount !== null && expenses?.amount !== undefined
+      ? displayValue(expenses.amount)
+      : expenses?.status === 'OPEN_PERIOD_UNCLOSED'
+        ? 'Chưa khả dụng - kỳ mở chưa có chi phí hoặc chưa chốt tháng'
+        : 'Chưa khả dụng - chưa có chứng từ và lịch phân bổ xác nhận';
+  const opProfitLabel =
+    opProfit?.amount !== null && opProfit?.amount !== undefined
+      ? displayValue(opProfit.amount)
+      : 'Chưa khả dụng';
+  const opMarginLabel =
+    opMargin.status === 'OK' || opMargin.status === 'PROVISIONAL'
+      ? `${opMargin.percentage}%`
+      : opMargin.status === 'NOT_APPLICABLE'
+        ? 'N/A (doanh thu thuần <= 0)'
+        : 'Chưa khả dụng';
+  const overallStatusLabel = d.complete
+    ? 'ĐẦY ĐỦ (ĐÃ CHỐT KỲ CHI PHÍ)'
+    : expenses?.status === 'PROVISIONAL' || expenses?.status === 'PROVISIONAL_UNALLOCATED'
+      ? 'TẠM TÍNH (KỲ CHI PHÍ CHƯA CHỐT HOẶC CHƯA PHÂN KÊNH HẾT)'
+      : 'CHƯA ĐẦY ĐỦ (THIẾU CHI PHÍ VẬN HÀNH HOẶC BẰNG CHỨNG GỘP)';
+
+  const sections: Section[] = [
     {
       name: 'Phạm vi',
       headers: ['Tiêu chí', 'Giá trị'],
@@ -40,11 +65,12 @@ export function profitExportSections(d: ProfitReport): Section[] {
         ['Đến ngày (không gồm)', d.to],
         ['Kênh', d.channel],
         ['Tiền tệ', 'VND - số tiền dạng văn bản chính xác'],
-        ['Cơ sở hạch toán', 'Doanh thu thuần hàng giao trừ COGS snapshot; không đồng nhất tiền mặt'],
+        ['Cơ sở hạch toán', 'Doanh thu thuần hàng giao trừ COGS snapshot và chi phí xác nhận; không đồng nhất tiền mặt'],
         ['Trạng thái lợi nhuận gộp', d.grossComplete ? 'ĐẦY ĐỦ' : 'CHƯA ĐẦY ĐỦ'],
-        ['Trạng thái toàn báo cáo', 'CHƯA ĐẦY ĐỦ (thiếu chi phí vận hành xác nhận)'],
-        ['Chi phí vận hành', 'Chưa khả dụng - chưa có chứng từ và lịch phân bổ xác nhận'],
-        ['Lợi nhuận hoạt động', 'Chưa khả dụng'],
+        ['Trạng thái toàn báo cáo', overallStatusLabel],
+        ['Chi phí vận hành', `${expenseLabel} (${expenses?.status ?? 'STORAGE_REVIEW_REQUIRED'})`],
+        ['Chi phí chưa phân kênh (chung)', displayValue(expenses?.unallocatedAmount ?? null)],
+        ['Lợi nhuận hoạt động', `${opProfitLabel} (${opProfit?.status ?? 'INCOMPLETE_EXPENSES'})`],
         ['Nguồn bán lệch view', displayValue(d.diagnostics.viewDiagnostics.mismatchedSales)],
         ['Thiếu ngày sự kiện', JSON.stringify(d.diagnostics.timing)],
         ['Lưu ý', 'Bản xuất đọc snapshot mới tại thời điểm tải; không tự sửa dữ liệu khi đọc.'],
@@ -63,9 +89,9 @@ export function profitExportSections(d: ProfitReport): Section[] {
         ['Giá vốn ròng', d.totals.netCogs, 'SNAPSHOT'],
         ['Lợi nhuận gộp', grossLabel, d.grossProfit.status],
         ['Biên lợi nhuận gộp (%)', grossMarginLabel, d.grossMargin.status],
-        ['Chi phí vận hành', 'Chưa khả dụng', d.operatingExpenses.status],
-        ['Lợi nhuận hoạt động', 'Chưa khả dụng', d.operatingProfit.status],
-        ['Biên lợi nhuận hoạt động (%)', 'Chưa khả dụng', d.operatingMargin.status],
+        ['Chi phí vận hành', expenseLabel, expenses?.status ?? 'STORAGE_REVIEW_REQUIRED'],
+        ['Lợi nhuận hoạt động', opProfitLabel, opProfit?.status ?? 'INCOMPLETE_EXPENSES'],
+        ['Biên lợi nhuận hoạt động (%)', opMarginLabel, opMargin.status],
       ],
     },
     {
@@ -121,6 +147,39 @@ export function profitExportSections(d: ProfitReport): Section[] {
       ]),
     },
   ];
+
+  const expenseEntries = expenses?.entries ?? [];
+  if (expenses?.storageReady && expenseEntries.length > 0) {
+    sections.push({
+      name: 'Chi tiết phân bổ chi phí',
+      headers: [
+        'Mã chứng từ',
+        'Loại chi phí',
+        'Phạm vi kênh',
+        'Ngày dịch vụ',
+        'Tháng',
+        'Tổng lịch',
+        'ONLINE',
+        'POS',
+        'Chưa phân kênh',
+        'Trạng thái',
+      ],
+      rows: pickRows(expenseEntries as unknown as Record<string, unknown>[], [
+        'expenseCode',
+        'expenseCategory',
+        'channelScope',
+        'serviceDate',
+        'periodMonth',
+        'scheduledAmount',
+        'onlineAmount',
+        'posAmount',
+        'unallocatedAmount',
+        'effectiveStatus',
+      ]),
+    });
+  }
+
+  return sections;
 }
 
 @Injectable()
@@ -133,7 +192,13 @@ export class ProfitExportService {
       exportAll: true,
       requireExportPermission: true,
     });
-    if (Math.max(data.revenueTotal, data.costTotal) > 5000) {
+    if (
+      Math.max(
+        data.revenueTotal,
+        data.costTotal,
+        data.operatingExpenses?.totalAllocations ?? 0,
+      ) > 5000
+    ) {
       throw new BadRequestException(
         'Báo cáo vượt 5000 dòng mỗi nguồn. Hãy thu hẹp kỳ hoặc kênh. Không có dòng nào bị cắt khỏi file.',
       );

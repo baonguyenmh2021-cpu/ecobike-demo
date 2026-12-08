@@ -1,4 +1,5 @@
 import { requestJson } from '../../services/http-client';
+import type { ExpensePeriodProjection } from '../expenses/expenses.api';
 
 export interface ProfitChannelSummary {
   channel: string;
@@ -83,18 +84,38 @@ export interface ProfitReport {
     percentage: string | null;
     nonPositiveRevenue: boolean;
   };
-  operatingExpenses: {
+  operatingExpenses: ExpensePeriodProjection | {
+    storageReady?: boolean;
     status: string;
-    amount: null;
+    amount: string | null;
+    onlineAmount?: string | null;
+    posAmount?: string | null;
+    unallocatedAmount?: string | null;
+    hasUnallocated?: boolean;
+    totalAllocations?: number;
+    entries?: Array<{
+      allocationId: string;
+      expenseCode: string;
+      expenseCategory: string;
+      channelScope: string;
+      serviceDate: string;
+      periodMonth: string;
+      scheduledAmount: string;
+      onlineAmount: string;
+      posAmount: string;
+      unallocatedAmount: string;
+      effectiveStatus: string;
+    }>;
   };
   operatingProfit: {
     status: string;
-    amount: null;
+    amount: string | null;
   };
   operatingMargin: {
     status: string;
-    percentage: null;
+    percentage: string | null;
   };
+  expensePage?: number;
   diagnostics: {
     timing: { sales: number; returns: number };
     viewDiagnostics: { mismatchedSales: number };

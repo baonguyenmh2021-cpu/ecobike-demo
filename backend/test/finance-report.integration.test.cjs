@@ -13,7 +13,17 @@ test('UC44 existing-schema financial projection honors one snapshot, historical 
    const d=await r.json(),cost=d.costs.find(x=>x.channel==='ONLINE');
    assert.deepEqual([cost.sold,cost.reversed,cost.net,cost.issues],['123.00','61.50','61.50',0]);
    assert.equal(d.revenue.summary.find(x=>x.channel==='ONLINE').net,'70.00');
-   assert.equal(d.expenses.amount,null);assert.equal(d.expenses.status,'STORAGE_REVIEW_REQUIRED');assert.equal(d.operatingProfit.amount,null);assert.equal(d.complete,false);
+   assert.equal(d.expenses.amount, null);
+   const hasExpenseStorage = Boolean(
+     (await c.db.query("SELECT to_regclass('public.operating_expenses') AS t")).rows[0]?.t,
+   );
+   assert.equal(d.expenses.storageReady, hasExpenseStorage);
+   assert.equal(
+     d.expenses.status,
+     hasExpenseStorage ? 'OPEN_PERIOD_UNCLOSED' : 'STORAGE_REVIEW_REQUIRED',
+   );
+   assert.equal(d.operatingProfit.amount, null);
+   assert.equal(d.complete, false);
    assert.equal(d.at,d.debts.asOf);assert.equal(d.at,d.revenue.at);assert.equal(d.debts.basis,'CURRENT_BALANCE');assert.equal(d.debts.periodFiltered,false);assert.equal(d.debts.channelFiltered,false);
    const publicRevenue=await(await c.request('/reports/revenue?'+period,undefined,{actor:'manager'})).json();
    assert.ok(!JSON.stringify(publicRevenue).includes('cogs'));assert.ok(!JSON.stringify(publicRevenue).includes('cost'));

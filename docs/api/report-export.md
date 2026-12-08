@@ -27,9 +27,13 @@ page-by-page snapshots. Normal UC44/52 reads retain their20-row pages.
 Every file includes snapshot/asOf, period/channel/timezone/VND, source basis,
 diagnostics and incomplete markers. Current debts remain whole-store
 CURRENT_BALANCE, unfiltered by period/channel. Posted ledger is not revenue or
-operating expense. Missing input stays unavailable, including confirmed
-operating expenses and operating profit; no fabricated zero/profit. Neither
-UC59 nor the proposed57->60 expense migration is implemented by this export.
+operating expense. On a baseline 57-table database, missing operating expenses
+and operating profit stay unavailable (`Chưa xác định`, never fabricated zero).
+On the additive 60-table Stage 5B schema (`database/migrations/002_expenses.sql`),
+`financeExportSections` renders confirmed/provisional operating expenses,
+operating profit, unallocated store amounts, and an extra
+`Chi tiết phân bổ chi phí` worksheet (`<= 5000` allocations guard); see
+`docs/api/expenses.md`. UC59 profit export is documented in `docs/api/profit-report.md`.
 
 PDF uses embedded licensed full Noto Sans for Vietnamese, repeated source table
 headers, wrapping and page numbers. It is an internal management report, not an

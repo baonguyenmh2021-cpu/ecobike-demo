@@ -232,3 +232,61 @@ it('retains filters on error/retry, separates costPage from page, and downloads 
   expect(screen.queryByText('4 999 999 999 999 999.99 VND', { selector: 'dd' })).toBeNull();
   expect((screen.getByLabelText('Kênh bán') as HTMLSelectElement).value).toBe('POS');
 });
+
+it('displays confirmed provisional and closed operating expenses, operating profit/margin, unallocated notice and expensePage', async () => {
+  vi.mocked(requestJson).mockResolvedValueOnce({
+    ...sampleProfit,
+    expensePage: 1,
+    operatingExpenses: {
+      storageReady: true,
+      status: 'PROVISIONAL',
+      amount: '1000.00',
+      directOrAllocatedAmount: '1000.00',
+      onlineAmount: '600.00',
+      posAmount: '400.00',
+      unallocatedAmount: '200.00',
+      closedMonthsComplete: false,
+      hasProvisional: true,
+      hasUnallocated: true,
+      months: [],
+      totalAllocations: 24,
+      entries: [
+        {
+          allocationId: '1',
+          expenseId: '10',
+          expenseCode: 'EXP-100',
+          expenseCategory: 'RENT',
+          channelScope: 'SHARED',
+          documentRef: 'HD-100',
+          description: 'Thuê kho',
+          expenseStatus: 'CONFIRMED',
+          correctionOfId: null,
+          serviceDate: '2026-12-01',
+          periodMonth: '2026-12',
+          scheduledAmount: '1200.00',
+          onlineAmount: '600.00',
+          posAmount: '400.00',
+          unallocatedAmount: '200.00',
+          effectiveStatus: 'PROVISIONAL',
+          periodClosed: false,
+        },
+      ],
+    },
+    operatingProfit: { status: 'PROVISIONAL', amount: '4999999999998999.99' },
+    operatingMargin: { status: 'PROVISIONAL', percentage: '49.99' },
+    complete: false,
+  });
+
+  mount(['UC59']);
+  await screen.findByText('1 000.00 VND (tạm tính)', { selector: 'dd' });
+  expect(screen.getByText('4 999 999 999 998 999.99 VND (tạm tính)', { selector: 'dd' })).toBeTruthy();
+  expect(screen.getByText('49.99% (tạm tính)', { selector: 'dd' })).toBeTruthy();
+  expect(screen.getByText(/200.00 VND chi phí dùng chung/)).toBeTruthy();
+  expect(screen.getByText(/EXP-100 · SHARED/)).toBeTruthy();
+
+  const expNav = screen.getByRole('navigation', { name: 'Phân trang chi phí lợi nhuận' });
+  await userEvent.click(expNav.querySelectorAll('button')[1]);
+  await waitFor(() =>
+    expect(vi.mocked(requestJson).mock.lastCall?.[0]).toContain('expensePage=2'),
+  );
+});

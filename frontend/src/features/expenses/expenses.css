@@ -1,0 +1,133 @@
+.expense-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.expense-form-grid label,
+.expense-schedule-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  color: #182b25;
+}
+
+.expense-form-full {
+  grid-column: 1 / -1;
+}
+
+.expense-form-grid input,
+.expense-form-grid select,
+.expense-schedule-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #9db3a3;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #182b25;
+  font: inherit;
+}
+
+.expense-schedule-box {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #cfe0d2;
+  border-radius: 8px;
+  background: #f8fbf8;
+}
+
+.expense-schedule-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.expense-schedule-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-items: end;
+  padding: 10px 0;
+  border-top: 1px solid #dde8df;
+}
+
+@media (min-width: 640px) {
+  .expense-schedule-row {
+    grid-template-columns: 1fr 1fr auto;
+  }
+}
+
+.expense-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.expense-secondary-button {
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid #7f9a87;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #173d32;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.expense-secondary-button:hover:not(:disabled) {
+  background: #e9f1ea;
+}
+
+.expense-secondary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.expense-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.expense-badge-frozen {
+  background: #19553e;
+  color: #ffffff;
+}
+
+.expense-badge-provisional {
+  background: #fff4e5;
+  border: 1px solid #c27803;
+  color: #6b3d00;
+}
+
+.expense-badge-unallocated {
+  background: #fdecec;
+  border: 1px solid #b42318;
+  color: #7a120a;
+}
+
+.expense-detail-panel {
+  border-left: 4px solid #19553e;
+  background: #f7fbf8;
+}
+
+.expense-success {
+  padding: 10px 14px;
+  border: 1px solid #19553e;
+  border-radius: 6px;
+  background: #edf7f1;
+  color: #13422f;
+  font-weight: 600;
+}

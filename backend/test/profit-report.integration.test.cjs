@@ -174,7 +174,14 @@ test('UC59 Owner profit report and UC45 profit export match UC44/UC52/UC54 on on
       assert.equal(profit.grossMargin.percentage, '29.04');
 
       // Confirmed expenses unavailable => operating expense/profit/margin remain null, never 0.
-      assert.equal(profit.operatingExpenses.status, 'STORAGE_REVIEW_REQUIRED');
+      const hasExpenseStorage = Boolean(
+        (await c.db.query("SELECT to_regclass('public.operating_expenses') AS t")).rows[0]?.t,
+      );
+      assert.equal(profit.operatingExpenses.storageReady, hasExpenseStorage);
+      assert.equal(
+        profit.operatingExpenses.status,
+        hasExpenseStorage ? 'OPEN_PERIOD_UNCLOSED' : 'STORAGE_REVIEW_REQUIRED',
+      );
       assert.equal(profit.operatingExpenses.amount, null);
       assert.equal(profit.operatingProfit.status, 'INCOMPLETE_EXPENSES');
       assert.equal(profit.operatingProfit.amount, null);
@@ -341,7 +348,7 @@ test('UC59 Owner profit report and UC45 profit export match UC44/UC52/UC54 on on
       assert.equal(summary.getCell('B4').value, posSource.totals.netRevenue);
       assert.equal(summary.getCell('B7').value, posSource.totals.netCogs);
       assert.equal(summary.getCell('B8').value, posSource.grossProfit.amount);
-      assert.equal(summary.getCell('B10').value, 'Chưa khả dụng');
+      assert.match(String(summary.getCell('B10').value), /^Chưa khả dụng/);
       assert.equal(summary.getCell('B11').value, 'Chưa khả dụng');
       assert.equal(channelSheet.getCell('B2').value, posSource.channels[0].netRevenue);
       assert.ok(costEntriesSheet.rowCount - 1 === posSource.costTotal);
