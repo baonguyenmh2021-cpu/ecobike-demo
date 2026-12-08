@@ -1,4 +1,5 @@
 import {ReportingModule} from './modules/reporting/reporting.module';
+import {DashboardModule} from './modules/dashboard/dashboard.module';
 import {EmployeesModule} from './modules/employees/employees.module';
 import {UsersModule} from './modules/users/users.module';
 import {AuditModule} from './modules/audit/audit.module';
@@ -62,6 +63,7 @@ import {RepairsModule} from './modules/repairs/repairs.module';
     PromotionsModule,
     StockCountsModule,
     ReportingModule,
+    DashboardModule,
     EmployeesModule,
     UsersModule,
     AuditModule,
