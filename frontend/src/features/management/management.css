@@ -18,7 +18,7 @@
 .management-title-row p:last-child { margin: 0; color: #627568; }
 .management-count { border-top: 2px solid #173d32; padding: 10px 0; white-space: nowrap; font-size: .88rem; font-weight: 700; }
 .management-section { margin: 0 0 42px; padding-top: 25px; border-top: 1px solid #d5ded5; }
-.management-section > p { color: #627568; }
+.management-section > p:not(.form-success):not(.form-error) { color: #627568; }
 .management-section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 18px; }
 .management-search label { display: block; margin-bottom: 6px; font-size: .78rem; font-weight: 700; }
 .management-search > div { display: flex; gap: 8px; }
@@ -34,7 +34,7 @@
 .management-table tbody tr:hover { background: #f7f9f6; }
 .management-table td strong, .management-table td small { display: block; }
 .management-table td strong { color: #173d32; }
-.management-table td small { margin-top: 4px; color: #6c7d71; }
+.management-table td small { margin-top: 4px; color: #475a4d; }
 .management-table a, .management-back-link { color: #173d32; font-weight: 700; text-underline-offset: 3px; }
 .management-tag { display: inline-block; padding: 5px 9px; border: 1px solid #cedbd0; color: #36584d; font-size: .75rem; font-weight: 650; white-space: nowrap; }
 .management-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding-top: 16px; font-size: .82rem; }

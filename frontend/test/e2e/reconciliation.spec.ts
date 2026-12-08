@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
+import { auditAccessibility } from './helpers/accessibility';
 
 test('UC39 accountant reconciles a real payment without changing it', async ({ page, request }) => {
   const dbName = process.env.DB_NAME ?? '';
@@ -17,6 +18,10 @@ test('UC39 accountant reconciles a real payment without changing it', async ({ p
     database: dbName, user: process.env.DB_USER ?? 'postgres', password: process.env.DB_PASSWORD });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  page.on('requestfailed', (req) => errors.push(req.url()));
   try {
     const period = (await pool.query<{ value: string }>(`SELECT (now() AT TIME ZONE
       'Asia/Bangkok')::date::text AS value`)).rows[0].value;
@@ -49,10 +54,9 @@ test('UC39 accountant reconciles a real payment without changing it', async ({ p
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth))
         .toBeLessThanOrEqual(width);
-      if (width === 390 || width === 1440) {
-        await page.screenshot({ path: `test-results/reconciliation-${width}.png`,
-          fullPage: true });
-      }
+      await auditAccessibility(page, width);
+      await page.screenshot({ path: `test-results/reconciliation-${width}.png`,
+        fullPage: true });
     }
     const result = await pool.query<{ source_amount: string; status: string;
       expected_amount: string; gateway_amount: string }>(`SELECT p.amount AS source_amount,
