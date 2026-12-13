@@ -1,0 +1,29 @@
+# Four-group closure ledger
+
+User authorized continuous implementation/testing/integration of groups 1-4 on 13 December 2026. This is an acceptance grouping, not module ownership reassignment or a reduced 64-UC scope. Cross-group dependencies must still be tested together. Final personal-mailbox/manual acceptance is separate; real vehicle photographs are expected from the user later.
+
+| Group | UC scope (each UC counted once) | Current gate |
+| --- | --- | --- |
+| 1 - Accounts and access | UC01, UC02, UC03, UC06, UC07, UC08, UC09, UC46, UC60, UC61, UC62, UC63, UC64 | IN_PROGRESS |
+| 2 - Sales and fulfilment | UC04, UC05, UC10, UC11, UC12, UC13, UC14, UC16, UC18, UC20, UC22, UC23, UC28, UC32, UC38, UC39, UC42 | IN_PROGRESS |
+| 3 - Procurement and receiving | UC26, UC27, UC29, UC31, UC40, UC41, UC47, UC50, UC55, UC58 | IN_PROGRESS |
+| 4 - POS, aftersales, reports and administration | UC15, UC17, UC19, UC21, UC24, UC25, UC30, UC33, UC34, UC35, UC36, UC37, UC43, UC44, UC45, UC48, UC49, UC51, UC52, UC53, UC54, UC56, UC57, UC59 | IN_PROGRESS |
+
+## Actual evidence in this execution
+
+- Group 1: source 5a21303; combined account Chrome 12/12 plus post-integration new cases 4/4; targeted components 20/20, types/build. Verification/recovery expired/exhausted/consumed codes, duplicate identity, lockout boundary, committed response loss and session revocation have explicit UI/DB checks. See account acceptance matrix and recovery documentation. This is not full IAM/production acceptance.
+- Cross-group backend: seven existing workflow files, 13/13 PASS in 101789.2395ms on isolated 60-table test DB, sequential/worker-disabled (`logs/group-closure-workflows-20261213.log`). WF10 title explicitly limits it to its implemented segment; do not infer all 16 workflows VERIFIED.
+- Frontend regression: 29 files, 172/172 PASS in 289.36s before final procurement copy/state refinement (`logs/group-closure-full-components.log`); final targeted checks tracked separately.
+- Group 3 active slice: PO detail navigation/write recovery, ten component scenarios and five real Chrome procurement/approval/send tests. See procurement-experience.md.
+- Next integrated browser sweep explicitly includes 24 spec files across sales, receipts/QC/debts, POS, returns/repairs, counts, reports/exports and reconciliation. Record observed outcome, not an advance PASS.
+
+## Open work and external gates
+
+- Keep the full CSV blockers and original UC/BR alternatives as authoritative work items. Passing a happy-path journey does not close draft editing/cancellation, supplier return/variance/financial closure, standalone warranty policy administration, manual cash posting/reversal/period closure, media upload/content verification or other unfinished functions. Reconcile each stale tracker blocker against actual source/tests before changing it.
+- Remaining account cases include block expiry/unlock, resend send cap and per-action controlled transport/5xx. Protected UC63 reset authority stays refused while policy is unresolved; do not infer it from UC60 onboarding approval.
+- Real SMTP arrival, bank settlement/payout verification, actual supplier transmission and supporting documents require genuine evidence. QUEUED/PENDING or fixture references are not external verification.
+- Expense persistence exists on isolated 60-table test DB; development/production 57-to-60 migration still requires Technical Lead approval. Never execute DDL/reseed on ecobike_db.
+- Photos alone do not implement media upload, validation, storage or publishing. Preserve real SKU/model/color mapping and do not fabricate specifications.
+- Production/cloud resources/deployment and main merge keep their existing approval gates. Continue independent safe work around blockers.
+
+All four groups remain IN_PROGRESS until their complete business scope and acceptance evidence are reconciled. No invented percentage or VERIFIED promotion. The newest fullstack-progress checkpoint records source SHA, run evidence and the next concrete action.
