@@ -2,6 +2,8 @@
 
 ## Unreleased — 14 December 2026
 
+- UC27 adds source-bound rejected-stock supplier return/disposal with independent Owner approval, separate execution evidence, exact-cost physical movements and immutable supersession. Backend25/25, components227/227 and real Chrome4/4 plus post4/4 PASS; no DDL or automatic debt/cash/budget correction. Financial PO closure remains pending.
+
 - UC47 keeps uncertain supplier writes on the original intent/key, refuses stale edit resubmission until source reload and ignores detached/source-replaced callbacks. Actual committed create/edit response-loss and late-navigation tests preserve suppliers/audits. Components216/216, affected backend7/7 and Chrome4/4 PASS; no backend/schema contract change.
 
 - UC04/05 keeps promotion amounts/caps/minimums exact via additive decimal text fields and validates price ranges in integer cents in the browser/controller. Original numeric fields remain compatible; adjacent maximum decimals no longer collapse during range validation. Backend7/7, components208/208 and Chrome5/5 plus post5/5 PASS; no schema change.
