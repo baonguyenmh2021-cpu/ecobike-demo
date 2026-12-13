@@ -1,34 +1,42 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { resendVerification, verifyAccount } from './auth.api';
+import { accountActionError, useAccountAction } from './use-account-action';
 
 export default function VerifyAccountPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState((location.state as { email?: string } | null)?.email ?? '');
   const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useAccountAction();
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(''); setNotice(''); setBusy(true);
-    try {
-      await verifyAccount(email, code);
-      navigate('/login', { replace: true, state: { verified: true } });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể xác minh tài khoản.');
-    } finally { setBusy(false); }
+    event.preventDefault();
+    await run(async (current) => {
+      setError(''); setNotice('');
+      try {
+        await verifyAccount(email.trim().toLowerCase(), code);
+        if (current()) navigate('/login', { replace: true, state: { verified: true } });
+      } catch (cause) {
+        if (current()) setError(accountActionError(cause, 'Không thể xác minh tài khoản.', 'verify'));
+      }
+    });
   }
 
   async function resend() {
-    setError(''); setNotice(''); setBusy(true);
-    try {
-      await resendVerification(email);
-      setNotice('Nếu tài khoản đang chờ xác minh và đủ điều kiện, mã mới sẽ được gửi.');
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể gửi lại mã.');
-    } finally { setBusy(false); }
+    await run(async (current) => {
+      setError(''); setNotice('');
+      try {
+        await resendVerification(email.trim().toLowerCase());
+        if (current()) {
+          setNotice('Nếu tài khoản đang chờ xác minh và đủ điều kiện, mã mới sẽ được gửi. Hãy dùng mã mới nhất nhận được; gửi lại quá sớm sẽ không tạo mã mới.');
+        }
+      } catch (cause) {
+        if (current()) setError(accountActionError(cause, 'Không thể gửi lại mã.'));
+      }
+    });
   }
 
   return <main className="auth-page">
@@ -45,10 +53,10 @@ export default function VerifyAccountPage() {
         <h2 id="verify-title">Kích hoạt tài khoản</h2>
         <form onSubmit={(event) => void submit(event)}>
           <label htmlFor="verifyEmail">Email đăng ký</label>
-          <input id="verifyEmail" type="email" autoComplete="email" maxLength={254} required
+          <input disabled={busy} id="verifyEmail" type="email" autoComplete="email" maxLength={254} required
             value={email} onChange={(e) => setEmail(e.target.value)} />
           <label htmlFor="verifyCode">Mã xác minh</label>
-          <input id="verifyCode" inputMode="numeric" autoComplete="one-time-code"
+          <input disabled={busy} id="verifyCode" inputMode="numeric" autoComplete="one-time-code"
             pattern="[0-9]{6}" minLength={6} maxLength={6} required value={code}
             onChange={(e) => setCode(e.target.value)} />
           {error && <p role="alert" className="form-error">{error}</p>}

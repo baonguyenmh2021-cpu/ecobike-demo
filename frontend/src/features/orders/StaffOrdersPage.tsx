@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { money } from '../products/products.api';
 import { listStaffOrders, type StaffOrderRow } from './staff-orders.api';
+import { useOptionalSession } from '../auth/session-context';
 
 const labels: Record<string, string> = {
   PLACED: 'Mới đặt', CONFIRMED: 'Đã xác nhận', CANCELED: 'Đã hủy',
@@ -16,6 +17,7 @@ const paymentLabels: Record<string, string> = {
 };
 
 export default function StaffOrdersPage() {
+  const handleAuthError = useOptionalSession()?.handleAuthError;
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('');
   const [data, setData] = useState<{ total: number; orders: StaffOrderRow[] } | null>(null);
@@ -30,10 +32,10 @@ export default function StaffOrdersPage() {
     listStaffOrders(page, status).then((result) => {
       if (active) { setData(result); setError(''); }
     }).catch((cause) => {
-      if (active) setError(cause instanceof Error ? cause.message : 'Không thể tải đơn online.');
+      if (active && !handleAuthError?.(cause)) setError(cause instanceof Error ? cause.message : 'Không thể tải đơn online.');
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [page, status, attempt]);
+  }, [page, status, attempt, handleAuthError]);
   return <main className="management-main">
     <div className="management-title-row"><div><p className="eyebrow">Bán hàng / Đơn online</p>
       <h1>Đơn hàng trực tuyến</h1><p>Kiểm tra giữ hàng và thông tin trước khi xác nhận.</p></div>

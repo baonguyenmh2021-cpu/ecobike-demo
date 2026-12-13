@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { requestPasswordReset, resetPassword } from './auth.api';
+import { accountActionError, useAccountAction } from './use-account-action';
 
 export default function ResetPasswordPage() {
   const location = useLocation(); const navigate = useNavigate();
@@ -9,30 +10,36 @@ export default function ResetPasswordPage() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState(''); const [notice, setNotice] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useAccountAction();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(''); setNotice('');
-    if (newPassword !== confirmPassword) {
-      setError('Mật khẩu xác nhận không khớp.'); return;
-    }
-    setBusy(true);
-    try {
-      await resetPassword({ email, code, newPassword, confirmPassword });
-      navigate('/login', { replace: true, state: { reset: true } });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể đặt lại mật khẩu.');
-    } finally { setBusy(false); }
+    event.preventDefault();
+    await run(async (current) => {
+      setError(''); setNotice('');
+      if (newPassword !== confirmPassword) {
+        setError('Mật khẩu xác nhận không khớp.'); return;
+      }
+      try {
+        await resetPassword({ email: email.trim().toLowerCase(), code, newPassword, confirmPassword });
+        if (current()) navigate('/login', { replace: true, state: { reset: true } });
+      } catch (cause) {
+        if (current()) setError(accountActionError(cause, 'Không thể đặt lại mật khẩu.', 'reset'));
+      }
+    });
   }
 
   async function resend() {
-    setError(''); setNotice(''); setBusy(true);
-    try {
-      await requestPasswordReset(email);
-      setNotice('Nếu email đủ điều kiện, mã mới sẽ được gửi.');
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể gửi lại mã.');
-    } finally { setBusy(false); }
+    await run(async (current) => {
+      setError(''); setNotice('');
+      try {
+        await requestPasswordReset(email.trim().toLowerCase());
+        if (current()) {
+          setNotice('Nếu email đủ điều kiện, mã mới sẽ được gửi. Hãy dùng mã mới nhất nhận được; gửi lại quá sớm sẽ không tạo mã mới.');
+        }
+      } catch (cause) {
+        if (current()) setError(accountActionError(cause, 'Không thể gửi lại mã.'));
+      }
+    });
   }
 
   return <main className="auth-page">
@@ -49,19 +56,19 @@ export default function ResetPasswordPage() {
         <h2 id="reset-title">Đặt lại mật khẩu</h2>
         <form onSubmit={(event) => void submit(event)}>
           <label htmlFor="resetEmail">Email đã xác minh</label>
-          <input id="resetEmail" type="email" autoComplete="email" maxLength={254} required
+          <input disabled={busy} id="resetEmail" type="email" autoComplete="email" maxLength={254} required
             value={email} onChange={(e) => setEmail(e.target.value)} />
           <label htmlFor="resetCode">Mã khôi phục</label>
-          <input id="resetCode" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}"
+          <input disabled={busy} id="resetCode" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}"
             minLength={6} maxLength={6} required value={code}
             onChange={(e) => setCode(e.target.value)} />
           <label htmlFor="newResetPassword">Mật khẩu mới</label>
-          <input id="newResetPassword" type="password" autoComplete="new-password" minLength={8}
+          <input disabled={busy} id="newResetPassword" type="password" autoComplete="new-password" minLength={8}
             maxLength={64} required value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)} />
           <p className="form-hint">8–64 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</p>
           <label htmlFor="confirmResetPassword">Xác nhận mật khẩu mới</label>
-          <input id="confirmResetPassword" type="password" autoComplete="new-password" minLength={8}
+          <input disabled={busy} id="confirmResetPassword" type="password" autoComplete="new-password" minLength={8}
             maxLength={64} required value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)} />
           {error && <p role="alert" className="form-error">{error}</p>}

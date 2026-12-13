@@ -1,21 +1,26 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { requestPasswordReset } from './auth.api';
+import { accountActionError, useAccountAction } from './use-account-action';
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useAccountAction();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(''); setBusy(true);
-    try {
-      await requestPasswordReset(email);
-      navigate('/reset-password', { state: { email: email.trim().toLowerCase() } });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể tiếp nhận yêu cầu.');
-    } finally { setBusy(false); }
+    event.preventDefault();
+    await run(async (current) => {
+      setError('');
+      const target = email.trim().toLowerCase();
+      try {
+        await requestPasswordReset(target);
+        if (current()) navigate('/reset-password', { state: { email: target } });
+      } catch (cause) {
+        if (current()) setError(accountActionError(cause, 'Không thể tiếp nhận yêu cầu.'));
+      }
+    });
   }
 
   return <main className="auth-page">
@@ -32,7 +37,7 @@ export default function ForgotPasswordPage() {
         <h2 id="forgot-title">Quên mật khẩu</h2>
         <form onSubmit={(event) => void submit(event)}>
           <label htmlFor="recoveryEmail">Email đã xác minh</label>
-          <input id="recoveryEmail" type="email" autoComplete="email" maxLength={254}
+          <input disabled={busy} id="recoveryEmail" type="email" autoComplete="email" maxLength={254}
             required value={email} onChange={(e) => setEmail(e.target.value)} />
           {error && <p role="alert" className="form-error">{error}</p>}
           <button className="primary-button" type="submit" disabled={busy}>

@@ -1,26 +1,30 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { registerAccount } from './auth.api';
+import { accountActionError, useAccountAction } from './use-account-action';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ username: '', email: '', fullName: '',
     password: '', confirmPassword: '' });
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useAccountAction();
   const [error, setError] = useState('');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError('');
-    if (form.password !== form.confirmPassword) {
-      setError('Mật khẩu xác nhận không khớp.'); return;
-    }
-    setBusy(true);
-    try {
-      await registerAccount(form);
-      navigate('/verify-account', { state: { email: form.email.trim().toLowerCase() } });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể tiếp nhận đăng ký.');
-    } finally { setBusy(false); }
+    event.preventDefault();
+    await run(async (current) => {
+      setError('');
+      if (form.password !== form.confirmPassword) {
+        setError('Mật khẩu xác nhận không khớp.'); return;
+      }
+      const input = { ...form };
+      try {
+        await registerAccount(input);
+        if (current()) navigate('/verify-account', { state: { email: input.email.trim().toLowerCase() } });
+      } catch (cause) {
+        if (current()) setError(accountActionError(cause, 'Không thể tiếp nhận đăng ký.'));
+      }
+    });
   }
 
   return <main className="auth-page">
@@ -38,22 +42,22 @@ export default function RegisterPage() {
         <p className="form-hint">Chúng tôi sẽ gửi mã xác minh đến email của bạn.</p>
         <form onSubmit={(event) => void submit(event)}>
           <label htmlFor="fullName">Họ và tên</label>
-          <input id="fullName" autoComplete="name" maxLength={150} required
+          <input disabled={busy} id="fullName" autoComplete="name" maxLength={150} required
             value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
           <label htmlFor="username">Tên đăng nhập</label>
-          <input id="username" autoComplete="username" minLength={3} maxLength={40}
+          <input disabled={busy} id="username" autoComplete="username" minLength={3} maxLength={40}
             pattern="[A-Za-z][A-Za-z0-9_]{2,39}" required value={form.username}
             onChange={(e) => setForm({ ...form, username: e.target.value })} />
           <label htmlFor="registerEmail">Email</label>
-          <input id="registerEmail" type="email" autoComplete="email" maxLength={254} required
+          <input disabled={busy} id="registerEmail" type="email" autoComplete="email" maxLength={254} required
             value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           <label htmlFor="registerPassword">Mật khẩu</label>
-          <input id="registerPassword" type="password" autoComplete="new-password" minLength={8}
+          <input disabled={busy} id="registerPassword" type="password" autoComplete="new-password" minLength={8}
             maxLength={64} required value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })} />
           <p className="form-hint">8–64 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</p>
           <label htmlFor="confirmPassword">Xác nhận mật khẩu</label>
-          <input id="confirmPassword" type="password" autoComplete="new-password" minLength={8}
+          <input disabled={busy} id="confirmPassword" type="password" autoComplete="new-password" minLength={8}
             maxLength={64} required value={form.confirmPassword}
             onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })} />
           {error && <p role="alert" className="form-error">{error}</p>}
