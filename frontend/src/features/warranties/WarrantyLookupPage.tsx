@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ApiRequestError } from '../../services/http-client';
 import { getSession, type AuthSession } from '../auth/auth.api';
+import { useOptionalSession } from '../auth/session-context';
 import StoreHeader from '../products/StoreHeader';
 import {
   eligibilityLabels,
@@ -22,7 +23,9 @@ export default function WarrantyLookupPage() {
   const [params, setParams] = useSearchParams();
   const initialFrame = params.get('frame') ?? '';
 
-  const [session, setSession] = useState<AuthSession | null>(null);
+  const sessionCtx = useOptionalSession();
+  const [fallbackSession, setFallbackSession] = useState<AuthSession | null>(null);
+  const session = sessionCtx ? sessionCtx.session : fallbackSession;
   const [myData, setMyData] = useState<MyWarrantiesResponse | null>(null);
   const [frameNumber, setFrameNumber] = useState(initialFrame);
   const [lookup, setLookup] = useState<PublicWarrantyLookup | null>(null);
@@ -65,26 +68,43 @@ export default function WarrantyLookupPage() {
 
   useEffect(() => {
     let active = true;
+    const loadMine = async (s: AuthSession) => {
+      if (s.sessionScope === 'FULL' && s.permissions.includes('UC18')) {
+        try {
+          const mine = await getMyWarranties();
+          if (active) setMyData(mine);
+        } catch {
+          if (active) setMyData(null);
+        }
+      } else if (active) {
+        setMyData(null);
+      }
+    };
+
+    if (sessionCtx) {
+      if (sessionCtx.status === 'authenticated' && sessionCtx.session) {
+        void loadMine(sessionCtx.session);
+      } else if (sessionCtx.status !== 'checking') {
+        setMyData(null);
+      }
+      return () => {
+        active = false;
+      };
+    }
+
     getSession()
       .then(async (s) => {
         if (!active) return;
-        setSession(s);
-        if (s.sessionScope === 'FULL' && s.permissions.includes('UC18')) {
-          try {
-            const mine = await getMyWarranties();
-            if (active) setMyData(mine);
-          } catch {
-            if (active) setMyData(null);
-          }
-        }
+        setFallbackSession(s);
+        await loadMine(s);
       })
       .catch(() => {
-        if (active) setSession(null);
+        if (active) setFallbackSession(null);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [sessionCtx]);
 
   useEffect(() => {
     const queryFrame = params.get('frame');

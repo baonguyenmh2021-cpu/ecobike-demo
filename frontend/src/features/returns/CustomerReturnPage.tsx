@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ApiRequestError } from '../../services/http-client';
 import { getSession, type AuthSession } from '../auth/auth.api';
+import { useOptionalSession } from '../auth/session-context';
 import { money } from '../products/products.api';
 import StoreHeader from '../products/StoreHeader';
 import {
@@ -24,7 +25,9 @@ const returnStatusLabels: Record<string, string> = {
 export default function CustomerReturnPage() {
   const [params] = useSearchParams();
   const [orderCode, setOrderCode] = useState(params.get('code') ?? '');
-  const [session, setSession] = useState<AuthSession | null>(null);
+  const sessionCtx = useOptionalSession();
+  const [fallbackSession, setFallbackSession] = useState<AuthSession | null>(null);
+  const session = sessionCtx ? sessionCtx.session : fallbackSession;
   const [eligibility, setEligibility] = useState<ReturnEligibility | null>(null);
   const [selectedItemId, setSelectedItemId] = useState('');
   const [requestType, setRequestType] = useState<'RETURN' | 'EXCHANGE'>('RETURN');
@@ -41,18 +44,19 @@ export default function CustomerReturnPage() {
   const idempotencyKey = useRef<string | null>(null);
 
   useEffect(() => {
+    if (sessionCtx) return;
     let active = true;
     getSession()
       .then((s) => {
-        if (active) setSession(s);
+        if (active) setFallbackSession(s);
       })
       .catch(() => {
-        if (active) setSession(null);
+        if (active) setFallbackSession(null);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [sessionCtx]);
 
   async function loadEligibility(codeToFetch: string, preserveNotice = false) {
     const clean = codeToFetch.trim();

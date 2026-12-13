@@ -19,6 +19,8 @@ import CartPage from '../features/cart/CartPage';
 import CheckoutPage from '../features/checkout/CheckoutPage';
 import TrackOrderPage from '../features/orders/TrackOrderPage';
 import OrderHistoryPage from '../features/orders/OrderHistoryPage';
+import AccountOrderDetailPage from '../features/orders/AccountOrderDetailPage';
+import { SessionProvider } from '../features/auth/session-context';
 import FeedbackPage from '../features/feedback/FeedbackPage';
 import StaffFeedbackPage from '../features/feedback/StaffFeedbackPage';
 import StaffFeedbackDetailPage from '../features/feedback/StaffFeedbackDetailPage';
@@ -99,6 +101,7 @@ function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback=
 
 export default function AppRouter() {
   return <BrowserRouter>
+    <SessionProvider>
     <Routes>
       <Route path="/" element={<StoreHomePage />} />
       <Route path="/system-check" element={<SystemCheckPage />} />
@@ -116,6 +119,7 @@ export default function AppRouter() {
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/track-order" element={<TrackOrderPage />} />
       <Route path="/account/orders" element={<OrderHistoryPage />} />
+      <Route path="/account/orders/:code" element={<AccountOrderDetailPage />} />
       <Route path="/feedback/new" element={<FeedbackPage />} />
       <Route path="/feedback/:id" element={<CustomerFeedbackDetailPage />} />
       <Route path="/returns/new" element={<Suspense fallback={<main className="store-main"><p role="status">Đang tải…</p></main>}><CustomerReturnPage /></Suspense>} />
@@ -205,5 +209,6 @@ export default function AppRouter() {
         <Route path="accounting/invoices/:id" element={<InvoiceDetailPage accounting />} />
       </Route>
     </Routes>
+    </SessionProvider>
   </BrowserRouter>;
 }

@@ -21,15 +21,27 @@ interface CookieResponse {
   clearCookie(name: string, options: Record<string, unknown>): unknown;
 }
 
-function cookieOptions(expiresAt?: Date): Record<string, unknown> {
+function baseCookieOptions(
+  path: string,
+  httpOnly: boolean,
+  expiresAt?: Date,
+): Record<string, unknown> {
   return {
-    httpOnly: true,
+    httpOnly,
     secure: process.env.NODE_ENV === 'production',
     sameSite: process.env.NODE_ENV === 'production' &&
       process.env.COOKIE_SAME_SITE === 'none' ? 'none' : 'lax',
-    path: '/api',
+    path,
     ...(expiresAt ? { expires: expiresAt } : {}),
   };
+}
+
+function cookieOptions(expiresAt?: Date): Record<string, unknown> {
+  return baseCookieOptions('/api', true, expiresAt);
+}
+
+function sessionHintCookieOptions(expiresAt?: Date): Record<string, unknown> {
+  return baseCookieOptions('/', false, expiresAt);
 }
 
 @Controller('auth')
@@ -76,6 +88,7 @@ export class AuthController {
   async login(@Body() input: LoginDto, @Res({ passthrough: true }) response: CookieResponse) {
     const result = await this.auth.login(input);
     response.cookie('ecobike_session', result.token, cookieOptions(result.expiresAt));
+    response.cookie('ecobike_session_hint', '1', sessionHintCookieOptions(result.expiresAt));
     return {
       user: result.user,
       sessionScope: result.sessionScope,
@@ -100,6 +113,7 @@ export class AuthController {
     this.sessions.requireCsrf(token, csrf);
     await this.sessions.logout(token);
     response.clearCookie('ecobike_session', cookieOptions());
+    response.clearCookie('ecobike_session_hint', sessionHintCookieOptions());
   }
 
   @Post('change-password')
@@ -116,6 +130,7 @@ export class AuthController {
     this.sessions.requireCsrf(token, csrf);
     await this.passwordChanges.change(token, input);
     response.clearCookie('ecobike_session', cookieOptions());
+    response.clearCookie('ecobike_session_hint', sessionHintCookieOptions());
     return { status: 'PASSWORD_CHANGED', reauthenticationRequired: true };
   }
 }

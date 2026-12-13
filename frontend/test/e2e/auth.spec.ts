@@ -42,11 +42,12 @@ test('development account can sign in and revoke its session', async ({ page }) 
   await page.getByLabel('Mật khẩu', { exact: true }).fill('Demo@1234');
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByText('demo_user')).toBeVisible();
+  await expect(page.getByText('demo_user').first()).toBeVisible();
   await page.screenshot({ path: 'test-results/account.png', fullPage: true });
   const cookies = await page.context().cookies();
   expect(cookies.find((cookie) => cookie.name === 'ecobike_session')?.httpOnly).toBe(true);
   await page.getByRole('button', { name: 'Đăng xuất trên tất cả thiết bị' }).click();
+  await page.getByRole('button', { name: 'Xác nhận đăng xuất toàn bộ thiết bị' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto('/account');
   await expect(page).toHaveURL(/\/login$/);
@@ -88,6 +89,7 @@ test('temporary account reaches the change-password form', async ({ page, reques
     await page.screenshot({ path: 'test-results/change-password-390.png', fullPage: true });
     await page.goto('/account');
     await page.getByRole('button', { name: 'Đăng xuất trên tất cả thiết bị' }).click();
+    await page.getByRole('button', { name: 'Xác nhận đăng xuất toàn bộ thiết bị' }).click();
     await expect(page).toHaveURL(/\/login$/);
   } finally {
     if (userId) await pool.query(`UPDATE auth_sessions SET revoked_at=now()

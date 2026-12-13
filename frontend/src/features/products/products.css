@@ -7,3 +7,93 @@
 /* Preserve all exact-price digits without forcing the page wider than its viewport. */
 .detail-price{font-size:clamp(1.3rem,2.6vw,2.4rem);overflow-wrap:anywhere}
 .product-copy strong,.home-product-info strong{overflow-wrap:anywhere}
+
+/* Header navigation & session-aware account slot */
+.store-header nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.store-header nav a.store-nav-link.is-active {
+  color: #173d32;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.store-header nav a.store-account-chip,
+.store-header nav button.store-account-chip,
+.store-account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: .85rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.store-account-chip svg {
+  flex-shrink: 0;
+}
+
+.store-account-chip.is-authenticated {
+  background: #173d32;
+  border: 1px solid #173d32;
+  color: #ffffff;
+}
+
+.store-account-chip.is-authenticated:hover {
+  background: #235445;
+  text-decoration: none;
+}
+
+.store-account-chip.is-guest {
+  background: #f1f5ef;
+  border: 1px solid #86a08f;
+  color: #173d32;
+}
+
+.store-account-chip.is-guest:hover {
+  background: #e4ede3;
+  text-decoration: none;
+}
+
+.store-account-chip.is-checking {
+  background: #f4f6f2;
+  border: 1px solid #d5ded5;
+  color: #475a4d;
+}
+
+.store-account-chip.is-error {
+  background: #fff3f0;
+  border: 1px solid #b04a38;
+  color: #8c2c1e;
+}
+
+@media (max-width: 760px) {
+  .store-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .store-header nav {
+    gap: 10px 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .store-header nav a.store-account-chip,
+  .store-header nav button.store-account-chip,
+  .store-account-chip {
+    display: inline-flex;
+    padding: 6px 10px;
+    font-size: .8rem;
+  }
+}
+
