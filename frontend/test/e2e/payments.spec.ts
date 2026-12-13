@@ -20,6 +20,7 @@ test('UC12 checkout bank transfer is reconciled before staff confirms the order'
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   try {
+    expect((await pool.query('SELECT current_database() AS name')).rows[0].name).toBe(dbName);
     const product = await pool.query<{ id: string }>(`INSERT INTO products(sku,name,
       product_kind,category_id,brand_id,vehicle_type_id,list_price,cost_price_reference,
       warranty_months,battery_warranty_months,warranty_policy_version,status,description,color)
@@ -52,8 +53,11 @@ test('UC12 checkout bank transfer is reconciled before staff confirms the order'
     });
     expect(login.ok()).toBeTruthy();
     await page.goto('/management/payments');
-    const row = page.getByRole('row').filter({ hasText: 'Browser Bank Buyer' });
+    const row = page.getByRole('row').filter({
+      has: page.locator(`a[href="/management/payments/${orderId}"]`),
+    });
     await expect(row).toBeVisible();
+    await expect(row).toContainText('Browser Bank Buyer');
     await row.getByRole('link', { name: 'Đối chiếu' }).click();
     await expect(page).toHaveURL(new RegExp(`/management/payments/${orderId}$`));
     for (const width of [390, 768, 1024, 1440, 1920]) {

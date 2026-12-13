@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 
 test('UC20 staff confirms live online order without reserving stock twice', async ({ page, request }) => {
+  test.setTimeout(90_000);
   const dbName = process.env.DB_NAME ?? '';
   const dbHost = process.env.DB_HOST ?? '';
   if (!/^ecobike_test_codex_[a-z0-9_]+$/.test(dbName) ||
@@ -21,6 +22,7 @@ test('UC20 staff confirms live online order without reserving stock twice', asyn
   let id: string | undefined;
   let productId: string | undefined;
   try {
+    expect((await pool.query('SELECT current_database() AS name')).rows[0].name).toBe(dbName);
     const product = await pool.query<{ product_id: string }>(`SELECT product_id FROM
       inventories WHERE quantity_on_hand-reserved_quantity-quarantine_quantity>=1
       ORDER BY quantity_on_hand-reserved_quantity-quarantine_quantity DESC LIMIT 1`);
@@ -51,6 +53,17 @@ test('UC20 staff confirms live online order without reserving stock twice', asyn
     expect(login.ok()).toBe(true);
     await page.goto('/management/orders');
     await expect(page.getByRole('heading', { name: 'Đơn hàng trực tuyến' })).toBeVisible();
+    // Existing report fixtures may have future dates; do not assume page 1 or erase history.
+    await page.getByLabel('Trạng thái').selectOption('PLACED');
+    await expect(page.getByRole('table')).toBeVisible();
+    const target = page.getByText(code, { exact: true });
+    const nextPage = page.getByRole('button', { name: 'Trang sau', exact: true });
+    while (await target.count() === 0 && await nextPage.count() > 0 && await nextPage.isEnabled()) {
+      const previousPage = await page.getByRole('navigation', { name: 'Phân trang đơn' }).innerText();
+      await nextPage.click();
+      await expect(page.getByRole('navigation', { name: 'Phân trang đơn' })).not.toHaveText(previousPage);
+      await expect(page.getByRole('table')).toBeVisible();
+    }
     await expect(page.getByText(code, { exact: true })).toBeVisible();
     for (const width of [390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
