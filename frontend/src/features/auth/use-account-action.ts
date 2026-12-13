@@ -24,7 +24,12 @@ export function useAccountAction() {
 }
 
 export function accountActionError(cause: unknown, fallback: string, action: 'request' | 'verify' | 'reset' = 'request') {
-  if (cause instanceof ApiRequestError) return cause.message;
+  if (cause instanceof ApiRequestError) {
+    if (action === 'verify' && cause.status === 400 && cause.message === 'Dữ liệu yêu cầu không hợp lệ.') {
+      return 'Không thể xác minh. Kiểm tra email và mã; mã có thể sai, hết hạn hoặc đã sử dụng. Bạn có thể yêu cầu gửi lại mã.';
+    }
+    return cause.message;
+  }
   if (cause instanceof TypeError || (cause instanceof Error && ['AbortError', 'TimeoutError'].includes(cause.name))) {
     if (action === 'reset') return 'Chưa nhận được kết quả. Yêu cầu có thể đã được xử lý; thử đăng nhập bằng mật khẩu mới hoặc dùng quy trình khôi phục trước khi gửi lại.';
     if (action === 'verify') return 'Chưa nhận được kết quả xác minh. Bạn có thể thử đăng nhập để kiểm tra trước khi xác minh lại.';

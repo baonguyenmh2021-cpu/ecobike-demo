@@ -129,4 +129,14 @@ describe('Account request isolation and uncertain network results', () => {
     expect(screen.getByRole('alert').textContent).toBe('Mã xác minh không hợp lệ.');
     expect((screen.getByLabelText('Mã xác minh') as HTMLInputElement).value).toBe('123456');
   });
+
+  it('explains a generic verification 400 without guessing whether the email, code, expiry or replay caused it', async () => {
+    vi.mocked(api.verifyAccount).mockRejectedValue(new ApiRequestError('Dữ liệu yêu cầu không hợp lệ.', 400));
+    const { submit } = await setup(scenarios[2]);
+    await act(async () => { submit(); });
+    expect(screen.getByRole('alert').textContent).toBe('Không thể xác minh. Kiểm tra email và mã; mã có thể sai, hết hạn hoặc đã sử dụng. Bạn có thể yêu cầu gửi lại mã.');
+    expect((screen.getByLabelText('Email đăng ký') as HTMLInputElement).value).toBe(EMAIL);
+    expect((screen.getByLabelText('Mã xác minh') as HTMLInputElement).value).toBe('123456');
+    expect(api.resendVerification).not.toHaveBeenCalled();
+  });
 });
