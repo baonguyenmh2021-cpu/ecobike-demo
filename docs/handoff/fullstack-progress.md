@@ -847,3 +847,13 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
 - Added three deterministic component regressions: delayed account A profile success, profile 401, and actual order HTTP 401 after switching to B. Assert B greeting and authenticated identity survive.
 - This pass: targeted customer suite 13/13 PASS; full frontend suite 25 files, 119/119 PASS in 142.29s (`--testTimeout=15000`); strict component types PASS; root workspace build PASS (239 Vite modules; existing chunk-size warning).
 - No backend/E2E suites or new visual QA in this fix pass; earlier browser evidence remains separate. No database writes, schema changes or workers started. No UC status promoted to VERIFIED.
+
+
+### Customer integration and sales demo acceptance - 13 December 2026
+
+- User authorized browser recheck and integration. Fast-forwarded `codex/fullstack-integration` from `7fa8945` to customer branch `5428559` after full Chrome auth/account/checkout/multi-role sweep: 15/15 PASS in 5.7m. First interrupted attempt preserved separately; completed pass had no retries.
+- Post-integration root build PASS (239 Vite modules), guarded backend auth/identity regression 11/11 PASS in 50923.7208ms. Same integrated app source already passed 119/119 component tests plus strict types.
+- Business-scoped follow-up `codex/nguyen/sales-demo-acceptance`, source https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/eec08c6cd142813dba7e93808016322466b017b7: fixed E2E fixture assumptions only (staff order filter/pagination and payment exact-order selector), added current_database guards. No assertions removed or business/security bypassed.
+- Full sales follow-up Chrome suite 6/6 PASS in 28.9s: UC12 reconciliation, UC20 confirmation/reservation invariant, UC28 accessory/vehicle issue, UC32 outbound delivery/retry and partial inbound tracking. Prior failed logs/traces preserved; see docs/testing/customer-demo-acceptance.md.
+- Observed fresh account 390/1440 and checkout 390 screenshots. Customer Axe/overflow gates at all five widths passed. Real SMTP/bank settlement and complete per-UC/16-workflow acceptance remain separate; no VERIFIED promotion. Dev ecobike_db untouched, workers disabled; unrelated local changes preserved.
+- Next: final push of integrated checkpoint; continue formal UC gap review and remaining demo blockers, without applying 57-to-60 DDL to development.
