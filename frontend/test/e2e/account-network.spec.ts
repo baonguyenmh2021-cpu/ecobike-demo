@@ -1,24 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { Pool } from 'pg';
 import { auditAccessibility } from './helpers/accessibility';
 
-import { monitor, poolFor, codeFor } from './helpers/account-acceptance';
-
-async function seedIdentity(pool: Pool, username: string, actor = 'demo_user') {
-  const client = await pool.connect();
-  try {
-    expect((await client.query('SELECT current_database() AS name')).rows[0].name).toBe(process.env.DB_NAME);
-    await client.query('BEGIN');
-    const id = (await client.query(`INSERT INTO users(username,email,password_hash,role_id,status,verified_at,email_verified_at)
-      SELECT $1,$2,password_hash,role_id,'ACTIVE',now(),now() FROM users WHERE username=$3 RETURNING id`, [username, `${username}@example.test`, actor])).rows[0]?.id;
-    expect(Boolean(id)).toBe(true);
-    if (actor === 'demo_user') await client.query(`INSERT INTO customers(user_id,full_name,email,email_verified_at)
-      VALUES($1,'Network test customer',$2,now())`, [id, `${username}@example.test`]);
-    await client.query('COMMIT');
-    return String(id);
-  } catch (e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }
-}
+import { monitor, poolFor, codeFor, seedIdentity } from './helpers/account-acceptance';
 
 // The server really commits before the browser response is deliberately lost.
 async function loseCommittedResponse(page: Page, routePattern: string, status: number, action: () => Promise<void>) {

@@ -139,4 +139,14 @@ describe('Account request isolation and uncertain network results', () => {
     expect((screen.getByLabelText('Mã xác minh') as HTMLInputElement).value).toBe('123456');
     expect(api.resendVerification).not.toHaveBeenCalled();
   });
+
+  it('explains a generic reset 400 without claiming that the password has changed or requesting another code automatically', async () => {
+    vi.mocked(api.resetPassword).mockRejectedValue(new ApiRequestError('Dữ liệu yêu cầu không hợp lệ.', 400));
+    const { submit } = await setup(scenarios[4]);
+    await act(async () => { submit(); });
+    expect(screen.getByRole('alert').textContent).toBe('Không thể đặt lại mật khẩu. Kiểm tra email, mã khôi phục và yêu cầu mật khẩu. Mã có thể hết hạn hoặc đã sử dụng; bạn có thể yêu cầu mã mới.');
+    expect((screen.getByLabelText('Mã khôi phục') as HTMLInputElement).value).toBe('123456');
+    expect((screen.getByLabelText('Mật khẩu mới', { exact: true }) as HTMLInputElement).value).toBe(PASSWORD);
+    expect(api.requestPasswordReset).not.toHaveBeenCalled();
+  });
 });

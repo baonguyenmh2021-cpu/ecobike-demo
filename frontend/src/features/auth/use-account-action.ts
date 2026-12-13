@@ -28,6 +28,9 @@ export function accountActionError(cause: unknown, fallback: string, action: 're
     if (action === 'verify' && cause.status === 400 && cause.message === 'Dữ liệu yêu cầu không hợp lệ.') {
       return 'Không thể xác minh. Kiểm tra email và mã; mã có thể sai, hết hạn hoặc đã sử dụng. Bạn có thể yêu cầu gửi lại mã.';
     }
+    if (action === 'reset' && cause.status === 400 && cause.message === 'Dữ liệu yêu cầu không hợp lệ.') {
+      return 'Không thể đặt lại mật khẩu. Kiểm tra email, mã khôi phục và yêu cầu mật khẩu. Mã có thể hết hạn hoặc đã sử dụng; bạn có thể yêu cầu mã mới.';
+    }
     return cause.message;
   }
   if (cause instanceof TypeError || (cause instanceof Error && ['AbortError', 'TimeoutError'].includes(cause.name))) {
