@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 14 December 2026
+
+- UC31 adds unused-DRAFT cancellation and exact-price supplier/line editing, preserving immutable source evidence with live authority, version, retry, rollback and concurrency gates. No stock/budget/financial effect from retiring or editing a draft.
+- Account acceptance adds own-user block expiry, verification/recovery cooldown/send cap, six controlled503 forms and remaining real committed-response-loss cases. Real mailbox delivery and full UC acceptance remain separate.
+- UC02 explains uncertain logout/5xx/CSRF failure, permits explicit retry, preserves saved POS drafts and ignores detached/old-session callbacks. Full backend572/572 and frontend components200/200 PASS; production Chrome16/16 PASS. A separate post-integration worker-native failure remains explicitly recorded with its focused recheck.
+- UC02/BR30 and POS preserve unsaved new/existing drafts before links/history/reset/switch/account logout with save/discard/stay, stable-key recovery and keyboard-safe native modal. Customer logout returns Storefront home; staff/limited sessions return login. Existing route/layout tree now uses one data-router root. Final component192/192 and production Chrome24/24 checks pass; native Windows Vite-dev exit remains a documented tooling issue.
+
+## Previous implementation checkpoints
+
 - UC60 privileged onboarding adds frozen Admin proposals, independently scoped actual Owner decisions and proof/version/generation-bound Admin activation on the original57 tables. No account or temporary credential is issued before activation; user/profile/encrypted invitation/audits share one transaction. Adds private list/detail, source diagnostics, safe retries and real authority/rollback/concurrency tests, preserving direct ordinary creation. Genuine external email/full WF16 acceptance remains separate.
 
 - UC60 ordinary staff onboarding adds actual Admin/FULL authorization, graph-bound role selection, atomic account/employee/encrypted invitation/audit and intent-bound retries. Temporary sessions are capped at credential expiry and expired temporary credentials cannot change passwords. New Management form preserves retry intent and reports queued email honestly. Independent Owner approval for privileged accounts remains pending implementation; baseline57 is unchanged.

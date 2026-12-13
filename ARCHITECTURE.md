@@ -4,6 +4,8 @@ The repository uses npm workspaces: NestJS/TypeScript in `backend`, React/TypeSc
 
 The browser calls the real `/api` HTTP application through the local Vite proxy in development. Session cookies, CSRF protection, permission guards, strict DTO validation and the shared error envelope remain backend responsibilities. Frontend permission-aware navigation does not replace API authorization. Private employee product drafts use `/api/staff/products`; public catalog routes expose eligible ACTIVE products only.
 
+One React Router data-router root retains the existing nested route/layout tree. POS uses a navigation blocker and a native modal to save, explicitly discard or retain unsaved drafts before links/history/local draft changes; hard navigation has a separate beforeunload warning. Saving reuses the existing UC21 version/idempotency API before account logout. Storefront customer logout returns home; staff and limited sessions return to login. These UI controls grant no backend authority. See [draft/exit evidence](docs/testing/pos-draft-exit.md).
+
 Domain services use parameterized SQL with `pg`. TransactionService provides one PoolClient per atomic domain operation; source locks, optimistic source versions, operation-key serialization and immutable audit/ledger records protect write consistency. Modules call owner services when crossing table ownership: product technical authoring calls SpecificationsService and ProductApprovalRequestsService on the same client, not independent transactions.
 
 UC26 writes technical DRAFTs and image-reference metadata. New-SKU submission freezes the technical/image/price/date/warranty proposal for UC55/Owner and transitions the source to PENDING_APPROVAL. Submission itself does not apply price/policy, receive stock or publish the SKU. PricingModule independently decides activation and ACTIVE-SKU PRICE_ONLY proposals, schedules history and applies at/after due time with immutable source/decision proofs. PRICE_ONLY keeps sales ACTIVE and changes only price/version; current policies/defaults and old orders stay intact. New checkout items snapshot the locked current policy version and the opaque quote hash binds it. The opt-in worker and Owner due-action share product/request/history locks. New warranty-policy proposals in activation packages are published only by independent Owner approval through WarrantyPoliciesModule; ACTIVE warranty-only proposals are implemented; standalone policy administration remains pending. See [activation policy](docs/requirements/product-activation-policy.md), [repricing](docs/requirements/active-sku-repricing.md) and [worker architecture](docs/architecture/pricing-worker.md).
@@ -33,7 +35,7 @@ ReportingModule exposes effective-UC53 guarded GETs over inventory/products/move
 
 ## Shared financial read snapshot
 
-UC44 composes the internal UC52 reader on one caller PoolClient/read-only repeatable snapshot; no nested revenue transaction. Checked baseline view/source logic is shared, while Controller permission and explicit response projection keep Manager UC52 free of COGS/profit. Costs read immutable line totals/return snapshots and reject missing data before aggregation. Posted ledger stays separate from revenue and expenses; current debts are whole-store CURRENT_BALANCE/asOf, not historical period balances. Expense confirmation/schedule/closed-month persistence is an unapplied review proposal, so current expense/operating result remain null. See docs/api/finance-report.md and docs/architecture/expense-storage-proposal.md; no baseline/view DDL or full expense acceptance.
+UC44 composes the internal UC52 reader on one caller PoolClient/read-only repeatable snapshot; no nested revenue transaction. Checked baseline view/source logic is shared, while Controller permission and explicit response projection keep Manager UC52 free of COGS/profit. Costs read immutable line totals/return snapshots and reject missing data before aggregation. Posted ledger stays separate from revenue and expenses; current debts are whole-store CURRENT_BALANCE/asOf, not historical period balances. Expense confirmation/schedules/month closure are implemented and tested on the existing isolated60-table database. A57-table environment returns STORAGE_REVIEW_REQUIRED and unavailable expense/operating results; the additive migration still requires Technical Lead approval before development/production application. See docs/api/expenses.md, docs/api/finance-report.md and docs/architecture/expense-storage-proposal.md. No DDL is run by report reads or this checkpoint.
 
 ## Financial export boundary (UC45)
 
@@ -43,10 +45,10 @@ all-page queries, then renders actual XLSX/PDF from explicit authorized fields
 after releasing the database client. No persistent file, new table or browser
 renderer is needed. Exact money/IDs are text in Excel; Noto Sans is embedded in
 PDF. Current debts retain their whole-store/current-time basis; unavailable
-expenses/operating profit remain marked unavailable. Shared revenue aggregates
+expenses/operating profit remain marked unavailable when reviewed expense storage is absent. Shared revenue aggregates
 order items once by order before joining, avoiding repeated per-order scans
 without changing original price/discount/return/cost definitions. See
-docs/api/report-export.md. Expense persistence remains deliberately deferred.
+docs/api/report-export.md. Isolated60-table expense/export tests do not imply approval to migrate the development/production database.
 
 ## Employee profile ownership (UC46)
 

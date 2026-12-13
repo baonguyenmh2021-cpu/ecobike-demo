@@ -11,6 +11,8 @@ User authorized continuous implementation/testing/integration of groups 1-4 on 1
 
 ## Actual evidence in this execution
 
+- Latest integrated slices: POS exit source dbab5a8 and logout recovery 0d0249a. Full serial backend106 files572/572 PASS (zero skipped/failed), frontend32 files200/200 PASS, root build/strict types PASS; production Chrome16/16 initial PASS. Post-integration15/16 plus a Windows worker-native exit before the remaining test started is separately tracked, never called a clean16/16. See fullstack-regression-20261214.md and latest handoff for the focused recheck. All four groups still require the open scope below.
+
 - Group 1: source 5a21303; combined account Chrome 12/12 plus post-integration new cases 4/4; targeted components 20/20, types/build. Verification/recovery expired/exhausted/consumed codes, duplicate identity, lockout boundary, committed response loss and session revocation have explicit UI/DB checks. See account acceptance matrix and recovery documentation. This is not full IAM/production acceptance.
 - Cross-group backend: seven existing workflow files, 13/13 PASS in 101789.2395ms on isolated 60-table test DB, sequential/worker-disabled (`logs/group-closure-workflows-20261213.log`). WF10 title explicitly limits it to its implemented segment; do not infer all 16 workflows VERIFIED.
 - Frontend regression: 29 files, 172/172 PASS in 289.36s before final procurement copy/state refinement (`logs/group-closure-full-components.log`); final targeted checks tracked separately.
