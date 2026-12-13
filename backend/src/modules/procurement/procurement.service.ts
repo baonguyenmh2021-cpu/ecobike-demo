@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { DatabaseService } from '../../database/database.service';
 import { TransactionService } from '../../database/transaction.service';
-import { CreatePurchaseOrderDto,RecordSupplierSendDto } from './procurement.dto';
+import { CreatePurchaseOrderDto,EditDraftPurchaseOrderDto,RecordSupplierSendDto } from './procurement.dto';
 import { PurchaseApprovalRequestsService } from '../approvals/purchase-approval-requests.service';
 import { PurchaseBudgetService } from '../settings/purchase-budget.service';
 import { PurchaseOrderApprovalStateService } from './purchase-order-approval-state.service';
@@ -181,6 +181,60 @@ export class ProcurementService {
       if (!(await client.query("SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' FOR SHARE", [actor])).rowCount) {
         throw new ConflictException('Nhân viên chưa hợp lệ.');
       }
+    });
+  }
+
+  async editDraft(id: string, input: EditDraftPurchaseOrderDto, key: string, actor: string, token: string | null) {
+    purchaseId(id); purchaseId(input.supplierId);
+    const {expectedVersion, reason} = normalizeDraftCancellation(input.expectedVersion, input.reason);
+    const lines = input.lines.map(line => ({productId: purchaseId(line.productId), quantity: line.quantity, unitCost: money(cents(line.unitCost))}))
+      .sort((a,b) => BigInt(a.productId) < BigInt(b.productId) ? -1 : 1);
+    if (new Set(lines.map(line => line.productId)).size !== lines.length) throw new BadRequestException('Mỗi SKU chỉ được có một dòng.');
+    const total = lines.reduce((sum,line) => sum + cents(line.unitCost) * BigInt(line.quantity), 0n);
+    if (total > MAX_MONEY) throw new BadRequestException('Tổng tiền vượt giới hạn lưu trữ.');
+    return this.operation(key, actor, {action:'EDIT_DRAFT', id, expectedVersion, reason, supplierId:input.supplierId, lines}, async client => {
+      const po = (await client.query<{supplier_id:string;status:string;version:number;approved_at:Date|null;total_amount:string}>(
+        'SELECT supplier_id,status,version,approved_at,total_amount FROM purchase_orders WHERE id=$1 FOR UPDATE',[id])).rows[0];
+      if (!po) throw new NotFoundException('Không tìm thấy đơn nhập.');
+      if (po.status !== 'DRAFT' || po.version !== expectedVersion || po.approved_at || po.version >= 2147483647) throw new ConflictException('Đơn không còn là bản nháp hợp lệ hoặc phiên bản đã thay đổi.');
+      const oldLines = (await client.query<{id:string;product_id:string;quantity_ordered:number;quantity_received:number;unit_cost:string}>(
+        'SELECT id,product_id,quantity_ordered,quantity_received,unit_cost FROM purchase_order_items WHERE purchase_order_id=$1 ORDER BY purchase_order_items.id FOR UPDATE',[id])).rows;
+      const blocked = await client.query(`SELECT 1 WHERE
+        EXISTS(SELECT 1 FROM approval_requests WHERE ref_type='purchase_orders' AND ref_id=$1)
+        OR EXISTS(SELECT 1 FROM goods_receipts WHERE purchase_order_id=$1)
+        OR EXISTS(SELECT 1 FROM goods_receipt_items g JOIN purchase_order_items i ON i.id=g.purchase_order_item_id WHERE i.purchase_order_id=$1)
+        OR EXISTS(SELECT 1 FROM shipments WHERE purchase_order_id=$1)
+        OR EXISTS(SELECT 1 FROM debts WHERE source_type='PURCHASE_ORDER' AND source_id=$1)
+        OR EXISTS(SELECT 1 FROM cash_transactions WHERE source_type='PURCHASE_ORDER' AND source_id=$1)
+        OR EXISTS(SELECT 1 FROM stock_movements WHERE source_type='PURCHASE_ORDER' AND source_id=$1)`,[id]);
+      if (blocked.rowCount || !oldLines.length || oldLines.some(line=>line.quantity_received!==0) ||
+        new Set(oldLines.map(line=>line.product_id)).size !== oldLines.length ||
+        oldLines.reduce((sum,line)=>sum+cents(line.unit_cost)*BigInt(line.quantity_ordered),0n)!==cents(po.total_amount)) {
+        throw new ConflictException('Bản nháp có chứng từ hoặc dữ liệu cần đối soát trước khi sửa.');
+      }
+      if (!(await client.query("SELECT id FROM suppliers WHERE id=$1 AND status='ACTIVE' FOR SHARE",[input.supplierId])).rowCount) throw new ConflictException('Nhà cung cấp không còn hoạt động.');
+      const products = await client.query("SELECT id FROM products WHERE id=ANY($1::bigint[]) AND status='ACTIVE' ORDER BY products.id FOR SHARE",[lines.map(line=>line.productId)]);
+      if (products.rowCount !== lines.length) throw new ConflictException('Có sản phẩm không còn hoạt động hoặc không tồn tại.');
+      await this.sessions.requirePermissionOnClient(client, token, actor, 'UC31');
+      // Retain IDs of kept draft lines. Removed mutable draft lines are frozen
+      // in the separate immutable edit evidence before removal, never in an approval.
+      await client.query(`INSERT INTO audit_logs(user_id,action,entity,before_json,after_json) VALUES($1,'PURCHASE_DRAFT_EDIT','purchase_orders',$2::json,$3::json)`,
+        [actor,JSON.stringify({id,supplierId:po.supplier_id,version:po.version,total:po.total_amount,lines:oldLines}),
+          JSON.stringify({id,supplierId:input.supplierId,version:po.version+1,total:money(total),reason,lines})]);
+      const retained = lines.map(line=>line.productId);
+      await client.query('DELETE FROM purchase_order_items WHERE purchase_order_id=$1 AND NOT(product_id=ANY($2::bigint[]))',[id,retained]);
+      for (const line of lines) {
+        const old = oldLines.find(row=>row.product_id===line.productId);
+        if (old) await client.query('UPDATE purchase_order_items SET quantity_ordered=$2,unit_cost=$3 WHERE id=$1',[old.id,line.quantity,line.unitCost]);
+        else await client.query('INSERT INTO purchase_order_items(purchase_order_id,product_id,quantity_ordered,unit_cost) VALUES($1,$2,$3,$4)',[id,line.productId,line.quantity,line.unitCost]);
+      }
+      await client.query('UPDATE purchase_orders SET supplier_id=$2,total_amount=$3,version=version+1 WHERE id=$1',[id,input.supplierId,money(total)]);
+      return {id,status:'DRAFT',version:po.version+1,total:money(total)};
+    }, async client => {
+      await client.query('SELECT pg_advisory_xact_lock_shared(hashtextextended($1,0))',[RBAC_GRAPH_LOCK_KEY]);
+      await client.query('SELECT id FROM users WHERE id=$1 FOR SHARE',[actor]);
+      await this.sessions.requirePermissionOnClient(client,token,actor,'UC31');
+      if (!(await client.query("SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' FOR SHARE",[actor])).rowCount) throw new ConflictException('Nhân viên chưa hợp lệ.');
     });
   }
 

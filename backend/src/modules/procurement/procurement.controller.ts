@@ -1,9 +1,9 @@
-import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Headers, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { SessionGuard } from '../auth/session.guard';
 import { PermissionGuard } from '../auth/permission.guard';
 import { Permissions } from '../auth/permissions.decorator';
 import { SessionService } from '../auth/session.service';
-import { CreatePurchaseOrderDto, SubmitPurchaseOrderDto,CancelApprovedPurchaseOrderDto,CancelDraftPurchaseOrderDto,RecordSupplierSendDto } from './procurement.dto';
+import { CreatePurchaseOrderDto, EditDraftPurchaseOrderDto, SubmitPurchaseOrderDto,CancelApprovedPurchaseOrderDto,CancelDraftPurchaseOrderDto,RecordSupplierSendDto } from './procurement.dto';
 import { ProcurementService, purchaseId } from './procurement.service';
 
 @Controller('purchase-orders')
@@ -36,6 +36,14 @@ export class ProcurementController {
     @Headers('cookie') cookie: string | undefined, @Headers('x-csrf-token') csrf: string | undefined, @Headers('idempotency-key') key = '') {
     this.sessions.requireCsrf(this.sessions.tokenFromCookie(cookie), csrf);
     return this.procurement.submit(purchaseId(id), body.expectedVersion, key, request.auth.user.id);
+  }
+  @Patch(':id/draft')
+  editDraft(@Param('id') id: string, @Body() body: EditDraftPurchaseOrderDto,
+    @Req() request: {auth: {user: {id: string}}}, @Headers('cookie') cookie: string | undefined,
+    @Headers('x-csrf-token') csrf: string | undefined, @Headers('idempotency-key') key = '') {
+    const token = this.sessions.tokenFromCookie(cookie);
+    this.sessions.requireCsrf(token, csrf);
+    return this.procurement.editDraft(purchaseId(id), body, key, request.auth.user.id, token);
   }
   @Post(':id/cancel-approved')
   cancel(@Param('id') id:string,@Body() body:CancelApprovedPurchaseOrderDto,@Req() request:{auth:{user:{id:string}}},

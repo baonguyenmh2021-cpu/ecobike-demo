@@ -49,6 +49,7 @@ import InventoryAlertsPage from '../features/inventory/InventoryAlertsPage';
 import StockNotificationsPage from '../features/inventory/StockNotificationsPage';
 import PurchaseOrdersPage from '../features/procurement/PurchaseOrdersPage';
 import NewPurchaseOrderPage from '../features/procurement/NewPurchaseOrderPage';
+import EditPurchaseOrderPage from '../features/procurement/EditPurchaseOrderPage';
 import PurchaseOrderDetailPage from '../features/procurement/PurchaseOrderDetailPage';
 import PurchaseApprovalsPage from '../features/approvals/PurchaseApprovalsPage';
 import PurchaseApprovalDetailPage from '../features/approvals/PurchaseApprovalDetailPage';
@@ -155,6 +156,7 @@ export default function AppRouter() {
         <Route path="inventory/alerts/notifications" element={<StockNotificationsPage />} />
         <Route path="purchase-orders" element={<PurchaseOrdersPage />} />
         <Route path="purchase-orders/new" element={<NewPurchaseOrderPage />} />
+        <Route path="purchase-orders/:id/edit" element={<EditPurchaseOrderPage />} />
         <Route path="purchase-orders/:id" element={<PurchaseOrderDetailPage />} />
         <Route path="goods-receipts" element={<GoodsReceiptsPage />} />
         <Route path="goods-receipts/:id" element={<ReceiptDetailPage />} />

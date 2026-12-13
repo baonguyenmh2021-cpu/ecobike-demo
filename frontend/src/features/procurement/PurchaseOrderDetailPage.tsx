@@ -58,7 +58,7 @@ function PurchaseOrderDetail({id}:{id:string}){
           :<p className="management-empty">Chưa có thông tin chi tiết về lần hủy này.</p>}
       </section>}
       {data.approval&&<p>Yêu cầu duyệt #{data.approval.id}: {data.approval.status} · {data.approval.approvalUseCase==='UC50'?'Quản lý':data.approval.approvalUseCase==='UC58'?'Chủ cửa hàng':'Chưa có tuyến duyệt trong dữ liệu gốc'}.</p>}
-      {data.status==='DRAFT'&&<button className="primary-button" disabled={busy||loading||needsReview} onClick={submit}>{busy?'Đang trình…':'Trình duyệt đơn nhập'}</button>}
+      {data.status==='DRAFT'&&<div className="approval-actions"><button className="primary-button" disabled={busy||loading||needsReview} onClick={submit}>{busy?'Đang trình…':'Trình duyệt đơn nhập'}</button>{!busy&&!loading&&!needsReview&&<Link to={`/management/purchase-orders/${id}/edit`}>Sửa bản nháp</Link>}</div>}
       {data.status==='DRAFT'&&<details className="purchase-draft-cancel"><summary>Hủy bản nháp</summary><form className="management-form" onSubmit={cancel}>
         <p>Ghi rõ lý do ngừng xử lý đơn nhập này.</p><label htmlFor="cancel-draft-reason">Lý do hủy đơn nháp</label>
         <textarea id="cancel-draft-reason" required minLength={5} maxLength={1000} disabled={busy} value={cancelReason} onChange={e=>setCancelReason(e.target.value)}/>

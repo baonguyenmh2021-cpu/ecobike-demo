@@ -14,6 +14,10 @@ export class CreatePurchaseOrderDto {
 export class SubmitPurchaseOrderDto {
   @IsInt() @Min(1) @Max(2147483647) expectedVersion!: number;
 }
+export class EditDraftPurchaseOrderDto extends CreatePurchaseOrderDto {
+  @IsInt() @Min(1) @Max(2147483647) expectedVersion!: number;
+  @IsString() @MinLength(5) @MaxLength(1000) reason!: string;
+}
 export class CancelApprovedPurchaseOrderDto extends SubmitPurchaseOrderDto {
   @IsString() @MinLength(5) @MaxLength(1000) reason!:string;
 }
