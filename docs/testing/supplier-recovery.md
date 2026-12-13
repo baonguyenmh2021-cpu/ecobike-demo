@@ -1,0 +1,11 @@
+# UC47 supplier editor recovery
+
+The original form could run onSaved after navigation/source replacement and could issue a new-key create after an unknown committed result if the user changed the code. The editor now binds its lifetime to ID/revision, checks mounted state after session lookup/save, freezes uncertain intent and retains the original explicit-retry key. Stale edit409 requires explicit source reload; definite duplicate-create409 can be corrected. Backend API/financial/source rules are unchanged.
+
+Eight new component cases PASS4.32s: transport/503 same-intent key/input retention, stale edit/source remount, definite duplicate correction, immediate duplicate submit, leaving during session lookup and late success/failure after source change. Component doubles are UI evidence only. Root build and strict component/affected E2E types PASS.
+
+New real-browser cases use own Manager fixtures on guarded local test PostgreSQL: actual committed create/edit then response abort, duplicate clicks, original-key replay without another supplier/audit, five-width Axe/overflow and source preservation; actual committed create held while SPA navigates to inventory report, then late success must not redirect. The original supplier/PO/budget/receipt/debt/transport/history/stale edit/reactivation journey remains included. Browser and full component outcomes are recorded after completion in the handoff. No development mutation, schema change, external supplier message or VERIFIED claim.
+
+Affected backend supplier/procurement regression7/7 PASS16632.376ms. Production-build Chrome4/4 PASS19.8s (`logs/supplier-recovery-browser.log`): the three new scenarios and original multi-role supplier journey. Five-width full-page Axe/overflow PASS, uncertain-form390/1440 screenshots actually observed. Controlled response loss follows actual backend commit; replay leaves the same supplier and original audits. Source/role/privacy protections and all original assertions remain enabled. Only owned test servers stopped.
+
+Full frontend34 files216/216 PASS148.15s (`logs/supplier-recovery-full-components.log`), with original procurement/returns/repairs/auth/POS assertions retained. This is the final supplier runtime source; no production doubles or assertion suppression. Formal complete UC47/WF03 acceptance remains separate.
