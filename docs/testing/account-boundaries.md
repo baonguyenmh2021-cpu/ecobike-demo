@@ -1,0 +1,19 @@
+# Account lock, send-cap and transport boundaries
+
+This slice adds acceptance evidence without changing auth API, credentials, session policy, shared settings or application source. Disposable users/challenges are restricted to the guarded local isolated test DB, matched against API health/current_database; all workers remain disabled. No real account is repeatedly failed, unlocked or reset. No SMTP delivery or full IAM/UC/workflow VERIFIED claim.
+
+`account-boundaries.spec.ts` adds three real Chrome/API/PostgreSQL cases:
+
+- Fail exactly LOGIN_MAX_ATTEMPTS on an own customer, verify future block and correct-password429/zero sessions, advance only that user's blocked deadline past under a guarded transaction, then log in through the actual UI. Failed attempts and deadline reset, authority/status remain unchanged, audit counts show the original failures and one success.
+- For VERIFY_ACCOUNT and RESET_PASSWORD separately, read configured cooldown/send cap, issue through real UI to the limit, and advance only the own challenge last_sent_at between eligible requests. Immediate cooldown adds nothing; each eligible send rotates in the same challenge, cancels old pending messages and leaves one current pending message. Further UI attempts after cooldown at the cap change no challenge/outbox/state or token hash. The latest real issued code still verifies/resets successfully. Tokens/hashes/passwords are never printed or asserted as displayed values; a private hash comparison returns only a boolean. These are encrypted test-outbox checks, not actual mailbox delivery.
+
+`account-transport-boundaries.spec.ts` adds ten browser cases:
+
+- Controlled intercepted HTTP503 for register, verify, verify-resend, forgot, reset and reset-resend. The controlled response does not invoke backend mutation. Assert one request, clear supplied message, retained inputs/loading recovery, unchanged real DB source, then explicitly retry against the real API and verify actual resulting identity/challenge/outbox/audit. This is UI server-error handling evidence, not an assertion that a real production server failed with503.
+- Actual backend commit followed by controlled response abort for verify, verify-resend, forgot and reset-resend. The request uses the real API and guarded DB; duplicate DOM submit/click while pending cannot send another operation. The browser stays on the form with retained input and uncertainty guidance; verify produces exactly one activation and permits login, issued resend/recovery code remains usable. No implicit retry or erased history.
+
+Initial three-case plus existing network/OTP/recovery suite15/15 PASS in1.1m (logs/account-boundaries-before-transport-browser.log). Initial new transport suite10/10 PASS in22.1s (logs/account-transport-boundaries-before-axe.log). Combined five-file Chrome25/25 PASS in1.6m (logs/account-boundaries-20261214-browser.log), including503 verification Axe/overflow at390/768/1024/1440/1920. Observed masked-code390/1440 screenshots; automated accessibility is not formal screen-reader certification.
+
+Root build and strict component test types PASS; source application remains5bc47bd, no backend build during browser execution. Additional strict checking of the two new E2E files caught Playwright's broad DOM element type in the input-value helper. Added an actual HTMLInputElement runtime guard instead of disabling types/casting to any; E2E strict types now PASS, failure log retained in logs/account-boundaries-e2e-types-run1-failure.log. Final helper/post-integration rerun is recorded in the latest checkpoint; do not relabel the earlier25-case run as a later source execution.
+
+Remaining: real controlled-mailbox arrival, original UC/BR/workflow acceptance reconciliation, protected UC63 policy and other IAM gates already recorded elsewhere. Browser purpose/send-cap evidence must not be relabeled as external delivery or every backend exception variant.
