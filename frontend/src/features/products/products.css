@@ -78,12 +78,14 @@
 
 @media (max-width: 760px) {
   .store-header {
+    min-height: 58px;
+    padding: 10px 14px;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px 12px;
   }
 
   .store-header nav {
-    gap: 10px 14px;
+    gap: 8px 12px;
   }
 }
 

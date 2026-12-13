@@ -21,6 +21,7 @@ function ProfileContent({
   onProfileChange: (next: CustomerProfile) => void;
 }) {
   const sessionCtx = useOptionalSession();
+  const handleAuthError = sessionCtx?.handleAuthError;
 
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState('');
@@ -46,12 +47,12 @@ function ProfileContent({
       onProfileChange(current);
       setName(current.fullName);
     } catch (cause) {
-      if (sessionCtx?.handleAuthError(cause)) return;
+      if (handleAuthError?.(cause)) return;
       setLoadError(cause instanceof Error ? cause.message : 'Không thể tải hồ sơ.');
     } finally {
       setLoading(false);
     }
-  }, [onProfileChange, sessionCtx]);
+  }, [onProfileChange, handleAuthError]);
 
   useEffect(() => {
     void loadProfile();

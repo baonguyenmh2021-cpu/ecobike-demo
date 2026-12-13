@@ -8,8 +8,22 @@ export class ApiRequestError extends Error {
   }
 }
 
+export function getConfiguredApiBaseUrl(): string {
+  return (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+}
+
+export function isCrossHostnameApi(apiBaseUrl = getConfiguredApiBaseUrl()): boolean {
+  if (!apiBaseUrl || typeof window === 'undefined') return false;
+  try {
+    const resolved = new URL(apiBaseUrl, window.location.origin);
+    return resolved.hostname !== window.location.hostname;
+  } catch {
+    return false;
+  }
+}
+
 export async function requestJson<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-  const apiOrigin = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+  const apiOrigin = getConfiguredApiBaseUrl();
   const response = await fetch(`${apiOrigin}/api${endpoint}`, {
     ...options,
     credentials: 'include',

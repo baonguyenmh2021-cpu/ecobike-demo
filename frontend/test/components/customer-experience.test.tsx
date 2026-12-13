@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import AccountPage from '../../src/features/auth/AccountPage';
 import LoginPage from '../../src/features/auth/LoginPage';
 import {
@@ -9,7 +9,7 @@ import {
   resolvePostLoginPath,
   sanitizeInternalRedirect,
 } from '../../src/features/auth/redirect-utils';
-import { SessionProvider } from '../../src/features/auth/session-context';
+import { SessionProvider, useSession } from '../../src/features/auth/session-context';
 import ProfilePage from '../../src/features/customers/ProfilePage';
 import StoreHeader from '../../src/features/products/StoreHeader';
 import { ApiRequestError } from '../../src/services/http-client';
@@ -51,6 +51,20 @@ function LocationEcho() {
   return <div data-testid="location-echo">{`${location.pathname}${location.search}`}</div>;
 }
 
+function SessionProbe() {
+  const ctx = useSession();
+  return (
+    <>
+      <output data-testid="probe-status">{ctx.status}</output>
+      <output data-testid="probe-user">{ctx.session?.user.username ?? ''}</output>
+      <button type="button" onClick={() => ctx.markUnauthenticated()}>
+        logout-state
+      </button>
+      <Link to="/account">account</Link>
+    </>
+  );
+}
+
 describe('Customer experience, session context and redirect safety', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -68,6 +82,10 @@ describe('Customer experience, session context and redirect safety', () => {
       canPropose: false,
       canDecide: false,
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('sanitizes internal redirects and blocks open redirects or auth loops', () => {
@@ -327,5 +345,199 @@ describe('Customer experience, session context and redirect safety', () => {
     expect(screen.getByRole('link', { name: 'Đổi mật khẩu ngay' }).getAttribute('href')).toBe(
       '/change-password',
     );
+  });
+
+  it('probes valid HttpOnly session on /login even without ecobike_session_hint', async () => {
+    document.cookie = 'ecobike_session_hint=; Max-Age=0; path=/';
+    vi.mocked(getSession).mockReset().mockResolvedValueOnce(mockCustomerSession);
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <SessionProvider>
+          <SessionProbe />
+        </SessionProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(getSession).toHaveBeenCalledTimes(1));
+    expect(screen.getByTestId('probe-status').textContent).toBe('authenticated');
+    expect(screen.getByTestId('probe-user').textContent).toBe('demo_user');
+  });
+
+  it('revalidates server session when navigating internally from public route to protected route without hint, without 401 redirect loop', async () => {
+    document.cookie = 'ecobike_session_hint=; Max-Age=0; path=/';
+    vi.mocked(getSession).mockReset().mockResolvedValueOnce(mockCustomerSession);
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <SessionProvider>
+          <Routes>
+            <Route path="*" element={<SessionProbe />} />
+          </Routes>
+        </SessionProvider>
+      </MemoryRouter>,
+    );
+
+    expect(getSession).not.toHaveBeenCalled();
+    expect(screen.getByTestId('probe-status').textContent).toBe('unauthenticated');
+
+    await act(async () => {
+      screen.getByRole('link', { name: 'account' }).click();
+    });
+
+    await waitFor(() => expect(getSession).toHaveBeenCalledTimes(1));
+    expect(screen.getByTestId('probe-status').textContent).toBe('authenticated');
+
+    // Also verify 401 on public->protected (/account/profile) redirects to /login?redirect=... without a second /auth/me loop
+    cleanup();
+    vi.mocked(getSession).mockReset().mockRejectedValueOnce(new ApiRequestError('Unauthorized', 401));
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <SessionProvider>
+          <Routes>
+            <Route path="/" element={<Link to="/account/profile">go-account-profile</Link>} />
+            <Route path="/account/profile" element={<AccountPage />} />
+            <Route path="/login" element={<LocationEcho />} />
+          </Routes>
+        </SessionProvider>
+      </MemoryRouter>,
+    );
+    await act(async () => {
+      screen.getByRole('link', { name: 'go-account-profile' }).click();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('location-echo').textContent).toBe(
+        '/login?redirect=%2Faccount%2Fprofile',
+      );
+    });
+    expect(getSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('invalidates in-flight /auth/me responses when markUnauthenticated() is called', async () => {
+    let resolvePending!: (value: typeof mockCustomerSession) => void;
+    vi.mocked(getSession).mockReset().mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolvePending = resolve;
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/account']}>
+        <SessionProvider>
+          <SessionProbe />
+        </SessionProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId('probe-status').textContent).toBe('checking');
+    await act(async () => {
+      screen.getByRole('button', { name: 'logout-state' }).click();
+    });
+    expect(screen.getByTestId('probe-status').textContent).toBe('unauthenticated');
+
+    await act(async () => {
+      resolvePending(mockCustomerSession);
+    });
+    expect(screen.getByTestId('probe-status').textContent).toBe('unauthenticated');
+    expect(screen.getByTestId('probe-user').textContent).toBe('');
+  });
+
+  it('ignores stale Account A /auth/me response when logging in as Account B while old request is pending', async () => {
+    let resolveSlowAccountA!: (value: typeof mockCustomerSession) => void;
+    const accountBSession = {
+      ...mockCustomerSession,
+      user: { id: '2', username: 'account_b', roleId: '2' },
+    };
+
+    vi.mocked(getSession)
+      .mockReset()
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveSlowAccountA = resolve;
+        }),
+      )
+      .mockResolvedValueOnce(accountBSession);
+
+    let captureRefresh!: (opts?: { force?: boolean }) => Promise<unknown>;
+    function Harness() {
+      const ctx = useSession();
+      captureRefresh = ctx.refreshSession;
+      return (
+        <>
+          <output data-testid="probe-status">{ctx.status}</output>
+          <output data-testid="probe-user">{ctx.session?.user.username ?? ''}</output>
+        </>
+      );
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <SessionProvider>
+          <Harness />
+        </SessionProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId('probe-status').textContent).toBe('checking');
+    await act(async () => {
+      await captureRefresh({ force: true });
+    });
+    expect(screen.getByTestId('probe-status').textContent).toBe('authenticated');
+    expect(screen.getByTestId('probe-user').textContent).toBe('account_b');
+
+    await act(async () => {
+      resolveSlowAccountA(mockCustomerSession);
+    });
+    expect(screen.getByTestId('probe-status').textContent).toBe('authenticated');
+    expect(screen.getByTestId('probe-user').textContent).toBe('account_b');
+  });
+
+  it('probes public routes without hint when frontend and backend use different hostnames and handles cross-tab logout', async () => {
+    document.cookie = 'ecobike_session_hint=; Max-Age=0; path=/';
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.ecobike.test');
+    vi.mocked(getSession).mockReset().mockResolvedValueOnce(mockCustomerSession);
+
+    const channels: Array<{ onmessage: ((e: MessageEvent) => void) | null }> = [];
+    class FakeBroadcastChannel {
+      private listeners: Array<(e: MessageEvent) => void> = [];
+      constructor(public name: string) {
+        channels.push(this as unknown as { onmessage: ((e: MessageEvent) => void) | null });
+      }
+      addEventListener(_type: string, cb: (e: MessageEvent) => void) {
+        this.listeners.push(cb);
+      }
+      removeEventListener(_type: string, cb: (e: MessageEvent) => void) {
+        this.listeners = this.listeners.filter((fn) => fn !== cb);
+      }
+      postMessage(data: unknown) {
+        for (const ch of channels as unknown as FakeBroadcastChannel[]) {
+          if (ch !== this && ch.name === this.name) {
+            for (const fn of ch.listeners) {
+              fn({ data } as MessageEvent);
+            }
+          }
+        }
+      }
+      close() {}
+      onmessage = null;
+    }
+    vi.stubGlobal('BroadcastChannel', FakeBroadcastChannel);
+
+    render(
+      <MemoryRouter initialEntries={['/products']}>
+        <SessionProvider>
+          <SessionProbe />
+        </SessionProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(getSession).toHaveBeenCalledTimes(1));
+    expect(screen.getByTestId('probe-status').textContent).toBe('authenticated');
+
+    await act(async () => {
+      const sibling = new FakeBroadcastChannel('ecobike_auth_sync');
+      sibling.postMessage({ type: 'LOGOUT' });
+    });
+    expect(screen.getByTestId('probe-status').textContent).toBe('unauthenticated');
   });
 });

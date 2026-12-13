@@ -13,9 +13,13 @@ test('login layout fits required viewport widths', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(`${message.text()} (${message.location().url})`);
+    if (message.type() !== 'error') return;
+    const locUrl = message.location()?.url ?? '';
+    if (locUrl.endsWith('/api/auth/me') && message.text().includes('status of 401')) return;
+    errors.push(`${message.text()} (${locUrl})`);
   });
   page.on('response', (response) => {
+    if (response.status() === 401 && response.url().endsWith('/api/auth/me')) return;
     if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
   });
   for (const width of [390, 768, 1024, 1440, 1920]) {

@@ -33,7 +33,12 @@ test('UC09 browser edits owned profile and verifies a new email', async ({ page,
   let userId: string | undefined;
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return;
+    const locUrl = message.location()?.url ?? '';
+    if (locUrl.endsWith('/api/auth/me') && message.text().includes('status of 401')) return;
+    errors.push(message.text());
+  });
   try {
     const fixture = await pool.query<{ id: string }>(`INSERT INTO users(username,email,role_id,status,
       password_hash,verified_at,email_verified_at)

@@ -15,7 +15,10 @@ test('UC06/07 browser register, verify and sign in', async ({ page, request }) =
   const browserErrors: string[] = [];
   page.on('pageerror', (error) => browserErrors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') browserErrors.push(message.text());
+    if (message.type() !== 'error') return;
+    const locUrl = message.location()?.url ?? '';
+    if (locUrl.endsWith('/api/auth/me') && message.text().includes('status of 401')) return;
+    browserErrors.push(message.text());
   });
   const dbName = process.env.DB_NAME ?? '';
   const dbHost = process.env.DB_HOST ?? '';

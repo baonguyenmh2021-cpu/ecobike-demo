@@ -8,6 +8,7 @@ import { getTracking, type TrackingDetail } from './tracking.api';
 
 function AccountOrderDetailContent({ code }: { code: string }) {
   const sessionCtx = useOptionalSession();
+  const handleAuthError = sessionCtx?.handleAuthError;
   const [detail, setDetail] = useState<TrackingDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -27,7 +28,7 @@ function AccountOrderDetailContent({ code }: { code: string }) {
       const result = await getTracking(code);
       setDetail(result);
     } catch (cause) {
-      if (sessionCtx?.handleAuthError(cause)) return;
+      if (handleAuthError?.(cause)) return;
       if (cause instanceof ApiRequestError && (cause.status === 403 || cause.status === 404)) {
         setDetail(null);
         setForbidden(true);
@@ -38,7 +39,7 @@ function AccountOrderDetailContent({ code }: { code: string }) {
     } finally {
       setLoading(false);
     }
-  }, [code, sessionCtx]);
+  }, [code, handleAuthError]);
 
   useEffect(() => {
     void loadOrder();

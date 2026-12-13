@@ -82,6 +82,7 @@ function AccountOverviewContent({
   onProfileLoaded: (value: CustomerProfile | null) => void;
 }) {
   const sessionCtx = useOptionalSession();
+  const handleAuthError = sessionCtx?.handleAuthError;
   const isFull = session.sessionScope === 'FULL';
   const canReadProfile = isFull && session.permissions.includes('UC09');
   const canReadOrders = isFull && session.permissions.includes('UC16');
@@ -119,7 +120,7 @@ function AccountOverviewContent({
             onProfileLoaded(result);
           })
           .catch((cause) => {
-            if (sessionCtx?.handleAuthError(cause)) return;
+            if (handleAuthError?.(cause)) return;
             setProfileError(
               cause instanceof Error ? cause.message : 'Không thể tải thông tin hồ sơ.',
             );
@@ -135,7 +136,7 @@ function AccountOverviewContent({
             setTotalOrders(result.total);
           })
           .catch((cause) => {
-            if (sessionCtx?.handleAuthError(cause)) return;
+            if (handleAuthError?.(cause)) return;
             setOrders([]);
             setTotalOrders(null);
             setOrdersError(
@@ -161,7 +162,7 @@ function AccountOverviewContent({
     }
 
     await Promise.all(tasks);
-  }, [isFull, canReadOrders, canReadProfile, isStaffMember, onProfileLoaded, sessionCtx]);
+  }, [isFull, canReadOrders, canReadProfile, isStaffMember, onProfileLoaded, handleAuthError]);
 
   useEffect(() => {
     void loadData();
@@ -491,7 +492,14 @@ function AccountOverviewContent({
 }
 
 export default function AccountPage() {
+  const sessionCtx = useOptionalSession();
+  const handleAuthError = sessionCtx?.handleAuthError;
+  const activeUserId = sessionCtx?.session?.user.id ?? null;
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
+
+  useEffect(() => {
+    setProfile(null);
+  }, [activeUserId]);
 
   return (
     <CustomerAccountLayout

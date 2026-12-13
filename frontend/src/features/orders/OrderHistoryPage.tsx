@@ -42,6 +42,7 @@ const paymentLabels: Record<string, string> = {
 function OrderHistoryContent() {
   const [params, setParams] = useSearchParams();
   const sessionCtx = useOptionalSession();
+  const handleAuthError = sessionCtx?.handleAuthError;
 
   const month = params.get('month') ?? '';
   const status = params.get('status') ?? '';
@@ -65,7 +66,7 @@ function OrderHistoryContent() {
       })
       .catch((cause) => {
         if (controller.signal.aborted) return;
-        if (sessionCtx?.handleAuthError(cause)) return;
+        if (handleAuthError?.(cause)) return;
         setData(null);
         setError(cause instanceof Error ? cause.message : 'Không thể tải lịch sử.');
       })
@@ -73,7 +74,7 @@ function OrderHistoryContent() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [month, status, page, retryCount, sessionCtx]);
+  }, [month, status, page, retryCount, handleAuthError]);
 
   function filter(nextMonth: string, nextStatus: string, nextPage = 1) {
     const query: Record<string, string> = { page: String(nextPage) };

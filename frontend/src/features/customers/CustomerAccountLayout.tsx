@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { getSession, logout, type AuthSession } from '../auth/auth.api';
 import { buildLoginPath } from '../auth/redirect-utils';
@@ -297,27 +297,30 @@ export default function CustomerAccountLayout({
               </nav>
 
               <div className="customer-signout-box">
-                <p className="customer-signout-note">
-                  Đăng xuất sẽ thu hồi toàn bộ phiên đang mở trên trình duyệt này và các thiết bị khác.
-                </p>
+                <div className="customer-signout-bar">
+                  <p className="customer-signout-note">
+                    Đăng xuất thu hồi toàn bộ phiên đang mở trên trình duyệt này và thiết bị khác.
+                  </p>
+                  {!confirmSignOut && (
+                    <button
+                      type="button"
+                      className="customer-signout-btn"
+                      disabled={signOutBusy}
+                      onClick={() => {
+                        setSignOutError('');
+                        setConfirmSignOut(true);
+                      }}
+                    >
+                      Đăng xuất trên tất cả thiết bị
+                    </button>
+                  )}
+                </div>
                 {signOutError && (
                   <p role="alert" className="form-error">
                     {signOutError}
                   </p>
                 )}
-                {!confirmSignOut ? (
-                  <button
-                    type="button"
-                    className="customer-signout-btn"
-                    disabled={signOutBusy}
-                    onClick={() => {
-                      setSignOutError('');
-                      setConfirmSignOut(true);
-                    }}
-                  >
-                    Đăng xuất trên tất cả thiết bị
-                  </button>
-                ) : (
+                {confirmSignOut && (
                   <div
                     className="customer-signout-confirm"
                     role="region"
@@ -375,7 +378,7 @@ export default function CustomerAccountLayout({
                   </Link>
                 </section>
               ) : (
-                children(session)
+                <Fragment key={session.user.id}>{children(session)}</Fragment>
               )}
             </main>
           </div>

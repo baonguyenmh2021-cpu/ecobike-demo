@@ -100,8 +100,14 @@
   border-top: 1px solid #e4ebe4;
 }
 
+.customer-signout-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .customer-signout-note {
-  margin: 0 0 10px;
+  margin: 0;
   color: #53665a;
   font-size: .79rem;
   line-height: 1.5;
@@ -431,32 +437,110 @@
 
 @media (max-width: 960px) {
   .customer-portal-wrap {
-    width: calc(100% - 32px);
-    padding: 20px 0 56px;
+    width: calc(100% - 24px);
+    padding: 12px 0 44px;
   }
 
   .customer-shell {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: 12px;
   }
 
   .customer-sidebar {
     position: static;
-    padding: 16px;
-    gap: 14px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .customer-identity {
+    gap: 10px;
+    padding-bottom: 8px;
+  }
+
+  .customer-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: .8rem;
+  }
+
+  .customer-identity-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+
+  .customer-identity-meta strong {
+    font-size: .9rem;
+  }
+
+  .customer-identity-meta small {
+    margin-top: 0;
+    font-size: .76rem;
   }
 
   .customer-nav {
     flex-direction: row;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
   }
 
   .customer-nav-link {
-    min-height: 38px;
-    padding: 7px 12px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 10px;
     border: 1px solid #d5dfd5;
-    font-size: .85rem;
+    font-size: .82rem;
+  }
+
+  .customer-signout-box {
+    padding-top: 8px;
+  }
+
+  .customer-signout-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .customer-signout-note {
+    flex: 1 1 190px;
+    font-size: .74rem;
+    line-height: 1.35;
+  }
+
+  .customer-signout-btn {
+    width: auto;
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: .78rem;
+    white-space: nowrap;
+  }
+
+  .customer-page-head {
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .customer-page-head h1 {
+    margin: 4px 0 6px;
+    font-size: clamp(1.5rem, 6vw, 2.2rem);
+  }
+
+  .customer-panel,
+  .customer-task-panel {
+    padding: 16px;
+  }
+
+  .customer-task-grid {
+    gap: 12px;
+    margin-bottom: 14px;
   }
 }
 

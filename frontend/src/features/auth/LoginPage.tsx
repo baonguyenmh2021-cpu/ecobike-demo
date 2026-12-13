@@ -43,7 +43,7 @@ export default function LoginPage() {
     try {
       const result = await login(identifier, password);
       if (sessionCtx) {
-        const refreshed = await sessionCtx.refreshSession();
+        const refreshed = await sessionCtx.refreshSession({ force: true });
         if (refreshed.status === 'authenticated' && refreshed.session) {
           navigate(
             resolvePostLoginPath(refreshed.session.sessionScope, redirectTarget),

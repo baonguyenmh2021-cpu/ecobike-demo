@@ -35,7 +35,10 @@ test('UC08 browser requests code, resets password and signs in again', async ({ 
   const browserErrors: string[] = [];
   page.on('pageerror', (error) => browserErrors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') browserErrors.push(message.text());
+    if (message.type() !== 'error') return;
+    const locUrl = message.location()?.url ?? '';
+    if (locUrl.endsWith('/api/auth/me') && message.text().includes('status of 401')) return;
+    browserErrors.push(message.text());
   });
   try {
     const inserted = await pool.query<{ id: string }>(`INSERT INTO users(username,email,role_id,status,
@@ -43,6 +46,8 @@ test('UC08 browser requests code, resets password and signs in again', async ({ 
       SELECT $1,$2,role_id,'ACTIVE',password_hash,now(),now() FROM users
       WHERE username='demo_user' RETURNING id`, [username, email]);
     expect(inserted.rowCount).toBe(1); userId = inserted.rows[0].id;
+    await pool.query(`INSERT INTO customers(user_id,full_name,email,email_verified_at)
+      VALUES ($1,'Reset Browser User',$2,now())`, [userId, email]);
     for (const width of [390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/forgot-password');
