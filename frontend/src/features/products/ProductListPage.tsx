@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { fetchCatalog, fetchOptions, money, stockLabel } from './products.api';
+import { catalogPriceCents, fetchCatalog, fetchOptions, money, stockLabel } from './products.api';
 import type { CatalogPage, Option } from './products.api';
 import './products.css';
 import ProductImage from './ProductImage';
@@ -42,7 +42,12 @@ export default function ProductListPage() {
   const update = (key: string, value: string) => setDraft((current) => ({ ...current, [key]: value }));
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (draft.minPrice && draft.maxPrice && Number(draft.minPrice) > Number(draft.maxPrice)) {
+    const minimum = draft.minPrice ? catalogPriceCents(draft.minPrice) : null;
+    const maximum = draft.maxPrice ? catalogPriceCents(draft.maxPrice) : null;
+    if ((draft.minPrice && minimum === null) || (draft.maxPrice && maximum === null)) {
+      setError('Giá cần là số không âm, tối đa 16 chữ số phần nguyên và 2 chữ số thập phân.'); return;
+    }
+    if (minimum !== null && maximum !== null && minimum > maximum) {
       setError('Giá từ không được lớn hơn giá đến.'); return;
     }
     const next = new URLSearchParams();
@@ -64,7 +69,7 @@ export default function ProductListPage() {
         <label>Danh mục<select value={draft.categoryId ?? ''} onChange={(e) => update('categoryId', e.target.value)}><option value="">Tất cả</option>{categoryOptions(categories).map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
         <label>Loại xe<select value={draft.vehicleTypeId ?? ''} onChange={(e) => update('vehicleTypeId', e.target.value)}><option value="">Tất cả</option>{types.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
         <label>Thương hiệu<select value={draft.brandId ?? ''} onChange={(e) => update('brandId', e.target.value)}><option value="">Tất cả</option>{brands.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-        <div className="price-row"><label>Giá từ<input type="number" min="0" value={draft.minPrice ?? ''} onChange={(e) => update('minPrice', e.target.value)} /></label><label>Giá đến<input type="number" min="0" value={draft.maxPrice ?? ''} onChange={(e) => update('maxPrice', e.target.value)} /></label></div>
+        <div className="price-row"><label>Giá từ<input type="text" inputMode="decimal" value={draft.minPrice ?? ''} onChange={(e) => update('minPrice', e.target.value)} /></label><label>Giá đến<input type="text" inputMode="decimal" value={draft.maxPrice ?? ''} onChange={(e) => update('maxPrice', e.target.value)} /></label></div>
         <label>Sắp xếp<select value={draft.sort ?? 'newest'} onChange={(e) => update('sort', e.target.value)}><option value="newest">Mới nhất</option><option value="price_asc">Giá tăng dần</option><option value="price_desc">Giá giảm dần</option><option value="name_asc">Tên A–Z</option></select></label>
         <button className="primary-button" type="submit">Áp dụng bộ lọc</button><button className="reset-button" type="button" onClick={() => { setDraft({}); setParams(new URLSearchParams()); }}>Đặt lại</button>
       </form></aside>

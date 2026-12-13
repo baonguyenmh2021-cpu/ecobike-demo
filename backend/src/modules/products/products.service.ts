@@ -52,6 +52,8 @@ export class ProductsService {
           FROM product_images pi WHERE pi.product_id=v.id AND pi.storage_key NOT LIKE 'reference:%'),'[]'::jsonb),
         'promotionPreview', COALESCE((SELECT jsonb_agg(jsonb_build_object(
           'code',pr.code,'discountType',pr.discount_type,'discountValue',pr.discount_value,
+          'discountValueExact',pr.discount_value::text,'minOrderExact',pr.min_order::text,
+          'maxDiscountExact',pr.max_discount::text,
           'minOrder',pr.min_order,'maxDiscount',pr.max_discount,'endsAt',pr.end_date)
           ORDER BY pr.end_date,pr.id)
           FROM promotions pr WHERE pr.is_public AND pr.status='ACTIVE'

@@ -19,6 +19,12 @@ function price(value: string | undefined): string | null {
   return value;
 }
 
+// Both operands have already passed the decimal(18,2) text validation.
+function priceCents(value: string): bigint {
+  const [whole, fraction = ''] = value.split('.');
+  return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
+}
+
 @Controller('products')
 export class ProductsController {
   constructor(private readonly products: ProductsService) {}
@@ -26,7 +32,7 @@ export class ProductsController {
   private list(query: Record<string, string | undefined>) {
     const minPrice = price(query.minPrice);
     const maxPrice = price(query.maxPrice);
-    if (minPrice !== null && maxPrice !== null && Number(minPrice) > Number(maxPrice)) {
+    if (minPrice !== null && maxPrice !== null && priceCents(minPrice) > priceCents(maxPrice)) {
       throw new BadRequestException();
     }
     const sort = query.sort ?? 'newest';
