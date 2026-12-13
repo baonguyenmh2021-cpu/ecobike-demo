@@ -16,6 +16,7 @@ Integration source: [5428559](https://github.com/baonguyenmh2021-cpu/ecobike-dem
 | Chrome auth/account/cart/checkout/tracking and multi-role journeys | 15/15 PASS, 5.7 minutes |
 | Backend auth, cookie/CORS, registration, temporary credentials and identity workflows after integration | 11/11 PASS, 50.92 seconds |
 | Sales fulfillment Chrome follow-up | 6/6 PASS, 28.9 seconds (payments, staff orders, accessory/vehicle issue, outbound/inbound shipping) |
+| Payment/staff-order recheck after final integration | 2/2 PASS, 11.6 seconds (`logs/sales-post-integration-20261213-browser.log`) |
 | Root build after integration | PASS, 239 Vite modules; existing bundle-size advisory |
 | Component regression on identical integrated source | 25 files, 119/119 PASS, 142.29 seconds; strict component types PASS |
 
