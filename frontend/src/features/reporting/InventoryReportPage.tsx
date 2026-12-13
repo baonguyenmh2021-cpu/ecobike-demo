@@ -88,7 +88,7 @@ export default function InventoryReportPage() {
           <Pager page={data.movementPage ?? 1} total={data.movementTotal ?? 0} name="Phân trang biến động" change={p => changePage('movementPage', p)}/>
         </section>
         <section className="management-section"><h2>Số khung nội bộ</h2>
-          <p>LOST, ALLOCATED đã xuất và DELIVERED không thuộc tồn vật lý. Xe tìm lại ở QC_PENDING vẫn cách ly đến khi QC đạt.</p>
+          <p>LOST, ALLOCATED đã xuất, DELIVERED, SUPPLIER_RETURNED và DISPOSED không thuộc tồn vật lý. Xe tìm lại ở QC_PENDING vẫn cách ly đến khi QC đạt.</p>
           <p>{data.unitStates?.map(s => `${s.status}: ${s.quantity}`).join(' · ')}</p>
           {data.serialMatches !== null && <p>{data.physicalUnits} serial vật lý · {data.serialMatches ? 'Khớp số tồn vật lý' : 'Cần đối soát số tồn và serial'}</p>}
           {!data.units?.length ? <p>SKU không có serial.</p> : <div className="management-table-scroll"><table className="management-table feedback-table">

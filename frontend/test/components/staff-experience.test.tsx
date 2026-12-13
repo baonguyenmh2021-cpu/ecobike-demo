@@ -635,6 +635,7 @@ describe('Staff navigation, workspace, and multi-role UX', () => {
       if (path === '/auth/me') return manager;
       if (path === '/stock-count-approvals/access') return { canDecide: false, canConfirmCost: false };
       if (path === '/staff-account-requests/access') return { canPropose: false, canDecide: false };
+      if (path === '/receipt-dispositions/access') return { canPropose: false, canDecide: false };
       throw new Error(`Unexpected request ${path}`);
     });
     render(<MemoryRouter initialEntries={['/management/orders']}>

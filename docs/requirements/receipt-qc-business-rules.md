@@ -1,5 +1,7 @@
 # UC27 receipt and QC policy
 
+Follow-up decision,14 December2026: QC-rejected stock not recognized as payable may be proposed by Warehouse for supplier return/disposal and independently approved by actual Owner. Physical execution is separately evidenced and audited; original QC counts/cost/history remain unchanged. See [disposition policy](receipt-disposition-policy.md) and its API/tests. Accepted/paid supplier returns, price variance and PO financial closure remain distinct scope.
+
 Decision supplied by the user on 3 December 2026: **only QC-accepted accessories enter moving-average sellable inventory cost; rejected and pending quantities remain physically present and quarantined, outside sellable valuation**. This supplements BR03, BR07 and BR19; it does not change the 57-table baseline.
 
 - Record actual arrival only against an approved, SENT or PARTIALLY_RECEIVED PO with the expected version. An APPROVED but unsent PO must first use UC31. Receive multiple batches; a batch may contain 1–50 distinct PO lines. Received quantity cannot exceed the remaining ordered quantity. Rejected/pending stock still counts as physically received against the PO.

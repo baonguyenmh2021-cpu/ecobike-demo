@@ -6,6 +6,20 @@ import type { ReceiptLineDto,ResolveReceiptQcDto } from '../goods-receipts/goods
 @Injectable()
 export class InventoryReceiptService {
   constructor(private readonly notifications:StockNotificationsService) {}
+  async removeRejected(c:PoolClient,input:{receiptId:string;itemId:string;requestId:string;productId:string;quantity:number;unitIds:string[];kind:'SUPPLIER_RETURN'|'DISPOSAL';cost:string;expectedVersion:number;actor:string}){
+    const stock=(await c.query('SELECT * FROM inventories WHERE product_id=$1 FOR UPDATE',[input.productId])).rows[0];
+    if(!stock||stock.version!==input.expectedVersion||stock.version>=2147483647||input.quantity<1||stock.quarantine_quantity<input.quantity||stock.quantity_on_hand<stock.reserved_quantity+stock.quarantine_quantity)throw new ConflictException('Tồn cách ly đã đổi hoặc cần đối soát.');
+    const units=(await c.query("SELECT v.id::text AS id FROM vehicle_units v WHERE v.id=ANY($1::bigint[]) AND v.product_id=$2 AND v.goods_receipt_item_id=$3 AND v.status='UNSELLABLE' AND v.reserved_order_id IS NULL AND v.actual_cost=$4::numeric ORDER BY v.id FOR UPDATE",[input.unitIds,input.productId,input.itemId,input.cost])).rows;
+    if(units.length!==input.unitIds.length)throw new ConflictException('Xe bị loại đã thay đổi.');
+    await c.query('UPDATE inventories SET quantity_on_hand=quantity_on_hand-$2,quarantine_quantity=quarantine_quantity-$2,version=version+1 WHERE product_id=$1',[input.productId,input.quantity]);
+    const targets:string[]|null[]=input.unitIds.length?input.unitIds:[null];
+    for(const unit of targets){
+      if(unit)await c.query('UPDATE vehicle_units SET status=$2 WHERE id=$1',[unit,input.kind==='SUPPLIER_RETURN'?'SUPPLIER_RETURNED':'DISPOSED']);
+      await c.query(`INSERT INTO stock_movements(product_id,vehicle_unit_id,movement_type,signed_qty,unit_cost,source_type,source_id,source_line_id,operation_key,actor_id)
+        VALUES($1,$2,$3,$4,$5,'RECEIPT_DISPOSITION',$6,$7,$8,$9)`,[input.productId,unit,input.kind==='SUPPLIER_RETURN'?'REJECTED_SUPPLIER_RETURN':'REJECTED_DISPOSAL',unit?-1:-input.quantity,input.cost,input.receiptId,input.itemId,`RD:${input.requestId}:${unit??input.itemId}`,input.actor]);
+    }
+    await this.notifications.sync(c,input.productId);
+  }
   async receive(client:PoolClient, input:ReceiptLineDto, productId:string, kind:string, cost:string, receiptId:string, itemId:string, actor:string) {
     await client.query('INSERT INTO inventories(product_id) VALUES ($1) ON CONFLICT DO NOTHING',[productId]);
     const stock=(await client.query(`SELECT * FROM inventories WHERE product_id=$1 FOR UPDATE`,[productId])).rows[0];

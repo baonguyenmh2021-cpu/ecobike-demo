@@ -597,7 +597,7 @@ describe('Customer experience, session context and redirect safety', () => {
     );
 
     await waitFor(() => expect(getSession).toHaveBeenCalledTimes(1));
-    expect(screen.getByTestId('probe-status').textContent).toBe('authenticated');
+    await waitFor(() => expect(screen.getByTestId('probe-status').textContent).toBe('authenticated'));
 
     await act(async () => {
       const sibling = new FakeBroadcastChannel('ecobike_auth_sync');

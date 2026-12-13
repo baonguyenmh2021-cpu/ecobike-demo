@@ -1,5 +1,7 @@
 # UC27 — receipt and QC API
 
+QC-rejected stock now has a separate [Owner-approved disposition workflow](receipt-dispositions.md): Warehouse proposes, independent Owner decides, then Warehouse records evidenced actual execution. It preserves receipt/QC quantities and original cost while reducing physical/quarantine stock together. This is not automatic supplier delivery, accepted-goods credit adjustment, price-variance approval or PO financial closure.
+
 All endpoints require an authenticated session and UC27. Write endpoints also require active employee, CSRF and UUID Idempotency-Key. Positive bigint IDs are strings; strict DTO validation refuses unknown properties. Existing Foundation error envelope is retained (400 invalid input, 401 session, 403 permission/CSRF, 404 missing resource, 409 business conflict).
 
 | Endpoint | Behavior |

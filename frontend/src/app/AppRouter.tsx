@@ -100,6 +100,7 @@ const StaffRepairsPage=lazy(()=>import('../features/repairs/StaffRepairsPage'));
 const StaffRepairDetailPage=lazy(()=>import('../features/repairs/StaffRepairDetailPage'));
 const OwnerDashboardPage=lazy(()=>import('../features/dashboard/OwnerDashboardPage'));
 const ProfitReportPage=lazy(()=>import('../features/reporting/ProfitReportPage'));
+const ReceiptDispositionPage=lazy(()=>import('../features/goods-receipts/ReceiptDispositionPage'));
 const ExpensesPage=lazy(()=>import('../features/expenses/ExpensesPage'));
 function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện quản lý…</p></main>}>{children}</Suspense>}
 
@@ -141,6 +142,7 @@ function ApplicationRoutes() {
         <Route path="stock-count-approvals/:id" element={<DraftScreen><StockCountApprovalDetailPage/></DraftScreen>} />
         <Route path="stock-count-costs" element={<DraftScreen><StockCountCostsPage/></DraftScreen>} />
         <Route path="stock-count-costs/:id" element={<DraftScreen><StockCountCostsPage/></DraftScreen>} />
+        <Route path="receipt-dispositions" element={<DraftScreen><ReceiptDispositionPage/></DraftScreen>} />
         <Route path="inventory-report" element={<DraftScreen><InventoryReportPage/></DraftScreen>} />
         <Route path="revenue-report" element={<DraftScreen><RevenueReportPage/></DraftScreen>} />
         <Route path="finance-report" element={<DraftScreen><FinanceReportPage/></DraftScreen>} />

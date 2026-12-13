@@ -1,0 +1,13 @@
+# Rejected receiving stock and PO closure
+
+User decision, 14 December 2026: Warehouse proposes supplier return or disposal of QC-rejected stock; an independent actual Owner decides. Only rejected quantities not recognized as payable are eligible. Original receiving/QC history stays immutable. Price variance remains blocked for separately approved policy; never silently edit an approved PO price.
+
+Approval authorizes an action; it does not prove physical supplier delivery or disposal. Warehouse must separately record actual execution with a human reference, HTTPS supporting evidence and reason before physical stock changes. Evidence URLs are recorded references, not verified content or automatic transmission. No automatic cash/debt/expense/budget correction.
+
+PO closure requires complete physical receipt, no pending QC or unresolved quarantine from receiving and explicit accountant confirmation that supplier obligations are reconciled and fully paid. Until the independent source/financial checks and write path are implemented, RECEIVED is not CLOSED. No decision authorizes development DDL, reseeding or fabricated financial closure.
+
+Implementation must preserve receipt quantities/QC counts/serial identities and original costs. A completed rejected-stock removal reduces on-hand and quarantine by the same quantity, leaves reserved/sellable quantity and moving-average cost unchanged, appends exact original-cost negative movements and an immutable execution audit atomically. Vehicles use explicit SUPPLIER_RETURNED or DISPOSED outside physical inventory; never substitute DELIVERED or LOST. These are application states in the existing varchar column, not a schema migration. Inventory reports/counts must retain their histories and exclude them from physical stock.
+
+Frozen original proposals, independent actual Owner decisions, live FULL/session/role permission, source drift checks, operation-key replay, sorted locks and transactional rollback apply. No rejected or pending stock becomes saleable through this workflow. Only approved, unexecuted, still-current proposals may execute; execution requires real evidence, never simulated supplier acknowledgement.
+
+Recovery: an independent actual Owner may stop an approved but unexecuted authorization when its source becomes stale or it should not proceed. Append a separate immutable supersession record; retain the original final approval exactly. No stock/cost/payment/budget effect and no fabricated execution. The line may then be proposed again from the current source. Executed actions cannot be undone through this route. This is authorization recovery within the Owner decision workflow, not financial PO cancellation or history repair.

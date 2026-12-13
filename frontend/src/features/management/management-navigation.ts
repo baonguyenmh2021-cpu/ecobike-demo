@@ -1,4 +1,4 @@
-import { ApiRequestError } from '../../services/http-client';
+import { ApiRequestError,requestJson } from '../../services/http-client';
 import type { AuthSession } from '../auth/auth.api';
 import { countOwnerAccess } from '../stock-counts/stock-count-approvals.api';
 import { staffApprovalAccess } from '../users/staff-approvals.api';
@@ -8,6 +8,8 @@ export interface StaffCapabilities {
   staffProposer: boolean;
   countOwner: boolean;
   countAccountant: boolean;
+  receiptDispositionOwner?: boolean;
+  receiptDispositionWarehouse?: boolean;
 }
 
 export const EMPTY_STAFF_CAPABILITIES: StaffCapabilities = {
@@ -15,6 +17,8 @@ export const EMPTY_STAFF_CAPABILITIES: StaffCapabilities = {
   staffProposer: false,
   countOwner: false,
   countAccountant: false,
+  receiptDispositionOwner: false,
+  receiptDispositionWarehouse: false,
 };
 
 export interface ManagementNavItem {
@@ -310,6 +314,12 @@ export const MANAGEMENT_ITEMS: readonly ManagementNavItem[] = [
     groupId: 'finance',
     routePatterns: ['/management/invoices/new', '/management/invoices/*'],
     isAllowed: (s) => hasPerm(s, 'UC22'),
+  },
+  {
+    id: 'receipt-dispositions', to: '/management/receipt-dispositions', label: 'Hàng QC bị loại',
+    description: 'Đề nghị, duyệt và ghi nhận xử lý hàng nhận không đạt QC.', groupId: 'approvals',
+    routePatterns: ['/management/receipt-dispositions'],
+    isAllowed: (s,caps) => s.sessionScope === 'FULL' && Boolean(caps.receiptDispositionOwner||caps.receiptDispositionWarehouse),
   },
   {
     id: 'cash',
@@ -656,24 +666,30 @@ export async function fetchStaffCapabilities(session: AuthSession): Promise<Staf
   if (session.sessionScope !== 'FULL') {
     return EMPTY_STAFF_CAPABILITIES;
   }
-  const [countResult, staffResult] = await Promise.allSettled([
+  const [countResult, staffResult,dispositionResult] = await Promise.allSettled([
     countOwnerAccess(),
     staffApprovalAccess(),
+    requestJson<{canPropose:boolean;canDecide:boolean}>('/receipt-dispositions/access'),
   ]);
 
   const countFatal = extractSettlementError(countResult);
   if (countFatal) throw countFatal;
   const staffFatal = extractSettlementError(staffResult);
   if (staffFatal) throw staffFatal;
+  const dispositionFatal=extractSettlementError(dispositionResult);
+  if(dispositionFatal)throw dispositionFatal;
 
   const countAccess = countResult.status === 'fulfilled' ? countResult.value : null;
   const staffAccess = staffResult.status === 'fulfilled' ? staffResult.value : null;
+  const dispositionAccess=dispositionResult.status==='fulfilled'?dispositionResult.value:null;
 
   return {
     staffOwner: Boolean(staffAccess?.canDecide),
     staffProposer: Boolean(staffAccess?.canPropose),
     countOwner: Boolean(countAccess?.canDecide),
     countAccountant: Boolean(countAccess?.canConfirmCost),
+    receiptDispositionOwner:Boolean(dispositionAccess?.canDecide),
+    receiptDispositionWarehouse:Boolean(dispositionAccess?.canPropose),
   };
 }
 
