@@ -17,6 +17,9 @@ export class SubmitPurchaseOrderDto {
 export class CancelApprovedPurchaseOrderDto extends SubmitPurchaseOrderDto {
   @IsString() @MinLength(5) @MaxLength(1000) reason!:string;
 }
+export class CancelDraftPurchaseOrderDto extends SubmitPurchaseOrderDto {
+  @IsString() @MinLength(5) @MaxLength(1000) reason!: string;
+}
 export class RecordSupplierSendDto extends SubmitPurchaseOrderDto {
   @IsIn(['EMAIL','SUPPLIER_PORTAL','IN_PERSON']) channel!:'EMAIL'|'SUPPLIER_PORTAL'|'IN_PERSON';
   @IsString() @MinLength(5) @MaxLength(160) reference!:string;

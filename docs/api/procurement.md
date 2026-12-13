@@ -9,6 +9,7 @@ All endpoints require a full authenticated session with effective UC31 permissio
 | GET `/api/purchase-orders/:id` | Order, supplier, exact stored totals/prices, ordered/received quantities, latest approval summary. Returns 404 when absent. |
 | POST `/api/purchase-orders` | `{supplierId,lines:[{productId,quantity,unitCost}]}` creates DRAFT version 1 only. |
 | POST `/api/purchase-orders/:id/submit` | `{expectedVersion}` transitions a valid DRAFT to SUBMITTED and creates one approval request atomically. |
+| POST `/api/purchase-orders/:id/cancel-draft` | `{expectedVersion,reason}` retires an unused DRAFT, preserving lines/history; live permission/version/idempotency/CSRF gates apply. See purchase-draft-cancellation.md. |
 
 IDs are positive decimal bigint strings. Unknown or repeated query parameters and unknown body properties are rejected. List states are empty/all, DRAFT, SUBMITTED, APPROVED, SENT, PARTIALLY_RECEIVED, RECEIVED, REJECTED and CANCELED. Read-only endpoints do not audit/write domain data.
 
@@ -28,4 +29,4 @@ Routes: `/management/purchase-orders`, `/new`, `/:id` under that prefix. UC29's 
 
 The 3 December follow-up implements UC50/UC58 decisions with the user-approved monthly budget rules and `POST /api/purchase-orders/:id/cancel-approved` under UC31. This conservative release requires APPROVED (not SENT), matching expectedVersion, reason, CSRF/key, no received quantities and no linked receipts/debt/cash/stock/active shipment; it locks the original approved_at month's setting before setting CANCELED. Final approvals/audits and approved_at stay unchanged, and the source total stops counting once. See purchase-approvals.md for the shared lock/ledger contract.
 
-Still pending: draft editing/cancellation, automated supplier delivery and sent-order cancellation, partial receipt/QC (UC27), and complete WF03/UC acceptance. Manual transmission evidence with frozen approved content and inbound tracking form hints is implemented; see supplier-send.md. UC31/UC50/UC58 remain IN_PROGRESS, not VERIFIED.
+Unused DRAFT cancellation with source-backed history is implemented; see purchase-draft-cancellation.md. Partial receipt/QC is implemented separately under UC27; see goods-receipts.md. Still pending: draft editing, automated supplier delivery and sent-order cancellation, supplier return/variance/financial closure and complete WF03/UC acceptance. Manual transmission evidence with frozen approved content and inbound tracking form hints is implemented; see supplier-send.md. UC31/UC50/UC58 remain IN_PROGRESS, not VERIFIED.

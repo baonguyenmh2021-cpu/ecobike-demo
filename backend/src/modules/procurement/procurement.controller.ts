@@ -3,7 +3,7 @@ import { SessionGuard } from '../auth/session.guard';
 import { PermissionGuard } from '../auth/permission.guard';
 import { Permissions } from '../auth/permissions.decorator';
 import { SessionService } from '../auth/session.service';
-import { CreatePurchaseOrderDto, SubmitPurchaseOrderDto,CancelApprovedPurchaseOrderDto,RecordSupplierSendDto } from './procurement.dto';
+import { CreatePurchaseOrderDto, SubmitPurchaseOrderDto,CancelApprovedPurchaseOrderDto,CancelDraftPurchaseOrderDto,RecordSupplierSendDto } from './procurement.dto';
 import { ProcurementService, purchaseId } from './procurement.service';
 
 @Controller('purchase-orders')
@@ -42,6 +42,14 @@ export class ProcurementController {
     @Headers('cookie') cookie:string|undefined,@Headers('x-csrf-token') csrf:string|undefined,@Headers('idempotency-key') key=''){
     this.sessions.requireCsrf(this.sessions.tokenFromCookie(cookie),csrf);
     return this.procurement.cancelApproved(purchaseId(id),body.expectedVersion,body.reason,key,request.auth.user.id);
+  }
+  @Post(':id/cancel-draft')
+  cancelDraft(@Param('id') id: string, @Body() body: CancelDraftPurchaseOrderDto,
+    @Req() request: {auth: {user: {id: string}}}, @Headers('cookie') cookie: string | undefined,
+    @Headers('x-csrf-token') csrf: string | undefined, @Headers('idempotency-key') key = '') {
+    const token = this.sessions.tokenFromCookie(cookie);
+    this.sessions.requireCsrf(token, csrf);
+    return this.procurement.cancelDraft(purchaseId(id), body.expectedVersion, body.reason, key, request.auth.user.id, token);
   }
   @Post(':id/supplier-send')
   recordSend(@Param('id') id:string,@Body() body:RecordSupplierSendDto,@Req() request:{auth:{user:{id:string}}},

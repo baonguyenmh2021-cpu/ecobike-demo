@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useParams} from 'react-router-dom';
 import {getSession} from '../auth/auth.api';
-import {purchaseDetail,purchaseMoney,purchaseStatuses,submitPurchase,cancelApprovedPurchase,recordSupplierSend,type PurchaseDetail} from './procurement.api';
+import {purchaseDetail,purchaseMoney,purchaseStatuses,submitPurchase,cancelApprovedPurchase,cancelDraftPurchase,recordSupplierSend,type PurchaseDetail} from './procurement.api';
 import './procurement.css';
 import {ApiRequestError} from '../../services/http-client';
 import {useOptionalSession} from '../auth/session-context';
@@ -37,9 +37,10 @@ function PurchaseOrderDetail({id}:{id:string}){
       ?`${cause.message} Kiểm tra trạng thái nhà cung cấp, sản phẩm và phiên bản đơn trước khi thử lại.`
       :cause instanceof Error?cause.message:'Không thể trình duyệt.');}finally{running.current=false;if(mounted.current)setBusy(false);}
   }
-  async function cancel(event:React.FormEvent){event.preventDefault();if(!data||running.current||loading||needsReview)return;running.current=true;setBusy(true);setError('');setSuccess('');try{
-    const input={expectedVersion:data.version,reason:cancelReason.trim()},fingerprint=JSON.stringify({action:'CANCEL_APPROVED',id,...input});if(operation.current?.fingerprint!==fingerprint)operation.current={fingerprint,key:crypto.randomUUID()};
-    const session=await getSession();if(!mounted.current)return;await cancelApprovedPurchase(id,input,session.csrfToken,operation.current.key);if(!mounted.current)return;setNeedsReview(true);setSuccess('Đã hủy đơn và giải phóng cam kết ngân sách.');setRetry(value=>value+1);
+  async function cancel(event:React.FormEvent){event.preventDefault();if(!data||running.current||loading||needsReview||!['DRAFT','APPROVED'].includes(data.status))return;running.current=true;setBusy(true);setError('');setSuccess('');try{
+    const draft=data.status==='DRAFT';
+    const input={expectedVersion:data.version,reason:cancelReason.trim()},fingerprint=JSON.stringify({action:draft?'CANCEL_DRAFT':'CANCEL_APPROVED',id,...input});if(operation.current?.fingerprint!==fingerprint)operation.current={fingerprint,key:crypto.randomUUID()};
+    const session=await getSession();if(!mounted.current)return;await (draft?cancelDraftPurchase:cancelApprovedPurchase)(id,input,session.csrfToken,operation.current.key);if(!mounted.current)return;setNeedsReview(true);setSuccess(draft?'Đã hủy bản nháp. Lý do và dòng hàng được giữ trong hồ sơ.':'Đã hủy đơn và giải phóng cam kết ngân sách.');setRetry(value=>value+1);
   }catch(cause){failed(cause,cause instanceof Error?cause.message:'Không thể hủy đơn.');}finally{running.current=false;if(mounted.current)setBusy(false);}}
   async function recordSend(event:React.FormEvent){event.preventDefault();if(!data||running.current||loading||needsReview)return;running.current=true;setBusy(true);setError('');setSuccess('');try{
     const input={expectedVersion:data.version,channel:sendChannel,reference:sendReference.trim(),evidenceUrl:sendEvidence.trim(),sentAt:new Date(sentAt).toISOString()};
@@ -50,8 +51,19 @@ function PurchaseOrderDetail({id}:{id:string}){
     {loading&&<p role={success?undefined:'status'}>Đang tải đơn nhập…</p>}{error&&<p role="alert" className="form-error">{error}</p>}{success&&<p role="status" className="form-success">{success}</p>}
     {data&&<><section className="management-section"><dl className="purchase-order-summary"><dt>Nhà cung cấp</dt><dd>{data.supplier}</dd><dt>Trạng thái</dt><dd>{purchaseStatuses[data.status]??data.status}</dd><dt>Tổng dự kiến</dt><dd>{purchaseMoney(data.total)}</dd><dt>Phiên bản</dt><dd>{data.version}</dd></dl>
       <p><Link to={`/management/goods-receipts?purchaseOrderId=${data.id}`}>Đối chiếu nhận hàng & QC</Link></p>
+      {data.status==='CANCELED'&&<section aria-labelledby="po-cancellation-title"><h2 id="po-cancellation-title">Thông tin hủy đơn</h2>
+        {data.cancellation?<dl className="purchase-order-summary"><dt>Hình thức</dt><dd>{data.cancellation.kind==='DRAFT'?'Hủy bản nháp':'Hủy đơn đã duyệt'}</dd>
+          <dt>Lý do</dt><dd className="purchase-cancellation-reason">{data.cancellation.reason}</dd><dt>Ghi nhận bởi</dt><dd>Tài khoản #{data.cancellation.actorId}</dd>
+          <dt>Ghi nhận lúc</dt><dd>{new Date(data.cancellation.recordedAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}</dd></dl>
+          :<p className="management-empty">Chưa có thông tin chi tiết về lần hủy này.</p>}
+      </section>}
       {data.approval&&<p>Yêu cầu duyệt #{data.approval.id}: {data.approval.status} · {data.approval.approvalUseCase==='UC50'?'Quản lý':data.approval.approvalUseCase==='UC58'?'Chủ cửa hàng':'Chưa có tuyến duyệt trong dữ liệu gốc'}.</p>}
       {data.status==='DRAFT'&&<button className="primary-button" disabled={busy||loading||needsReview} onClick={submit}>{busy?'Đang trình…':'Trình duyệt đơn nhập'}</button>}
+      {data.status==='DRAFT'&&<details className="purchase-draft-cancel"><summary>Hủy bản nháp</summary><form className="management-form" onSubmit={cancel}>
+        <p>Ghi rõ lý do ngừng xử lý đơn nhập này.</p><label htmlFor="cancel-draft-reason">Lý do hủy đơn nháp</label>
+        <textarea id="cancel-draft-reason" required minLength={5} maxLength={1000} disabled={busy} value={cancelReason} onChange={e=>setCancelReason(e.target.value)}/>
+        <button className="secondary-button" disabled={busy||loading||needsReview||cancelReason.trim().length<5}>Hủy đơn nháp</button>
+      </form></details>}
       {data.status==='SUBMITTED'&&<p>Đang chờ quyết định duyệt. Đơn chưa được gửi nhà cung cấp.</p>}
       {data.status==='APPROVED'&&<form className="management-form" onSubmit={recordSend}><h2>Ghi nhận gửi thủ công cho NCC</h2><p>Gửi đơn qua kênh của bạn trước, rồi ghi nhận bằng chứng tại đây. Thao tác này không tự gửi email hay gọi cổng nhà cung cấp.</p>
         <p>Phê duyệt lúc: {data.approvedAt?new Date(data.approvedAt).toLocaleString('vi-VN'):'Chưa có thời điểm hợp lệ'}.</p>

@@ -57,7 +57,12 @@ test('UC29 to UC31 warehouse reviews low stock, saves exact prices and submits a
     await expect(page.getByRole('alert')).toContainText('Phát sinh xung đột dữ liệu.');
     await expect(page.getByRole('alert')).toContainText('Kiểm tra trạng thái nhà cung cấp, sản phẩm và phiên bản đơn trước khi thử lại.');
     expect((await db.query("SELECT count(*)::int n FROM approval_requests WHERE ref_type='purchase_orders' AND ref_id=$1",[id])).rows[0].n).toBe(0);
+    await expect(page.getByRole('button',{name:'Trình duyệt đơn nhập',exact:true})).toBeDisabled();
     await db.query("UPDATE suppliers SET status='ACTIVE' WHERE id=$1",[supplier]);
+    const refreshed=page.waitForResponse(r=>r.url().endsWith(`/api/purchase-orders/${id}`)&&r.request().method()==='GET');
+    await page.getByRole('button',{name:'Tải lại',exact:true}).click();
+    expect((await refreshed).status()).toBe(200);
+    await expect(page.getByRole('button',{name:'Trình duyệt đơn nhập',exact:true})).toBeEnabled();
     const submitted=page.waitForResponse(r=>r.url().endsWith(`/api/purchase-orders/${id}/submit`)&&r.request().method()==='POST');
     await page.getByRole('button',{name:'Trình duyệt đơn nhập',exact:true}).click();const submittedResponse=await submitted;
     expect(submittedResponse.status()).toBe(201);expect(submittedResponse.request().headers()['idempotency-key']).toBe(retryKey);
@@ -78,15 +83,8 @@ test('UC29 to UC31 warehouse reviews low stock, saves exact prices and submits a
     expect(consoleErrors.filter(message=>!message.includes('status of 409'))).toEqual([]);
     expect(networkFailures).toEqual([]);expect(httpErrors).toEqual([]);
   }finally{
-    try{
-      expect((await db.query('SELECT current_database() name')).rows[0].name).toBe(name);
-      if(supplier){
-        const ids=(await db.query('SELECT id FROM purchase_orders WHERE supplier_id=$1',[supplier])).rows.map(row=>row.id);
-        await db.query("DELETE FROM approval_requests WHERE ref_type='purchase_orders' AND ref_id=ANY($1::bigint[]) AND status='SUBMITTED'",[ids]);
-        await db.query('DELETE FROM purchase_order_items WHERE purchase_order_id=ANY($1::bigint[])',[ids]);await db.query('DELETE FROM purchase_orders WHERE id=ANY($1::bigint[])',[ids]);
-      }
-      if(product){await db.query('DELETE FROM inventories WHERE product_id=$1',[product]);await db.query('DELETE FROM products WHERE id=$1',[product]);}
-      if(supplier)await db.query('DELETE FROM suppliers WHERE id=$1',[supplier]);
-    }finally{await db.end();}
+    // Unique isolated fixtures retain their original PO/request/audit evidence.
+    // Never delete history merely to clean up a browser run.
+    await db.end();
   }
 });

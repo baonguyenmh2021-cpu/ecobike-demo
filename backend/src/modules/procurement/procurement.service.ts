@@ -7,6 +7,9 @@ import { CreatePurchaseOrderDto,RecordSupplierSendDto } from './procurement.dto'
 import { PurchaseApprovalRequestsService } from '../approvals/purchase-approval-requests.service';
 import { PurchaseBudgetService } from '../settings/purchase-budget.service';
 import { PurchaseOrderApprovalStateService } from './purchase-order-approval-state.service';
+import { SessionService } from '../auth/session.service';
+import { RBAC_GRAPH_LOCK_KEY } from '../rbac/rbac.service';
+import { normalizeDraftCancellation } from './purchase-draft-policy';
 
 const MAX_MONEY = 999999999999999999n;
 function cents(value: string) { const [whole, fraction = ''] = value.split('.'); return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0')); }
@@ -20,7 +23,7 @@ export function purchaseId(value: string) {
 export class ProcurementService {
   constructor(private readonly db: DatabaseService, private readonly tx: TransactionService,
     private readonly approvals: PurchaseApprovalRequestsService,private readonly budgets:PurchaseBudgetService,
-    private readonly approvalState:PurchaseOrderApprovalStateService) {}
+    private readonly approvalState:PurchaseOrderApprovalStateService, private readonly sessions: SessionService) {}
 
   async options(productQuery: string, supplierQuery: string) {
     const [products, suppliers, setting] = await Promise.all([
@@ -58,6 +61,17 @@ export class ProcurementService {
         'approvalUseCase',a.request_payload->>'approvalUseCase') FROM approval_requests a
         WHERE a.approval_type='PURCHASE_ORDER' AND a.ref_type='purchase_orders' AND a.ref_id=po.id
         ORDER BY a.id DESC LIMIT 1) AS approval,
+      (SELECT json_build_object('kind',CASE WHEN log.after_json->'payload'->>'action'='CANCEL_DRAFT' THEN 'DRAFT' ELSE 'APPROVED' END,
+        'reason',log.after_json->'payload'->>'reason','actorId',log.user_id::text,'recordedAt',log.occurred_at)
+        FROM audit_logs log WHERE po.status='CANCELED' AND log.action='PROCUREMENT_OPERATION' AND log.entity='purchase_orders'
+          AND log.after_json->'payload'->>'action' IN ('CANCEL_DRAFT','CANCEL_APPROVED')
+          AND log.after_json->'payload'->>'id'=po.id::text
+          AND log.after_json->'payload'->>'expectedVersion'=(po.version-1)::text
+          AND log.after_json->'result'->>'id'=po.id::text AND log.after_json->'result'->>'status'='CANCELED'
+          AND log.after_json->'result'->>'version'=po.version::text AND log.user_id IS NOT NULL
+          AND json_typeof(log.after_json->'payload'->'reason')='string'
+          AND char_length(log.after_json->'payload'->>'reason') BETWEEN 5 AND 1000
+        ORDER BY log.id DESC LIMIT 1) AS cancellation,
       (SELECT log.after_json->'result'->'transmission' FROM audit_logs log
         WHERE log.action='PROCUREMENT_OPERATION' AND log.after_json->'payload'->>'action'='RECORD_SUPPLIER_SEND'
           AND log.after_json->'result'->>'id'=po.id::text ORDER BY log.id DESC LIMIT 1) AS transmission
@@ -66,13 +80,14 @@ export class ProcurementService {
     return result.rows[0];
   }
 
-  private async operation(key: string, actor: string, payload: unknown, work: (client: PoolClient) => Promise<unknown>) {
+  private async operation(key: string, actor: string, payload: unknown, work: (client: PoolClient) => Promise<unknown>, authorize?: (client: PoolClient) => Promise<void>) {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) throw new BadRequestException('Cần Idempotency-Key dạng UUID.');
     const operationKey = `UC31:${key.toLowerCase()}`;
     const fingerprint = createHash('sha256').update(JSON.stringify({actor, payload})).digest('hex');
     return this.tx.run(async client => {
       await client.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [operationKey]);
+      if (authorize) await authorize(client);
       const prior = (await client.query<{data: {fingerprint: string; result: unknown}}>(`SELECT after_json AS data FROM audit_logs
         WHERE action='PROCUREMENT_OPERATION' AND after_json->>'operationKey'=$1 ORDER BY id DESC LIMIT 1`, [operationKey])).rows[0];
       if (prior) {
@@ -130,6 +145,42 @@ export class ProcurementService {
         lines: lines.rows.map(line => ({productId: line.product_id, sku: line.sku, name: line.name, quantity: line.quantity_ordered, unitCost: line.unit_cost}))});
       await client.query("UPDATE purchase_orders SET status='SUBMITTED',version=$2 WHERE id=$1", [id, version]);
       return {id, status: 'SUBMITTED', version, total: money(total), ...approval};
+    });
+  }
+
+  async cancelDraft(id: string, expectedVersion: number, reason: string, key: string, actor: string, token: string | null) {
+    purchaseId(id);
+    ({expectedVersion, reason} = normalizeDraftCancellation(expectedVersion, reason));
+    return this.operation(key, actor, {action: 'CANCEL_DRAFT', id, expectedVersion, reason}, async client => {
+      const po = (await client.query<{status: string; version: number; approved_at: Date | null; total_amount: string}>(
+        'SELECT status,version,approved_at,total_amount FROM purchase_orders WHERE id=$1 FOR UPDATE', [id])).rows[0];
+      if (!po) throw new NotFoundException('Không tìm thấy đơn nhập.');
+      if (po.status !== 'DRAFT' || po.version !== expectedVersion || po.approved_at || po.version >= 2147483647) {
+        throw new ConflictException('Đơn không còn là bản nháp hợp lệ hoặc phiên bản đã thay đổi.');
+      }
+      // A draft has no approval/commitment or downstream obligation to release.
+      // Inconsistent legacy references stay blocked; never erase or reverse them.
+      const blocked = await client.query(`SELECT 1 WHERE
+        EXISTS(SELECT 1 FROM approval_requests WHERE ref_type='purchase_orders' AND ref_id=$1)
+        OR EXISTS(SELECT 1 FROM purchase_order_items WHERE purchase_order_id=$1 AND quantity_received<>0)
+        OR EXISTS(SELECT 1 FROM goods_receipts WHERE purchase_order_id=$1)
+        OR EXISTS(SELECT 1 FROM shipments WHERE purchase_order_id=$1)
+        OR EXISTS(SELECT 1 FROM debts WHERE source_type='PURCHASE_ORDER' AND source_id=$1)
+        OR EXISTS(SELECT 1 FROM cash_transactions WHERE source_type='PURCHASE_ORDER' AND source_id=$1)
+        OR EXISTS(SELECT 1 FROM stock_movements WHERE source_type='PURCHASE_ORDER' AND source_id=$1)`, [id]);
+      if (blocked.rowCount) throw new ConflictException('Bản nháp có chứng từ liên quan, cần đối soát trước khi hủy.');
+      // The PO lock may have waited past natural session expiry. Recheck on the
+      // caller's live clock immediately before the write, under held locks.
+      await this.sessions.requirePermissionOnClient(client, token, actor, 'UC31');
+      await client.query("UPDATE purchase_orders SET status='CANCELED',version=version+1 WHERE id=$1", [id]);
+      return {id, status: 'CANCELED', version: po.version + 1, total: po.total_amount};
+    }, async client => {
+      await client.query('SELECT pg_advisory_xact_lock_shared(hashtextextended($1,0))', [RBAC_GRAPH_LOCK_KEY]);
+      await client.query('SELECT id FROM users WHERE id=$1 FOR SHARE', [actor]);
+      await this.sessions.requirePermissionOnClient(client, token, actor, 'UC31');
+      if (!(await client.query("SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' FOR SHARE", [actor])).rowCount) {
+        throw new ConflictException('Nhân viên chưa hợp lệ.');
+      }
     });
   }
 

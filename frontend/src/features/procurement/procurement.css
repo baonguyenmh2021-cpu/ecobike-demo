@@ -1,4 +1,8 @@
 .purchase-order-page .reconciliation-filters { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; }
+.purchase-draft-cancel { margin-top: 24px; padding-top: 16px; border-top: 1px solid #c9d4c8; }
+.purchase-draft-cancel summary { cursor: pointer; font-weight: 600; }
+.purchase-draft-cancel summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.purchase-cancellation-reason { white-space: pre-wrap; overflow-wrap: anywhere; }
 .purchase-order-page .reconciliation-filters input,
 .purchase-order-page .reconciliation-filters select { width: 100%; min-width: 0; max-width: 100%; }
 .purchase-order-page .reconciliation-filters button { grid-column: 2; justify-self: start; padding: 8px 12px; border: 1px solid #c9d4c8; border-radius: 4px; background: #fff; }

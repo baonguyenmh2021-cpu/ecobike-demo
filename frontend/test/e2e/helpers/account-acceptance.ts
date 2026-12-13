@@ -53,7 +53,7 @@ export async function codeFor(pool: Pool, id: string, prefix: string) {
   return code as string;
 }
 
-export async function seedIdentity(pool: Pool, username: string, actor = 'demo_user') {
+export async function seedIdentity(pool: Pool, username: string, actor = 'demo_user', options: {employee?: boolean} = {}) {
   const client = await pool.connect();
   try {
     expect((await client.query('SELECT current_database() AS name')).rows[0].name).toBe(process.env.DB_NAME);
@@ -63,6 +63,7 @@ export async function seedIdentity(pool: Pool, username: string, actor = 'demo_u
     expect(Boolean(id)).toBe(true);
     if (actor === 'demo_user') await client.query(`INSERT INTO customers(user_id,full_name,email,email_verified_at)
       VALUES($1,'Network test customer',$2,now())`, [id, `${username}@example.test`]);
+    if (options.employee) await client.query("INSERT INTO employees(user_id,employee_code,department,status) VALUES($1,$2,'TEST','ACTIVE')", [id, `QA-${username}`]);
     await client.query('COMMIT');
     return String(id);
   } catch (e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }
