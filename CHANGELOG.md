@@ -2,6 +2,8 @@
 
 ## Unreleased — 14 December 2026
 
+- UC04/05 keeps promotion amounts/caps/minimums exact via additive decimal text fields and validates price ranges in integer cents in the browser/controller. Original numeric fields remain compatible; adjacent maximum decimals no longer collapse during range validation. Backend7/7, components208/208 and Chrome5/5 plus post5/5 PASS; no schema change.
+
 - UC31 adds unused-DRAFT cancellation and exact-price supplier/line editing, preserving immutable source evidence with live authority, version, retry, rollback and concurrency gates. No stock/budget/financial effect from retiring or editing a draft.
 - Account acceptance adds own-user block expiry, verification/recovery cooldown/send cap, six controlled503 forms and remaining real committed-response-loss cases. Real mailbox delivery and full UC acceptance remain separate.
 - UC02 explains uncertain logout/5xx/CSRF failure, permits explicit retry, preserves saved POS drafts and ignores detached/old-session callbacks. Full backend572/572 and frontend components200/200 PASS; production Chrome16/16 PASS. A separate post-integration worker-native failure remains explicitly recorded with its focused recheck.
