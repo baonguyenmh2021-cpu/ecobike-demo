@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { getSession, logout, type AuthSession } from '../auth/auth.api';
 import { buildLoginPath } from '../auth/redirect-utils';
 import { useOptionalSession } from '../auth/session-context';
+import { hasCandidateStaffPermissions } from '../management/management-navigation';
 import StoreHeader from '../products/StoreHeader';
 import { ApiRequestError } from '../../services/http-client';
 import '../products/products.css';
@@ -53,6 +54,15 @@ function SecurityIcon() {
   );
 }
 
+function WorkspaceIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="14" rx="2" />
+      <path d="M8 21h8M12 18v3" />
+    </svg>
+  );
+}
+
 function initialsFrom(displayName: string | undefined, username: string): string {
   const source = (displayName ?? username).trim();
   const parts = source.split(/\s+/).filter(Boolean);
@@ -69,6 +79,8 @@ interface CustomerAccountLayoutProps {
   displayName?: string;
   requireFull?: boolean;
   requiredPermission?: string;
+  hasManagementAccess?: boolean;
+  isStaffOnly?: boolean;
   children: (session: AuthSession) => ReactNode;
 }
 
@@ -79,6 +91,8 @@ export default function CustomerAccountLayout({
   displayName,
   requireFull = false,
   requiredPermission,
+  hasManagementAccess,
+  isStaffOnly = false,
   children,
 }: CustomerAccountLayoutProps) {
   const navigate = useNavigate();
@@ -166,6 +180,10 @@ export default function CustomerAccountLayout({
 
   const isFull = session?.sessionScope === 'FULL';
   const hasPermission = !requiredPermission || Boolean(session?.permissions.includes(requiredPermission));
+  const showWorkspaceLink =
+    isFull &&
+    Boolean(session) &&
+    (hasManagementAccess ?? hasCandidateStaffPermissions(session));
 
   return (
     <div className="store-page">
@@ -230,7 +248,11 @@ export default function CustomerAccountLayout({
                   <strong>{displayName || session.user.username}</strong>
                   <small>@{session.user.username}</small>
                   <small>
-                    {isFull ? 'Tài khoản đang hoạt động' : 'Cần đổi mật khẩu tạm'}
+                    {!isFull
+                      ? 'Cần đổi mật khẩu tạm'
+                      : isStaffOnly
+                        ? 'Tài khoản nhân viên'
+                        : 'Tài khoản đang hoạt động'}
                   </small>
                 </div>
               </div>
@@ -246,6 +268,18 @@ export default function CustomerAccountLayout({
                   <HomeIcon />
                   <span>Tổng quan</span>
                 </NavLink>
+
+                {showWorkspaceLink && (
+                  <NavLink
+                    to="/management"
+                    className={({ isActive }) =>
+                      isActive ? 'customer-nav-link active' : 'customer-nav-link'
+                    }
+                  >
+                    <WorkspaceIcon />
+                    <span>Khu vực làm việc</span>
+                  </NavLink>
+                )}
 
                 {isFull && session.permissions.includes('UC09') && (
                   <NavLink
@@ -299,7 +333,7 @@ export default function CustomerAccountLayout({
               <div className="customer-signout-box">
                 <div className="customer-signout-bar">
                   <p className="customer-signout-note">
-                    Đăng xuất thu hồi toàn bộ phiên đang mở trên trình duyệt này và thiết bị khác.
+                    Bạn sẽ đăng xuất khỏi trình duyệt này và tất cả thiết bị khác.
                   </p>
                   {!confirmSignOut && (
                     <button

@@ -12,7 +12,10 @@ import VerifyAccountPage from '../features/auth/VerifyAccountPage';
 import ForgotPasswordPage from '../features/auth/ForgotPasswordPage';
 import ResetPasswordPage from '../features/auth/ResetPasswordPage';
 import ProfilePage from '../features/customers/ProfilePage';
+import StoreNotFoundPage from '../features/health/StoreNotFoundPage';
 import ManagementLayout from '../features/management/ManagementLayout';
+import ManagementNotFoundPage from '../features/management/ManagementNotFoundPage';
+import ManagementWorkspacePage from '../features/management/ManagementWorkspacePage';
 import StaffCustomersPage from '../features/customers/StaffCustomersPage';
 import StaffCustomerDetailPage from '../features/customers/StaffCustomerDetailPage';
 import CartPage from '../features/cart/CartPage';
@@ -126,6 +129,7 @@ export default function AppRouter() {
       <Route path="/warranty/lookup" element={<Suspense fallback={<main className="store-main"><p role="status">Đang tải…</p></main>}><WarrantyLookupPage /></Suspense>} />
       <Route path="/warranty/request" element={<Suspense fallback={<main className="store-main"><p role="status">Đang tải…</p></main>}><CustomerWarrantyRequestPage /></Suspense>} />
       <Route path="/management" element={<ManagementLayout />}>
+        <Route index element={<ManagementWorkspacePage />} />
         <Route path="customers" element={<StaffCustomersPage />} />
         <Route path="customers/:id" element={<StaffCustomerDetailPage />} />
         <Route path="feedback" element={<StaffFeedbackPage />} />
@@ -207,7 +211,9 @@ export default function AppRouter() {
         <Route path="repairs" element={<DraftScreen><StaffRepairsPage /></DraftScreen>} />
         <Route path="repairs/:id" element={<DraftScreen><StaffRepairDetailPage /></DraftScreen>} />
         <Route path="accounting/invoices/:id" element={<InvoiceDetailPage accounting />} />
+        <Route path="*" element={<ManagementNotFoundPage />} />
       </Route>
+      <Route path="*" element={<StoreNotFoundPage />} />
     </Routes>
     </SessionProvider>
   </BrowserRouter>;

@@ -1,9 +1,24 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiRequestError } from '../../services/http-client';
-import { login } from './auth.api';
+import {
+  EMPTY_STAFF_CAPABILITIES,
+  fetchStaffCapabilities,
+  hasCandidateStaffPermissions,
+  hasCustomerPortalPermissions,
+  resolvePostLoginDestination,
+} from '../management/management-navigation';
+import { getSession, login, type AuthSession } from './auth.api';
 import { resolvePostLoginPath, sanitizeInternalRedirect } from './redirect-utils';
 import { useOptionalSession } from './session-context';
+
+function needsCapabilitiesLookup(session: AuthSession, redirectTarget: string | null): boolean {
+  if (session.sessionScope !== 'FULL') return false;
+  if (redirectTarget?.startsWith('/management')) return true;
+  if (hasCandidateStaffPermissions(session)) return true;
+  // Probe minimal role accounts (e.g. Owner/Accountant without UC20..64 grants) so their /access workflows resolve.
+  return !hasCustomerPortalPermissions(session);
+}
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -16,6 +31,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const submittingRef = useRef(false);
+  const redirectedRef = useRef(false);
 
   const rawRedirect =
     searchParams.get('redirect') ??
@@ -28,11 +44,49 @@ export default function LoginPage() {
   const sessionError = sessionCtx?.error ?? '';
 
   useEffect(() => {
-    if (sessionStatus !== 'authenticated' || !activeSession) return;
-    navigate(resolvePostLoginPath(activeSession.sessionScope, redirectTarget), {
-      replace: true,
-    });
-  }, [sessionStatus, activeSession, redirectTarget, navigate]);
+    if (
+      submittingRef.current ||
+      redirectedRef.current ||
+      sessionStatus !== 'authenticated' ||
+      !activeSession
+    ) {
+      return;
+    }
+    let active = true;
+
+    async function redirectAuthenticated(session: AuthSession) {
+      if (session.sessionScope === 'PASSWORD_CHANGE_ONLY') {
+        redirectedRef.current = true;
+        navigate('/change-password', { replace: true });
+        return;
+      }
+      if (!needsCapabilitiesLookup(session, redirectTarget)) {
+        redirectedRef.current = true;
+        navigate(resolvePostLoginDestination(session, EMPTY_STAFF_CAPABILITIES, redirectTarget), {
+          replace: true,
+        });
+        return;
+      }
+      try {
+        const caps = await fetchStaffCapabilities(session);
+        if (!active) return;
+        redirectedRef.current = true;
+        navigate(resolvePostLoginDestination(session, caps, redirectTarget), { replace: true });
+      } catch (cause) {
+        if (!active) return;
+        if (sessionCtx?.handleAuthError(cause)) return;
+        redirectedRef.current = true;
+        navigate(resolvePostLoginDestination(session, EMPTY_STAFF_CAPABILITIES, redirectTarget), {
+          replace: true,
+        });
+      }
+    }
+
+    void redirectAuthenticated(activeSession);
+    return () => {
+      active = false;
+    };
+  }, [sessionStatus, activeSession, redirectTarget, navigate, sessionCtx]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,16 +96,32 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const result = await login(identifier, password);
-      if (sessionCtx) {
-        const refreshed = await sessionCtx.refreshSession({ force: true });
-        if (refreshed.status === 'authenticated' && refreshed.session) {
-          navigate(
-            resolvePostLoginPath(refreshed.session.sessionScope, redirectTarget),
-            { replace: true },
-          );
+      const resolvedSession = sessionCtx
+        ? await sessionCtx.refreshSession({ force: true })
+        : null;
+      const liveSession =
+        resolvedSession?.status === 'authenticated' && resolvedSession.session
+          ? resolvedSession.session
+          : result.sessionScope === 'FULL'
+            ? await getSession().catch(() => null)
+            : null;
+
+      if (liveSession) {
+        if (liveSession.sessionScope === 'PASSWORD_CHANGE_ONLY') {
+          redirectedRef.current = true;
+          navigate('/change-password', { replace: true });
           return;
         }
+        const caps = needsCapabilitiesLookup(liveSession, redirectTarget)
+          ? await fetchStaffCapabilities(liveSession).catch(() => EMPTY_STAFF_CAPABILITIES)
+          : EMPTY_STAFF_CAPABILITIES;
+        redirectedRef.current = true;
+        navigate(resolvePostLoginDestination(liveSession, caps, redirectTarget), {
+          replace: true,
+        });
+        return;
       }
+      redirectedRef.current = true;
       navigate(resolvePostLoginPath(result.sessionScope, redirectTarget), {
         replace: true,
       });

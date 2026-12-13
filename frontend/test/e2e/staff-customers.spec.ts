@@ -19,21 +19,38 @@ test('UC24 staff table, guest creation and audited edit use live PostgreSQL', as
   const guestName = `Guest ${randomUUID().replaceAll('-', '').slice(0, 8)}`;
   let staffId: string | undefined;
   const errors: string[] = [];
+  let expectingLoginProbe = false;
+  let loginProbeCount = 0;
   page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return;
+    if (expectingLoginProbe && message.location().url.endsWith('/api/auth/me') &&
+      message.text().includes('status of 401')) return;
+    errors.push(message.text());
+  });
+  page.on('requestfailed', (r) => errors.push(r.url()));
+  page.on('response', (r) => {
+    if (expectingLoginProbe && r.status() === 401 && r.request().method() === 'GET' &&
+      r.url().endsWith('/api/auth/me')) { loginProbeCount++; return; }
+    if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
+  });
   try {
+    expect((await pool.query('SELECT current_database() AS name')).rows[0].name).toBe(dbName);
     const staff = await pool.query<{ id: string }>(`INSERT INTO users(username,email,role_id,status,
       password_hash,verified_at,email_verified_at)
       SELECT $1,$2,r.id,'ACTIVE',u.password_hash,now(),now()
       FROM users u CROSS JOIN roles r WHERE u.username='demo_user'
       AND r.code='SALES_STAFF' RETURNING id`, [username, `${username}@example.test`]);
     expect(staff.rowCount).toBe(1); staffId = staff.rows[0].id;
-    await page.goto('/login');
+    expectingLoginProbe = true;
+    try { await page.goto('/login', { waitUntil: 'networkidle' }); }
+    finally { expectingLoginProbe = false; }
+    expect(loginProbeCount).toBe(1);
     await page.getByLabel('Tên tài khoản hoặc email').fill(username);
     await page.getByLabel('Mật khẩu', { exact: true }).fill('Demo@1234');
     await page.getByRole('button', { name: 'Đăng nhập' }).click();
-    await expect(page).toHaveURL(/\/account$/);
-    await page.getByRole('link', { name: 'Khách hàng tại quầy' }).click();
+    await expect(page).toHaveURL(/\/management$/);
+    await page.getByRole('link', { name: 'Khách hàng', exact: true }).click();
     await expect(page).toHaveURL(/\/management\/customers$/);
     await expect(page.getByRole('heading', { name: 'Danh sách khách hàng' })).toBeVisible();
     await expect(page.locator('.management-table tbody tr').first()).toBeVisible();

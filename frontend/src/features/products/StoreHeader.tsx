@@ -4,6 +4,7 @@ import { ApiRequestError } from '../../services/http-client';
 import { getSession, type AuthSession } from '../auth/auth.api';
 import { buildLoginPath } from '../auth/redirect-utils';
 import { useOptionalSession, type SessionState } from '../auth/session-context';
+import { hasCandidateStaffPermissions } from '../management/management-navigation';
 
 function AccountIcon() {
   return (
@@ -90,6 +91,8 @@ export default function StoreHeader() {
     status === 'authenticated' &&
     session?.sessionScope === 'FULL' &&
     session.permissions.includes('UC16');
+  const canOpenWorkspace =
+    status === 'authenticated' && hasCandidateStaffPermissions(session);
   const ordersHref = canViewOrders ? '/account/orders' : '/track-order';
   const loginHref = buildLoginPath(location.pathname, location.search);
 
@@ -123,6 +126,15 @@ export default function StoreHeader() {
         >
           Bảo hành
         </NavLink>
+
+        {canOpenWorkspace && (
+          <NavLink
+            to="/management"
+            className={({ isActive }) => (isActive ? 'store-nav-link is-active' : 'store-nav-link')}
+          >
+            Khu vực làm việc
+          </NavLink>
+        )}
 
         {status === 'checking' && (
           <span
