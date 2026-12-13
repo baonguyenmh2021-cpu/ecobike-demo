@@ -9,6 +9,7 @@ const widths = [390, 768, 1024, 1440, 1920];
 async function guard(page: Page) {
   expect(process.env.DB_NAME ?? '').toMatch(/^ecobike_test_codex_[a-z0-9_]+$/);
   expect(['localhost', '127.0.0.1']).toContain(process.env.DB_HOST);
+  for (const key of ['INVENTORY_ALERT_WORKER_ENABLED','PRICING_WORKER_ENABLED','HOLD_SWEEP_ENABLED','NOTIFICATION_WORKER_ENABLED']) expect(process.env[key]).toBe('false');
   expect((await (await page.request.get('/api/health/database')).json()).database.database).toBe(process.env.DB_NAME);
 }
 
@@ -50,10 +51,31 @@ test('UC21 -> UC56 -> UC21 POS draft persists across logout, Owner approves exce
     if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
   });
 
+  let originalPolicy: { maxAmount: string; maxPercent: string } | undefined;
+  async function configurePolicy(maxAmount: string, maxPercent: string, reason: string) {
+    expect((await db.query('SELECT current_database() AS name')).rows[0].name).toBe(process.env.DB_NAME);
+    await login(page, 'owner');
+    const session = await (await page.request.get('/api/auth/me')).json();
+    const current = await (await page.request.get('/api/discount-exceptions/policy')).json();
+    if (!originalPolicy) originalPolicy = { maxAmount: current.maxAmount, maxPercent: current.maxPercent };
+    expect((await page.request.put('/api/discount-exceptions/policy', {
+      headers: { 'X-CSRF-Token': session.csrfToken, 'Idempotency-Key': randomUUID() },
+      data: { maxAmount, maxPercent, expectedMaxAmount: current.maxAmount, expectedMaxPercent: current.maxPercent, reason },
+    })).status()).toBe(200);
+  }
   try {
+    // The test must establish the excess-discount condition explicitly; retained
+    // test configuration is not necessarily the original seed threshold.
+    await configurePolicy('300000.00', '10.00', 'Browser acceptance configures explicit excess-discount threshold');
     const sku = `E2EPOS_${randomUUID().replaceAll('-', '').slice(0, 6).toUpperCase()}`;
-    const prod = (
-      await db.query(
+    const frame = `E2EFRM-${randomUUID().slice(0, 6).toUpperCase()}`;
+    let prod!: { id: string };
+    const fixture = await db.connect();
+    try {
+    expect((await fixture.query('SELECT current_database() AS name')).rows[0].name).toBe(process.env.DB_NAME);
+    await fixture.query('BEGIN');
+    prod = (
+      await fixture.query(
         `INSERT INTO products(sku,name,product_kind,category_id,brand_id,vehicle_type_id,
            list_price,cost_price_reference,warranty_months,battery_warranty_months,
            warranty_policy_version,status,description,color)
@@ -64,15 +86,19 @@ test('UC21 -> UC56 -> UC21 POS draft persists across logout, Owner approves exce
         [sku],
       )
     ).rows[0];
-    await db.query(
-      'INSERT INTO inventories(product_id,quantity_on_hand,reserved_quantity,quarantine_quantity,min_quantity) VALUES ($1,2,0,0,1)',
+    await fixture.query(
+      'INSERT INTO inventories(product_id,quantity_on_hand,reserved_quantity,quarantine_quantity,min_quantity) VALUES ($1,1,0,0,1)',
       [prod.id],
     );
-    const frame = `E2EFRM-${randomUUID().slice(0, 6).toUpperCase()}`;
-    await db.query(
-      "INSERT INTO vehicle_units(product_id,frame_number,status,actual_cost) VALUES ($1,$2,'AVAILABLE',7000000)",
+    const unit = (await fixture.query(
+      "INSERT INTO vehicle_units(product_id,frame_number,status,actual_cost) VALUES ($1,$2,'AVAILABLE',7000000) RETURNING id",
       [prod.id, frame],
-    );
+    )).rows[0];
+    await fixture.query(`INSERT INTO stock_movements(product_id,vehicle_unit_id,movement_type,signed_qty,unit_cost,source_type,source_id,operation_key,actor_id)
+      VALUES($1,$2,'OPENING',1,7000000,'BROWSER_POS_FIXTURE',$1,$3,(SELECT id FROM users WHERE username='demo_warehouse'))`,
+      [prod.id, unit.id, `browser-pos-opening:${randomUUID()}`]);
+    await fixture.query('COMMIT');
+    } catch (e) { await fixture.query('ROLLBACK'); throw e; } finally { fixture.release(); }
 
     // 1. SALES_STAFF creates POS draft with manual excess discount & submits UC56 request
     await login(page, 'sales');
@@ -125,7 +151,9 @@ test('UC21 -> UC56 -> UC21 POS draft persists across logout, Owner approves exce
     await expect(page.locator('.pos-success-box').getByRole('link', { name: /Xem chứng từ INV/ })).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
-    await db.end();
+    try {
+      if (originalPolicy) await configurePolicy(originalPolicy.maxAmount, originalPolicy.maxPercent, 'Browser acceptance restores original excess-discount policy');
+    } finally { await db.end(); }
   }
 });
 
@@ -135,6 +163,6 @@ test('UC21 and UC56 reject unauthorized roles cleanly', async ({ page }) => {
   expect((await page.request.get('/api/discount-exceptions')).status()).toBe(403);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/management/pos');
-  await expect(page.getByRole('alert')).toContainText('không có quyền');
+  await expect(page.getByRole('alert').getByRole('heading', { name: 'Không có quyền truy cập trang này', exact: true })).toBeVisible();
   await auditAccessibility(page, 1280);
 });

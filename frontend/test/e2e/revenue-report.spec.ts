@@ -27,5 +27,5 @@ test('UC52 invalid period, empty scope and warehouse denial are real API states'
  await guard(page);expect((await page.request.get('/api/reports/revenue')).status()).toBe(401);await login(page);
  await page.goto('/management/revenue-report?from=2026-02-30&to=2026-12-01');await expect(page.getByRole('alert')).toBeVisible();await auditAccessibility(page,1440);
  await page.getByLabel('Từ ngày').fill('2100-01-01');await page.getByLabel('Đến ngày (không gồm)').fill('2100-02-01');await page.getByRole('button',{name:'Xem doanh thu'}).click();await expect(page.getByText('Không có sự kiện phù hợp trong kỳ.')).toBeVisible();await auditAccessibility(page,1440);
- await login(page,'warehouse');await page.goto('/management/revenue-report');await expect(page.getByRole('alert')).toContainText('Bạn không có quyền');await expect(page.getByRole('table')).toHaveCount(0);await auditAccessibility(page,1440);
+ await login(page,'warehouse');expect((await page.request.get('/api/reports/revenue')).status()).toBe(403);await page.goto('/management/revenue-report');await expect(page.getByRole('alert').getByRole('heading',{name:'Không có quyền truy cập trang này',exact:true})).toBeVisible();await expect(page.getByRole('table')).toHaveCount(0);await auditAccessibility(page,1440);
 });

@@ -39,7 +39,15 @@ test('UC40/41 accountant pays a supplier and linked cash is posted once', async 
     expect(errors).toEqual([]);
     await page.getByRole('link',{name:'Sổ thu chi',exact:true}).click();
     await expect(page.getByRole('heading',{name:'Sổ thu chi',exact:true})).toBeVisible();
-    const source=(await db.query('SELECT id FROM debt_payments WHERE debt_id=$1',[debt])).rows[0].id;
+    const payment=(await db.query(`SELECT p.id,
+      to_char(c.txn_date AT TIME ZONE 'Asia/Ho_Chi_Minh','YYYY-MM-DD') AS day,
+      to_char((c.txn_date AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+1,'YYYY-MM-DD') AS next
+      FROM debt_payments p JOIN cash_transactions c ON c.id=p.cash_transaction_id WHERE p.debt_id=$1`,[debt])).rows[0];
+    const source=payment.id;
+    // Other retained fixtures may have future dates. Select the actual posted
+    // day before asserting this new source, rather than assuming page one.
+    await page.getByLabel('Từ ngày',{exact:true}).fill(payment.day);
+    await page.getByLabel('Đến ngày (không gồm)',{exact:true}).fill(payment.next);
     const cashRow=page.getByRole('row').filter({hasText:`DEBT_PAYMENT #${source}`});
     await expect(cashRow).toHaveCount(1);
     await expect(cashRow.getByRole('cell',{name:'Chi',exact:true})).toBeVisible();

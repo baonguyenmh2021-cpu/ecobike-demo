@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createRequire } from 'node:module';
 import { Pool } from 'pg';
+import { randomUUID } from 'node:crypto';
 import { auditAccessibility } from './helpers/accessibility';
 
 const { revenueFixture } = createRequire(import.meta.url)(
@@ -163,10 +164,31 @@ test('UC41 ExpensesPage workflow, monthly closure, OPEN-month adjustment, UC44/U
   }
 });
 
-test('Storefront renders crisp real local WebP product images with zero 404 or console errors across desktop & mobile', async ({
+test('Storefront loads explicit local WebP catalogue fixtures with zero 404 or console errors across desktop & mobile', async ({
   page,
 }) => {
-  await guard(page);
+  const database = await guard(page);
+  const db = new Pool({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT ?? 5432), database,
+    user: process.env.DB_USER, password: process.env.DB_PASSWORD });
+  try {
+  const client = await db.connect();
+  try {
+    expect((await client.query('SELECT current_database() AS name')).rows[0].name).toBe(database);
+    await client.query('BEGIN');
+    // Retained business fixtures need not have photos. Publish two test-only
+    // rows using actual existing assets; preserve every other image/history row.
+    for (const [name, image] of [['QA Mountain bicycle', 'mountain-bike.webp'], ['QA Kids bicycle', 'kids-bike.webp']]) {
+      const sku = `QA_MEDIA_${randomUUID().replaceAll('-', '').slice(0, 12)}`;
+      const product = (await client.query(`INSERT INTO products(sku,name,product_kind,category_id,vehicle_type_id,list_price,status)
+        SELECT $1,$2,'VEHICLE',p.category_id,p.vehicle_type_id,1000,'ACTIVE'
+        FROM products p WHERE p.product_kind='VEHICLE' AND p.status='ACTIVE' ORDER BY p.id LIMIT 1
+        RETURNING id`, [sku, name])).rows[0]?.id;
+      expect(Boolean(product)).toBe(true);
+      await client.query(`INSERT INTO product_images(product_id,image_url,storage_key,alt_text,is_primary)
+        VALUES($1,$2,$3,$4,true)`, [product, `/assets/images/${image}`, `qa-media:${randomUUID()}`, name]);
+    }
+    await client.query('COMMIT');
+  } catch (e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   page.on('console', (msg) => {
@@ -214,4 +236,5 @@ test('Storefront renders crisp real local WebP product images with zero 404 or c
   await page.screenshot({ path: 'test-results/storefront-products-390.png', fullPage: true });
 
   expect(errors).toEqual([]);
+  } finally { await db.end(); }
 });

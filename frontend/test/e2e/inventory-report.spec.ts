@@ -87,7 +87,8 @@ test('UC53 empty, invalid period recovery and public/warehouse privacy use real 
   await expect(page.getByRole('heading',{name:'Tồn hiện tại & biến động trong kỳ'})).toBeVisible();
   await page.request.post('/api/auth/logout',{headers:{'x-csrf-token':(await(await page.request.get('/api/auth/me')).json()).csrfToken}});
   await login(page,'warehouse');await page.goto('/management/inventory-report?'+period);
-  await expect(page.getByRole('alert')).toContainText('Bạn không có quyền');
+  expect((await page.request.get('/api/reports/inventory?'+period)).status()).toBe(403);
+  await expect(page.getByRole('alert').getByRole('heading',{name:'Không có quyền truy cập trang này',exact:true})).toBeVisible();
   await expect(page.getByRole('link',{name:'Báo cáo tồn kho',exact:true})).toHaveCount(0);
   await expect(page.getByRole('table')).toHaveCount(0);await auditAccessibility(page,1440);
 });

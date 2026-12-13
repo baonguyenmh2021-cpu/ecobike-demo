@@ -23,6 +23,12 @@ test('UC44 real Accountant finance keeps COGS/sources/current balance and unknow
 test('UC44 actual empty/invalid period and Manager denial never expose costs',async({page})=>{
  await guard(page);expect((await page.request.get('/api/reports/finance')).status()).toBe(401);await login(page);
  await page.goto('/management/finance-report?from=2026-02-30&to=2026-12-01');await expect(page.getByRole('alert')).toBeVisible();await auditAccessibility(page,1440);
- await page.getByLabel('Từ ngày').fill('2100-01-01');await page.getByLabel('Đến ngày (không gồm)').fill('2100-02-01');await page.getByRole('button',{name:'Xem tài chính'}).click();await expect(page.getByText('Không có sự kiện giá vốn trong trang này.')).toBeVisible();await expect(page.getByText(/CURRENT_BALANCE/)).toBeVisible();await auditAccessibility(page,1440);
- await login(page,'manager');await page.goto('/management/finance-report');await expect(page.getByRole('alert')).toContainText('Bạn không có quyền');await expect(page.getByRole('table')).toHaveCount(0);await expect(page.getByRole('link',{name:'Tài chính nội bộ',exact:true})).toHaveCount(0);await auditAccessibility(page,1440);
+ await page.getByLabel('Từ ngày').fill('2100-01-01');await page.getByLabel('Đến ngày (không gồm)').fill('2100-02-01');
+ const [empty] = await Promise.all([
+  page.waitForResponse(r=>{const url=new URL(r.url());return r.request().method()==='GET'&&url.pathname==='/api/reports/finance'&&url.searchParams.get('from')==='2100-01-01'&&url.searchParams.get('to')==='2100-02-01';}),
+  page.getByRole('button',{name:'Xem tài chính'}).click(),
+ ]);
+ expect(empty.status()).toBe(200);
+ await expect(page.getByText('Không có sự kiện giá vốn trong trang này.')).toBeVisible();await expect(page.getByText(/CURRENT_BALANCE/)).toBeVisible();await auditAccessibility(page,1440);
+ await login(page,'manager');expect((await page.request.get('/api/reports/finance')).status()).toBe(403);await page.goto('/management/finance-report');await expect(page.getByRole('alert').getByRole('heading',{name:'Không có quyền truy cập trang này',exact:true})).toBeVisible();await expect(page.getByRole('table')).toHaveCount(0);await expect(page.getByRole('link',{name:'Tài chính nội bộ',exact:true})).toHaveCount(0);await auditAccessibility(page,1440);
 });
