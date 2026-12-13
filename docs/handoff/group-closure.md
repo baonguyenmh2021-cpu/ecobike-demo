@@ -11,6 +11,8 @@ User authorized continuous implementation/testing/integration of groups 1-4 on 1
 
 ## Actual evidence in this execution
 
+- Latest Group2 catalogue sourceedbc837: exact promotion projection/display and adjacent-decimal price-filter validation; backend7/7, components208/208, Chrome5/5 + post5/5. Latest Group3 supplier sourceddb21a8: frozen unknown-write retry and detached callback safety; backend7/7, components216/216, Chrome4/4. Both retain live API/isolated PostgreSQL, five-width Axe/overflow and observed390/1440 evidence; full UC/workflow/media gates remain open.
+
 - Latest integrated slices: POS exit source dbab5a8 and logout recovery 0d0249a. Full serial backend106 files572/572 PASS (zero skipped/failed), frontend32 files200/200 PASS, root build/strict types PASS; production Chrome16/16 initial PASS. Post-integration15/16 plus a Windows worker-native exit before the remaining test started is separately tracked, never called a clean16/16. See fullstack-regression-20261214.md and latest handoff for the focused recheck. All four groups still require the open scope below.
 
 - Group 1: source 5a21303; combined account Chrome 12/12 plus post-integration new cases 4/4; targeted components 20/20, types/build. Verification/recovery expired/exhausted/consumed codes, duplicate identity, lockout boundary, committed response loss and session revocation have explicit UI/DB checks. See account acceptance matrix and recovery documentation. This is not full IAM/production acceptance.
