@@ -9,6 +9,16 @@ import { ApiRequestError } from '../../services/http-client';
 import '../products/products.css';
 import './customer-portal.css';
 
+function signOutFailureMessage(cause:unknown){
+  if(cause instanceof TypeError||cause instanceof Error&&['AbortError','TimeoutError'].includes(cause.name))
+    return 'Chưa nhận được kết quả đăng xuất. Phiên có thể đã được thu hồi. Bạn có thể thử lại để dọn trạng thái đăng nhập; nháp đã lưu vẫn được giữ.';
+  if(cause instanceof ApiRequestError&&cause.status>=500)
+    return `${cause.message} Chưa xác nhận được kết quả đăng xuất. Thử lại hoặc tải lại trang để kiểm tra phiên.`;
+  if(cause instanceof ApiRequestError&&cause.status===403)
+    return `${cause.message} Tải lại trang để cập nhật phiên trước khi thử đăng xuất lại.`;
+  return cause instanceof Error?cause.message:'Không thể đăng xuất.';
+}
+
 function HomeIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -111,6 +121,8 @@ export default function CustomerAccountLayout({
   const [signOutError, setSignOutError] = useState('');
   const signOutRef = useRef(false);
   const exitingRef = useRef(false);
+  const mountedRef=useRef(true),currentBindingRef=useRef<string|null>(null);
+  useEffect(()=>{mountedRef.current=true;return()=>{mountedRef.current=false;};},[]);
 
   useEffect(() => {
     if (sessionCtx) return;
@@ -141,6 +153,12 @@ export default function CustomerAccountLayout({
   const status = sessionCtx ? sessionCtx.status : fallbackStatus;
   const session = sessionCtx ? sessionCtx.session : fallbackSession;
   const sessionError = sessionCtx ? sessionCtx.error : fallbackError;
+  const binding=session?`${session.user.id}:${session.csrfToken}`:null;
+  currentBindingRef.current=binding;
+  useEffect(()=>{
+    if(!binding)return;
+    signOutRef.current=false;exitingRef.current=false;setSignOutBusy(false);setSignOutError('');setConfirmSignOut(false);
+  },[binding]);
 
   useEffect(() => {
     if (!sessionCtx || exitingRef.current) return;
@@ -154,18 +172,21 @@ export default function CustomerAccountLayout({
     signOutRef.current = true;
     setSignOutBusy(true);
     setSignOutError('');
+    const startedBinding=currentBindingRef.current;
     try {
       await logout(session.csrfToken);
+      if(!mountedRef.current||currentBindingRef.current!==startedBinding)return;
       exitingRef.current = true;
       sessionCtx?.markUnauthenticated();
       const staffExit=session.sessionScope!=='FULL'||isStaffOnly||hasManagementAccess===true||hasCandidateStaffPermissions(session);
       navigate(staffExit?'/login':'/', { replace: true });
     } catch (cause) {
+      if(!mountedRef.current||currentBindingRef.current!==startedBinding)return;
       if (sessionCtx?.handleAuthError(cause)) {
         navigate('/login', { replace: true });
         return;
       }
-      setSignOutError(cause instanceof Error ? cause.message : 'Không thể đăng xuất.');
+      setSignOutError(signOutFailureMessage(cause));
       signOutRef.current = false;
       setSignOutBusy(false);
     }
