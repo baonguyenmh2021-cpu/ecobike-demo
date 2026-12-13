@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { createMemoryRouter, createRoutesFromElements, RouterProvider, MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import PosPage from '../../src/features/orders/PosPage';
 import DiscountExceptionDetailPage from '../../src/features/approvals/DiscountExceptionDetailPage';
 import {
@@ -159,13 +159,11 @@ it('UC21 PosPage blocks unapproved excess discount, sends UC56 exception preserv
     return <Outlet context={salesSession} />;
   }
   render(
-    <MemoryRouter initialEntries={['/management/pos']}>
-      <Routes>
+    <RouterProvider router={createMemoryRouter(createRoutesFromElements(
         <Route element={<Shell />}>
           <Route path="/management/pos" element={<PosPage />} />
         </Route>
-      </Routes>
-    </MemoryRouter>,
+    ),{initialEntries:['/management/pos']})}/>,
   );
 
   const openBtn = await screen.findByRole('button', { name: 'Mở nháp #20' });

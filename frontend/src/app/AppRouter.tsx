@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, Route, Routes } from 'react-router-dom';
 import {lazy,Suspense,type ReactNode} from 'react';
 import SystemCheckPage from '../features/health/SystemCheckPage';
 import LoginPage from '../features/auth/LoginPage';
@@ -103,8 +103,8 @@ const ProfitReportPage=lazy(()=>import('../features/reporting/ProfitReportPage')
 const ExpensesPage=lazy(()=>import('../features/expenses/ExpensesPage'));
 function DraftScreen({children}:{children:ReactNode}){return <Suspense fallback={<main className="management-main"><p role="status">Đang tải giao diện quản lý…</p></main>}>{children}</Suspense>}
 
-export default function AppRouter() {
-  return <BrowserRouter>
+function ApplicationRoutes() {
+  return <>
     <SessionProvider>
     <Routes>
       <Route path="/" element={<StoreHomePage />} />
@@ -218,5 +218,10 @@ export default function AppRouter() {
       <Route path="*" element={<StoreNotFoundPage />} />
     </Routes>
     </SessionProvider>
-  </BrowserRouter>;
+  </>;
 }
+
+// Keep the existing route tree/layouts; a data router supplies the native SPA
+// navigation blocker used by the POS unsaved-draft guard (including history).
+const router = createBrowserRouter([{path:'*',element:<ApplicationRoutes/>,errorElement:<main className="management-main"><h1>Không thể mở trang</h1><p>Vui lòng tải lại trang để thử lại.</p><button onClick={()=>window.location.reload()}>Tải lại trang</button></main>}]);
+export default function AppRouter(){return <RouterProvider router={router}/>;}

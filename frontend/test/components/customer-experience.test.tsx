@@ -263,6 +263,7 @@ describe('Customer experience, session context and redirect safety', () => {
         <SessionProvider>
           <Routes>
             <Route path="/account" element={<AccountPage />} />
+            <Route path="/" element={<LocationEcho />} />
             <Route path="/login" element={<LocationEcho />} />
           </Routes>
         </SessionProvider>
@@ -286,7 +287,7 @@ describe('Customer experience, session context and redirect safety', () => {
     await u.click(screen.getByRole('button', { name: 'Xác nhận đăng xuất toàn bộ thiết bị' }));
     await waitFor(() => {
       expect(vi.mocked(logout)).toHaveBeenCalledWith('csrf-token-1');
-      expect(screen.getByTestId('location-echo').textContent).toBe('/login');
+      expect(screen.getByTestId('location-echo').textContent).toBe('/');
     });
   });
 

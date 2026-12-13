@@ -280,7 +280,7 @@ test('Customer session navigation, hint-free HttpOnly recovery, F5 reload, redir
 
     await page.getByRole('button', { name: 'Đăng xuất trên tất cả thiết bị' }).click();
     await page.getByRole('button', { name: 'Xác nhận đăng xuất toàn bộ thiết bị' }).click();
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(new URL('/',page.url()).href);
     // Sibling tab automatically reflects logout without showing old order detail
     await expect(secondTab).toHaveURL(/\/login/);
     await expect(secondTab.getByRole('heading', { name: 'Thông tin đơn hàng' })).toHaveCount(0);

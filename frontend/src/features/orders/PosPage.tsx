@@ -20,6 +20,7 @@ import {
   type PosVehicleUnitOption,
 } from './pos.api';
 import './pos.css';
+import PosDraftExitGuard from './PosDraftExitGuard';
 
 interface DraftLineEdit {
   productId: string;
@@ -68,6 +69,8 @@ export default function PosPage() {
   const saveOp = useRef<{ fingerprint: string; key: string } | null>(null);
   const exceptionOp = useRef<{ fingerprint: string; key: string } | null>(null);
   const completeOp = useRef<{ fingerprint: string; key: string } | null>(null);
+  const savingRef=useRef(false);
+  const [exitAction,setExitAction]=useState<(()=>void)|null>(null);
 
   useEffect(() => {
     if (!canPos) {
@@ -126,6 +129,10 @@ export default function PosPage() {
   }
 
   function startNewDraft() {
+    if(draftDirty||busy||exceptionBusy){setExitAction(()=>resetEditor);return;}
+    resetEditor();
+  }
+  function resetEditor() {
     setActiveDraft(null);
     setCustomerId('');
     setLines(addProductId ? [{ productId: addProductId, quantity: 1 }] : []);
@@ -139,7 +146,15 @@ export default function PosPage() {
     setNotice('');
   }
 
+  function clearSavedComposer(){
+    setCustomerId('');setLines([]);setPromotionCode('');setManualDiscount('');setNote('');setAssignments({});
+  }
+
   async function selectDraft(id: string) {
+    if(draftDirty||busy||exceptionBusy){setExitAction(()=>()=>void openDraft(id));return;}
+    await openDraft(id);
+  }
+  async function openDraft(id: string) {
     setError('');
     setNotice('');
     try {
@@ -172,8 +187,7 @@ export default function PosPage() {
     setLines((prev) => prev.map((l) => (l.productId === productId ? { ...l, quantity: qty } : l)));
   }
 
-  const draftDirty = Boolean(
-    activeDraft &&
+  const draftDirty = Boolean(activeDraft ?
       (customerId !== (activeDraft.customerId ?? '') ||
         promotionCode.trim().toUpperCase() !== (activeDraft.promotionCode ?? '') ||
         (manualDiscount.trim() || '0.00') !==
@@ -184,12 +198,16 @@ export default function PosPage() {
             activeDraft.items
               .map((i) => ({ productId: i.productId, quantity: i.quantity }))
               .sort((a, b) => Number(a.productId) - Number(b.productId)),
-          )),
+          )) : customerId||lines.length||promotionCode.trim()||manualDiscount.trim()||note.trim(),
   );
 
   async function handleSaveDraft(e: FormEvent) {
     e.preventDefault();
-    if (!canPos || busy) return;
+    await persistDraft();
+  }
+  async function persistDraft():Promise<boolean> {
+    if (!canPos || busy || savingRef.current) return false;
+    savingRef.current=true;
     setBusy(true);
     setError('');
     setNotice('');
@@ -215,9 +233,12 @@ export default function PosPage() {
           : `Đã lưu đơn nháp #${detail.id}. Nháp không tự giữ kho và được giữ khi đăng xuất.`,
       );
       setReloadTick((v) => v + 1);
+      return true;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Không thể lưu đơn nháp POS.');
+      return false;
     } finally {
+      savingRef.current=false;
       setBusy(false);
     }
   }
@@ -230,7 +251,7 @@ export default function PosPage() {
     try {
       await deletePosDraft(activeDraft.id, session.csrfToken, crypto.randomUUID());
       setActiveDraft(null);
-      setLines([]);
+      clearSavedComposer();
       setNotice(`Đã hủy đơn nháp #${activeDraft.id}.`);
       setReloadTick((v) => v + 1);
     } catch (cause) {
@@ -305,7 +326,7 @@ export default function PosPage() {
       const res = await completePosOrder(input, session.csrfToken, completeOp.current.key);
       setCompletedReceipt(res);
       setActiveDraft(null);
-      setLines([]);
+      clearSavedComposer();
       setPaidConfirmed(false);
       setBankReference('');
       setNotice(`Đã hoàn tất đơn tại quầy ${res.orderCode} và xuất kho thành công.`);
@@ -327,6 +348,7 @@ export default function PosPage() {
 
   return (
     <main className="management-main pos-page">
+      <PosDraftExitGuard dirty={draftDirty} pending={busy||exceptionBusy} onSave={persistDraft} localAction={exitAction} onLocalDone={()=>setExitAction(null)}/>
       <h1>Bán hàng tại quầy (POS)</h1>
       <p>
         Quản lý đơn nháp theo nhân viên (không tự giữ kho), áp dụng khuyến mãi UC23, trình Owner duyệt giảm giá vượt mức UC56 trước khi thu tiền và xuất kho theo số khung.

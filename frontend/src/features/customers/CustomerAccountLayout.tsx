@@ -158,7 +158,8 @@ export default function CustomerAccountLayout({
       await logout(session.csrfToken);
       exitingRef.current = true;
       sessionCtx?.markUnauthenticated();
-      navigate('/login', { replace: true });
+      const staffExit=session.sessionScope!=='FULL'||isStaffOnly||hasManagementAccess===true||hasCandidateStaffPermissions(session);
+      navigate(staffExit?'/login':'/', { replace: true });
     } catch (cause) {
       if (sessionCtx?.handleAuthError(cause)) {
         navigate('/login', { replace: true });

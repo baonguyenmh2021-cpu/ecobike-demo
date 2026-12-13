@@ -52,7 +52,7 @@ test('development account can sign in and revoke its session', async ({ page }) 
   expect(cookies.find((cookie) => cookie.name === 'ecobike_session')?.httpOnly).toBe(true);
   await page.getByRole('button', { name: 'Đăng xuất trên tất cả thiết bị' }).click();
   await page.getByRole('button', { name: 'Xác nhận đăng xuất toàn bộ thiết bị' }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(new URL('/',page.url()).href);
   await page.goto('/account');
   await expect(page).toHaveURL(/\/login$/);
 });

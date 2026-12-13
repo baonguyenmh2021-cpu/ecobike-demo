@@ -1,4 +1,8 @@
 .pos-page { overflow-wrap: anywhere; }
+.pos-exit-dialog { position: fixed; inset: 0; margin: auto; box-sizing: border-box; width: min(560px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid #c7d4c9; border-radius: 4px; padding: 24px; color: #173d32; background: #fff; }
+.pos-exit-dialog::backdrop { background: rgb(18 40 32 / 42%); }
+.pos-exit-dialog h2 { margin: 0 0 14px; font-size: 1.35rem; }
+.pos-exit-dialog p { line-height: 1.6; margin: 0 0 18px; }
 .pos-page > p { color: #465b4d; }
 .pos-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 28px; align-items: start; }
 .pos-card { border: 1px solid #d5ded5; background: #fff; padding: 20px; display: grid; gap: 14px; min-width: 0; }

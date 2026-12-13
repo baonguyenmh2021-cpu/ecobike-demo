@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, request as apiRequests, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { auditAccessibility } from './helpers/accessibility';
@@ -52,13 +52,21 @@ test('UC21 -> UC56 -> UC21 POS draft persists across logout, Owner approves exce
   });
 
   let originalPolicy: { maxAmount: string; maxPercent: string } | undefined;
+  const policyOrigin=process.env.ECOBIKE_API_PROXY_TARGET??'';
+  const policyUrl=new URL(policyOrigin);
+  expect(['127.0.0.1','localhost']).toContain(policyUrl.hostname);
+  expect(policyUrl.protocol).toBe('http:');
+  const policyApi=await apiRequests.newContext({baseURL:policyOrigin});
   async function configurePolicy(maxAmount: string, maxPercent: string, reason: string) {
     expect((await db.query('SELECT current_database() AS name')).rows[0].name).toBe(process.env.DB_NAME);
-    await login(page, 'owner');
-    const session = await (await page.request.get('/api/auth/me')).json();
-    const current = await (await page.request.get('/api/discount-exceptions/policy')).json();
+    expect((await(await policyApi.get('/api/health/database')).json()).database.database).toBe(process.env.DB_NAME);
+    // Fixture restoration must survive a frontend dev-server failure. This is
+    // still the actual Owner/CSRF/version API, through the explicit test backend.
+    expect((await policyApi.post('/api/auth/login',{data:{identifier:'demo_owner',password:'Demo@1234'}})).status()).toBe(200);
+    const session = await (await policyApi.get('/api/auth/me')).json();
+    const current = await (await policyApi.get('/api/discount-exceptions/policy')).json();
     if (!originalPolicy) originalPolicy = { maxAmount: current.maxAmount, maxPercent: current.maxPercent };
-    expect((await page.request.put('/api/discount-exceptions/policy', {
+    expect((await policyApi.put('/api/discount-exceptions/policy', {
       headers: { 'X-CSRF-Token': session.csrfToken, 'Idempotency-Key': randomUUID() },
       data: { maxAmount, maxPercent, expectedMaxAmount: current.maxAmount, expectedMaxPercent: current.maxPercent, reason },
     })).status()).toBe(200);
@@ -153,7 +161,7 @@ test('UC21 -> UC56 -> UC21 POS draft persists across logout, Owner approves exce
   } finally {
     try {
       if (originalPolicy) await configurePolicy(originalPolicy.maxAmount, originalPolicy.maxPercent, 'Browser acceptance restores original excess-discount policy');
-    } finally { await db.end(); }
+    } finally { await policyApi.dispose();await db.end(); }
   }
 });
 
