@@ -838,3 +838,12 @@ Next: finish UC01 pending-user verification and rate controls; provide an email 
   - Same-hostname public storefront pages (`/`, `/products`) only probe `/auth/me` when `ecobike_session_hint` or cross-hostname API origin is present; `/login`, protected routes, internal public->protected navigation, and cross-hostname API origins always probe `/auth/me`, preserving `/api/auth/me`'s `401` contract.
   - Pre-existing `expenses.test.tsx:164` runs near Vitest's `5000ms` default on loaded Windows runs (`3314ms` in clean pass).
   - Kept unmerged on `codex/nguyen/customer-experience` (NOT merged into `codex/fullstack-integration` or `main`) for supervising agent re-review; no UC promoted to `VERIFIED`.
+
+
+### Customer overview superseded-request guard - 13 December 2026
+
+- Source: https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/1cbe08ca6ac294e609f31496c44ea630e496a0fd on `codex/nguyen/customer-experience`; kept unmerged pending integration review.
+- AccountOverviewContent invalidates each load on effect cleanup (account switch, unmount, dependency change or retry). Obsolete profile/order/staff-access success, error and finalization callbacks cannot update the current overview or revoke its session.
+- Added three deterministic component regressions: delayed account A profile success, profile 401, and actual order HTTP 401 after switching to B. Assert B greeting and authenticated identity survive.
+- This pass: targeted customer suite 13/13 PASS; full frontend suite 25 files, 119/119 PASS in 142.29s (`--testTimeout=15000`); strict component types PASS; root workspace build PASS (239 Vite modules; existing chunk-size warning).
+- No backend/E2E suites or new visual QA in this fix pass; earlier browser evidence remains separate. No database writes, schema changes or workers started. No UC status promoted to VERIFIED.
