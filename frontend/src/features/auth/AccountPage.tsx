@@ -97,7 +97,7 @@ function AccountOverviewContent({
   const [staffOwner, setStaffOwner] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (isCurrent: () => boolean) => {
     if (!isFull) {
       setOrdersLoading(false);
       return;
@@ -117,9 +117,11 @@ function AccountOverviewContent({
       tasks.push(
         getCustomerProfile()
           .then((result) => {
+            if (!isCurrent()) return;
             onProfileLoaded(result);
           })
           .catch((cause) => {
+            if (!isCurrent()) return;
             if (handleAuthError?.(cause)) return;
             setProfileError(
               cause instanceof Error ? cause.message : 'Không thể tải thông tin hồ sơ.',
@@ -132,10 +134,12 @@ function AccountOverviewContent({
       tasks.push(
         requestJson<RecentOrdersResponse>('/customers/me/orders?page=1')
           .then((result) => {
+            if (!isCurrent()) return;
             setOrders(result.orders.slice(0, 3));
             setTotalOrders(result.total);
           })
           .catch((cause) => {
+            if (!isCurrent()) return;
             if (handleAuthError?.(cause)) return;
             setOrders([]);
             setTotalOrders(null);
@@ -144,6 +148,7 @@ function AccountOverviewContent({
             );
           })
           .finally(() => {
+            if (!isCurrent()) return;
             setOrdersLoading(false);
           }),
       );
@@ -153,9 +158,11 @@ function AccountOverviewContent({
       tasks.push(
         staffApprovalAccess()
           .then((access) => {
+            if (!isCurrent()) return;
             setStaffOwner(access.canDecide);
           })
           .catch(() => {
+            if (!isCurrent()) return;
             setStaffOwner(false);
           }),
       );
@@ -165,7 +172,10 @@ function AccountOverviewContent({
   }, [isFull, canReadOrders, canReadProfile, isStaffMember, onProfileLoaded, handleAuthError]);
 
   useEffect(() => {
-    void loadData();
+    // A superseded account/retry must not publish data or revoke the live session.
+    let active = true;
+    void loadData(() => active);
+    return () => { active = false; };
   }, [loadData, retryCount]);
 
   if (!isFull) {

@@ -290,6 +290,70 @@ describe('Customer experience, session context and redirect safety', () => {
     });
   });
 
+  it.each(['profile-success', 'profile-401', 'orders-401'] as const)(
+    'keeps account B data and session when superseded account A returns %s',
+    async (scenario) => {
+      const accountB = {
+        ...mockCustomerSession,
+        user: { id: '2', username: 'account_b', roleId: '2' },
+      };
+      const profileB = {
+        id: '2', username: 'account_b', fullName: 'Customer B',
+        email: 'b@example.test', phone: null, emailVerified: true,
+      };
+      let resolveProfile!: (value: typeof profileB) => void;
+      let rejectProfile!: (cause: unknown) => void;
+      let resolveOrders!: (response: Response) => void;
+      vi.mocked(getSession).mockReset()
+        .mockResolvedValueOnce(mockCustomerSession)
+        .mockResolvedValueOnce(accountB);
+      vi.mocked(getCustomerProfile).mockReset();
+      if (scenario === 'orders-401') {
+        vi.mocked(getCustomerProfile).mockResolvedValueOnce({
+          ...profileB, id: '1', username: 'demo_user', fullName: 'Customer A',
+        });
+        vi.mocked(fetch).mockImplementationOnce(() => new Promise((resolve) => {
+          resolveOrders = resolve;
+        }));
+      } else {
+        vi.mocked(getCustomerProfile).mockReturnValueOnce(new Promise((resolve, reject) => {
+          resolveProfile = resolve;
+          rejectProfile = reject;
+        }));
+      }
+      vi.mocked(getCustomerProfile).mockResolvedValue(profileB);
+      let refresh!: () => Promise<unknown>;
+      function Harness() {
+        const ctx = useSession();
+        refresh = () => ctx.refreshSession({ force: true });
+        return <><SessionProbe /><AccountPage /></>;
+      }
+      render(
+        <MemoryRouter initialEntries={['/account']}>
+          <SessionProvider><Harness /></SessionProvider>
+        </MemoryRouter>,
+      );
+      await waitFor(() => expect(getCustomerProfile).toHaveBeenCalledTimes(1));
+      await act(async () => { await refresh(); });
+      expect(await screen.findByText(/Xin chào, Customer B/)).toBeTruthy();
+      await act(async () => {
+        if (scenario === 'profile-success') {
+          resolveProfile({ ...profileB, id: '1', username: 'demo_user', fullName: 'Customer A' });
+        } else if (scenario === 'profile-401') {
+          rejectProfile(new ApiRequestError('Old account expired', 401));
+        } else {
+          resolveOrders(new Response(JSON.stringify({ message: 'Old account expired' }), {
+            status: 401, headers: { 'Content-Type': 'application/json' },
+          }));
+        }
+      });
+      expect(screen.getByTestId('probe-status').textContent).toBe('authenticated');
+      expect(screen.getByTestId('probe-user').textContent).toBe('account_b');
+      expect(screen.getByText(/Xin chào, Customer B/)).toBeTruthy();
+      expect(screen.queryByText(/Xin chào, Customer A/)).toBeNull();
+    },
+  );
+
   it('ProfilePage preserves entered text on error and handles PASSWORD_CHANGE_ONLY restriction', async () => {
     vi.mocked(getSession).mockResolvedValueOnce(mockCustomerSession);
     vi.mocked(getCustomerProfile).mockResolvedValueOnce({
