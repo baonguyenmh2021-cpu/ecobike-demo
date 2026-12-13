@@ -39,6 +39,7 @@ test('UC53 real manager report filters, ledger, independent pages, serial histor
   page.on('requestfailed',r=>errors.push(r.url()));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});
   try {
     const before=await f.unchanged();await login(page);
+    await page.waitForLoadState('networkidle');
     await page.goto('/management/inventory-report?'+period+'&sku='+f.products[0].sku);
     await expect(page.getByRole('link',{name:f.products[0].sku,exact:true})).toBeVisible();
     await expect(page.getByText('15 / 12 / 3',{exact:true})).toBeVisible();await expect(page.getByText('Khớp sổ',{exact:false})).toBeVisible();
@@ -54,6 +55,10 @@ test('UC53 real manager report filters, ledger, independent pages, serial histor
     await expect(movement.getByText('Trang 1 / 2')).toBeVisible();await movement.getByRole('button',{name:'Trang sau'}).click();
     await expect(movement.getByText('Trang 2 / 2')).toBeVisible();expect(new URL(page.url()).searchParams.get('from')).toBe('2026-11-01');
     await movement.getByRole('button',{name:'Trang trước'}).click();await expect(movement.getByText('Trang 1 / 2')).toBeVisible();
+    // Full-document navigation must not abort a still-running management
+    // capability request from the preceding SPA transition. Preserve strict
+    // network-error monitoring instead of ignoring aborted requests.
+    await page.waitForLoadState('networkidle');
     await page.goto('/management/inventory-report/'+f.products[1].id+'?'+period);
     await expect(page.getByRole('cell',{name:'LOST',exact:true})).toBeVisible();
     await expect(page.getByText('3 serial vật lý · Khớp số tồn vật lý')).toBeVisible();
@@ -71,6 +76,7 @@ test('UC53 real manager report filters, ledger, independent pages, serial histor
     expect(await submit.evaluate(e=>getComputedStyle(e).outlineStyle)).toBe('solid');
     await page.screenshot({path:'test-results/inventory-report-keyboard-focus.png',fullPage:true});
     await page.keyboard.press('Enter');await expect(page.getByRole('cell',{name:'LOST',exact:true})).toBeVisible();
+    await page.waitForLoadState('networkidle');
     expect(await f.unchanged()).toEqual(before);expect(errors).toEqual([]);
   }finally{await f.db.end();}
 });
