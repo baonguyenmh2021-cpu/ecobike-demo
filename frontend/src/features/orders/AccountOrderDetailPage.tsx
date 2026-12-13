@@ -15,7 +15,7 @@ function AccountOrderDetailContent({ code }: { code: string }) {
   const [forbidden, setForbidden] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
-  const loadOrder = useCallback(async () => {
+  const loadOrder = useCallback(async (isCurrent: () => boolean) => {
     if (!code) {
       setForbidden(true);
       setLoading(false);
@@ -26,8 +26,10 @@ function AccountOrderDetailContent({ code }: { code: string }) {
     setForbidden(false);
     try {
       const result = await getTracking(code);
+      if (!isCurrent()) return;
       setDetail(result);
     } catch (cause) {
+      if (!isCurrent()) return;
       if (handleAuthError?.(cause)) return;
       if (cause instanceof ApiRequestError && (cause.status === 403 || cause.status === 404)) {
         setDetail(null);
@@ -37,12 +39,14 @@ function AccountOrderDetailContent({ code }: { code: string }) {
       setDetail(null);
       setError(cause instanceof Error ? cause.message : 'Không thể tải thông tin đơn hàng.');
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }, [code, handleAuthError]);
 
   useEffect(() => {
-    void loadOrder();
+    let current = true;
+    void loadOrder(() => current);
+    return () => { current = false; };
   }, [loadOrder, retryCount]);
 
   return (
@@ -103,7 +107,7 @@ export default function AccountOrderDetailPage() {
       requireFull
       requiredPermission="UC16"
     >
-      {() => <AccountOrderDetailContent code={code} />}
+      {() => <AccountOrderDetailContent key={code} code={code} />}
     </CustomerAccountLayout>
   );
 }

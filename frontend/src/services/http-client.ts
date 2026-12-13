@@ -8,6 +8,16 @@ export class ApiRequestError extends Error {
   }
 }
 
+let responseClock: { epoch: number; monotonic: number } | null = null;
+
+// HTTP Date is second-resolution. This is an approximate display clock only;
+// business requests must always be validated by the backend.
+export function getApiNow(): number {
+  return responseClock
+    ? responseClock.epoch + performance.now() - responseClock.monotonic
+    : Date.now();
+}
+
 export function getConfiguredApiBaseUrl(): string {
   return (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 }
@@ -34,6 +44,11 @@ export async function requestJson<T>(endpoint: string, options: RequestInit = {}
     },
     signal: options.signal ?? AbortSignal.timeout(10000),
   });
+  const responseDate = response.headers?.get('date');
+  const responseEpoch = responseDate ? Date.parse(responseDate) : NaN;
+  if (Number.isFinite(responseEpoch)) {
+    responseClock = { epoch: responseEpoch, monotonic: performance.now() };
+  }
   if (!response.ok) {
     const error = await response.json().catch(() => null) as
       { message?: string; requestId?: string } | null;

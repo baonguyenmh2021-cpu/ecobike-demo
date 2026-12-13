@@ -1,0 +1,9 @@
+.order-hold-notice { padding: 20px 24px; margin: 20px 0; border: 1px solid #b8cdbd; border-left: 4px solid #193f33; background: #eef4ee; color: #193f33; }
+.order-hold-notice h2 { margin: 0 0 10px; font-size: 1.2rem; }
+.order-hold-notice p { margin: 6px 0; line-height: 1.6; overflow-wrap: anywhere; }
+.order-hold-notice.is-expiring { background: #fff6e4; border-color: #94702d; color: #624619; }
+.order-hold-notice.is-expired { background: #fff1ed; border-color: #ab4935; color: #7b2f20; }
+.order-next-step { padding: 18px 0; border-top: 1px solid #d7e0d8; }
+.order-next-step h2 { font-size: 1.2rem; }
+.order-screen-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+@media (max-width: 600px) { .order-hold-notice { padding: 16px; } }

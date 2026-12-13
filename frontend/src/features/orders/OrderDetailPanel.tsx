@@ -1,13 +1,18 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useOptionalSession } from '../auth/session-context';
 import { money } from '../products/products.api';
 import { cancelOrder, getTracking, type TrackingDetail } from './tracking.api';
 import './tracking.css';
+import OrderHoldStatus, { useOrderHold } from './OrderHoldStatus';
+import OrderNextStep from './OrderNextStep';
 
 const labels: Record<string, string> = {
   PLACED: 'Đã đặt',
   CONFIRMED: 'Đã xác nhận',
+  PICKED: 'Đã soạn hàng',
+  HANDED_OVER: 'Đã bàn giao',
+  RETURNED: 'Đã trả hàng',
   PROCESSING: 'Đang xử lý',
   SHIPPED: 'Đang giao',
   DELIVERED: 'Đã giao',
@@ -26,23 +31,31 @@ const labels: Record<string, string> = {
 
 const label = (value: string) => labels[value] ?? value;
 
-export default function OrderDetailPanel({
-  detail,
-  onDetailChange,
-  onNotice,
-  onError,
-}: {
+interface OrderDetailPanelProps {
   detail: TrackingDetail;
   onDetailChange: (next: TrackingDetail) => void;
   onNotice?: (message: string) => void;
   onError?: (message: string) => void;
-}) {
+}
+
+function OrderDetailPanelContent({
+  detail,
+  onDetailChange,
+  onNotice,
+  onError,
+}: OrderDetailPanelProps) {
   const sessionCtx = useOptionalSession();
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const hold = useOrderHold(detail.holdExpiresAt, detail.status);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   async function cancel(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,7 +75,9 @@ export default function OrderDetailPanel({
     if (onNotice) onNotice('');
     try {
       const result = await cancelOrder(detail.code, trimmedReason, detail.cancellationToken);
+      if (!mounted.current) return;
       const updated = await getTracking(detail.code);
+      if (!mounted.current) return;
       onDetailChange(updated);
       const successMsg =
         result.refundStatus === 'PENDING'
@@ -72,13 +87,14 @@ export default function OrderDetailPanel({
       else setNotice(successMsg);
       setReason('');
     } catch (cause) {
+      if (!mounted.current) return;
       if (sessionCtx?.handleAuthError(cause)) return;
       const errMsg = cause instanceof Error ? cause.message : 'Không thể yêu cầu hủy đơn.';
       if (onError) onError(errMsg);
       else setError(errMsg);
     } finally {
       busyRef.current = false;
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   }
 
@@ -103,6 +119,7 @@ export default function OrderDetailPanel({
         </p>
       )}
 
+      <OrderHoldStatus expiresAt={detail.holdExpiresAt} status={detail.status} customer />
       <div className="tracking-statuses">
         <div>
           <span>Xử lý đơn</span>
@@ -190,11 +207,7 @@ export default function OrderDetailPanel({
         ))
       )}
 
-      {detail.holdExpiresAt && detail.status === 'PLACED' && (
-        <p>
-          Giữ hàng đến {new Date(detail.holdExpiresAt).toLocaleString('vi-VN')}.
-        </p>
-      )}
+      <OrderNextStep status={detail.status} paymentStatus={detail.paymentStatus} fulfillmentMethod={detail.fulfillmentMethod} holdExpired={hold.expired} />
 
       <div className="tracking-actions-links">
         <Link to={`/feedback/new?code=${encodeURIComponent(detail.code)}`}>
@@ -232,4 +245,8 @@ export default function OrderDetailPanel({
       )}
     </section>
   );
+}
+
+export default function OrderDetailPanel(props: OrderDetailPanelProps) {
+  return <OrderDetailPanelContent key={props.detail.code} {...props} />;
 }
