@@ -84,7 +84,7 @@ async function setup() {
         await db.query(
           `INSERT INTO vehicle_units(product_id,frame_number,status,actual_cost)
            VALUES ($1,$2,'AVAILABLE',$3) RETURNING id::text AS id, frame_number`,
-          [prod.id, `WARFRM-${randomUUID().slice(0, 8).toUpperCase()}`, cost],
+          [prod.id, opts.frameNumber ?? `WARFRM-${randomUUID().slice(0, 8).toUpperCase()}`, cost],
         )
       ).rows[0];
       await db.query(
@@ -280,7 +280,7 @@ test('Warranty activation on POS & online delivery + preserves NULL legacy polic
 test('UC18 guest challenge/verify rejects bare frame number and omits PII/cost fields', async () => {
   const ctx = await setup();
   try {
-    const { prod, unit } = await ctx.createVehicleProduct({ withPolicy: true });
+    const { prod, unit } = await ctx.createVehicleProduct({ withPolicy: true, frameNumber: `WARFRM-123456-${randomUUID().slice(0,8)}` });
     // Guest POS order with receiver_email via guest checkout record
     const guestCust = (
       await ctx.db.query(
@@ -342,10 +342,13 @@ test('UC18 guest challenge/verify rejects bare frame number and omits PII/cost f
     assert.equal(ch.status, 200);
     const notif = (
       await ctx.db.query(
-        "SELECT body FROM notifications WHERE recipient = 'guest.warranty@example.test' ORDER BY id DESC LIMIT 1",
+        "SELECT body FROM notifications WHERE recipient = 'guest.warranty@example.test' AND event_key LIKE 'warranty-lookup:%' ORDER BY id DESC LIMIT 1",
       )
     ).rows[0];
-    const otpMatch = notificationText(notif.body).match(/(\d{6})/);
+    const message = notificationText(notif.body);
+    assert.ok(message.includes(unit.frame_number), 'Notification must belong to this vehicle challenge');
+    // A frame can contain six consecutive digits before the actual labelled OTP.
+    const otpMatch = message.match(/:\s*(\d{6})\.(?:\s|$)/);
     assert.ok(otpMatch, 'OTP must be present in notification');
 
     const verifyRes = await ctx.request(
