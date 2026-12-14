@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Headers, Param, Patch, Post, Res } from '@nestjs/common';
 import { CartsService } from './carts.service';
 import { CartItemDto, CartQuantityDto } from './dto/cart-item.dto';
 
@@ -10,6 +10,7 @@ export class CartsController {
   constructor(private readonly carts: CartsService) {}
 
   @Get()
+  @Header('Cache-Control','private, no-store')
   async get(@Headers('cookie') cookie: string | undefined,
     @Res({ passthrough: true }) response: CookieResponse) {
     const identity = await this.carts.identity(cookie, true);
@@ -25,6 +26,7 @@ export class CartsController {
   }
 
   @Post('items')
+  @Header('Cache-Control','private, no-store')
   async add(@Headers('cookie') cookie: string | undefined,
     @Headers('x-csrf-token') csrf: string | undefined,
     @Body() input: CartItemDto) {
@@ -34,6 +36,7 @@ export class CartsController {
   }
 
   @Patch('items/:sku')
+  @Header('Cache-Control','private, no-store')
   async update(@Headers('cookie') cookie: string | undefined,
     @Headers('x-csrf-token') csrf: string | undefined,
     @Param('sku') sku: string, @Body() input: CartQuantityDto) {
@@ -43,6 +46,7 @@ export class CartsController {
   }
 
   @Delete('items/:sku')
+  @Header('Cache-Control','private, no-store')
   async remove(@Headers('cookie') cookie: string | undefined,
     @Headers('x-csrf-token') csrf: string | undefined,
     @Param('sku') sku: string) {

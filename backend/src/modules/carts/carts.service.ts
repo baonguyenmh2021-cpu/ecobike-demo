@@ -89,7 +89,7 @@ export class CartsService {
       available: number; status: string; image_url: string | null;
     }>(`SELECT ci.id,p.sku,p.name,ci.quantity,p.list_price,p.status,
       GREATEST(COALESCE(v.available_quantity,0),0)::int AS available,
-      (SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id
+      (SELECT pi.image_url FROM product_images pi WHERE pi.product_id=p.id AND pi.storage_key NOT LIKE 'reference:%'
         ORDER BY pi.is_primary DESC,pi.sort_order,pi.id LIMIT 1) AS image_url
       FROM cart_items ci JOIN products p ON p.id=ci.product_id
       LEFT JOIN v_inventory v ON v.product_id=p.id

@@ -1,5 +1,7 @@
 # UC10 cart API
 
+Cart JSON responses are `Cache-Control: private, no-store`, including reads and writes. The compatible `imageUrl` field selects only published image rows: `storage_key` beginning `reference:` is private proposal metadata and is excluded before selecting the primary/sort-order fallback. No published image yields null; a private primary does not hide a valid published secondary. No image or immutable proposal history is deleted to obtain this projection. This is not an upload/content-verification feature.
+
 | Method | Route | Purpose |
 | --- | --- | --- |
 | GET | `/api/carts` | Read the active cart and issue an HttpOnly guest token cookie when needed. Returns the CSRF token for later writes. |
