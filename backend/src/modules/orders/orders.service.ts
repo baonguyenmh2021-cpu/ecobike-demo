@@ -137,6 +137,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     const trimmedCode = promotionCode?.trim() || null;
     return this.transactions.run(async (client) => {
       await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      await this.carts.requireIdentityOnClient(client, identity);
       const id = await this.cartId(identity, client);
       if (!id) throw new BadRequestException('Giỏ hàng đang trống.');
       const lines = await this.lines(id, client);
@@ -268,6 +269,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     })).digest('hex');
     return this.transactions.run(async (client) => {
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [checkoutKey]);
+      await this.carts.requireIdentityOnClient(client, identity, !identity.guest);
       const previous = await client.query<{ id: string; code: string; status: string;
         payment_status: string; discount_amount: string; promotion_code: string | null;
         total_amount: string; hold_expires_at: Date;
@@ -291,6 +293,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       const cartId = await this.cartId(identity, client);
       if (!cartId) throw new BadRequestException('Giỏ hàng đang trống.');
       await client.query('SELECT id FROM carts WHERE id=$1 FOR UPDATE', [cartId]);
+      await this.carts.requireIdentityOnClient(client, identity, false, cartId);
       const lines = await this.lines(cartId, client);
       if (lines.length === 0) throw new BadRequestException('Giỏ hàng đang trống.');
       // Lock promotions before sorted product/inventory rows to match UC48 lock order.
@@ -363,6 +366,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
           quoteHash: input.quoteHash, promotionId: promoEval?.id ?? null,
           promotionCode: quote.promotionCode, discountAmount: quote.discountAmount })]);
       await client.query('DELETE FROM cart_items WHERE cart_id=$1', [cartId]);
+      await this.carts.requireIdentityOnClient(client, identity, false, cartId);
       return { id: order.rows[0].id, code, status: 'PLACED', paymentStatus: 'UNPAID',
         discountAmount: quote.discountAmount, promotionCode: quote.promotionCode,
         total: quote.total, holdExpiresAt: order.rows[0].hold_expires_at };

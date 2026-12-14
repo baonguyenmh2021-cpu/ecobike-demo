@@ -5,8 +5,9 @@ import type { PoolClient } from 'pg';
 import { DatabaseService } from '../../database/database.service';
 import { TransactionService } from '../../database/transaction.service';
 import { SessionService } from '../auth/session.service';
+import { RBAC_GRAPH_LOCK_KEY } from '../rbac/rbac.service';
 
-export interface CartIdentity { customerId: string | null; token: string; guest: boolean }
+export interface CartIdentity { customerId: string | null; actorUserId: string | null; token: string; guest: boolean }
 const guestPattern = /^[A-Za-z0-9_-]{43}$/;
 export function guestCartToken(cookie:string|undefined):string|null {
   const supplied=cookie?.split(';').map(part=>part.trim()).find(part=>part.startsWith('ecobike_cart='))?.slice('ecobike_cart='.length);
@@ -30,7 +31,7 @@ export class CartsService {
       const customer = await this.database.query<{ id: string }>(
         'SELECT id FROM customers WHERE user_id=$1', [session.user.id]);
       if (!customer.rows[0]) throw new ForbiddenException('Tài khoản chưa có hồ sơ khách hàng.');
-      return { customerId: customer.rows[0].id, token: sessionToken, guest: false };
+      return { customerId: customer.rows[0].id, actorUserId: session.user.id, token: sessionToken, guest: false };
     }
     const supplied = guestCartToken(cookie);
     if (supplied && guestPattern.test(supplied)) {
@@ -38,11 +39,32 @@ export class CartsService {
         SELECT expires_at<=now() AS expired FROM carts WHERE guest_token_hash=$1`,
         [tokenHash(supplied)]);
       if (!existing.rows[0]?.expired) {
-        return { customerId: null, token: supplied, guest: true };
+        return { customerId: null, actorUserId: null, token: supplied, guest: true };
       }
     }
     if (!createGuest) throw new UnauthorizedException('Mở giỏ hàng trước khi thay đổi.');
-    return { customerId: null, token: randomBytes(32).toString('base64url'), guest: true };
+    return { customerId: null, actorUserId: null, token: randomBytes(32).toString('base64url'), guest: true };
+  }
+
+  async requireIdentityOnClient(client: PoolClient, identity: CartIdentity, lock = false, cartId?: string) {
+    if (identity.guest) {
+      const found = await client.query(`SELECT id FROM carts WHERE customer_id IS NULL
+        AND guest_token_hash=$1 AND expires_at>clock_timestamp()
+        AND ($2::bigint IS NULL OR id=$2)`, [tokenHash(identity.token), cartId ?? null]);
+      if (!found.rowCount) throw new UnauthorizedException('Giỏ khách đã hết hạn hoặc không còn thuộc trình duyệt này.');
+      return;
+    }
+    if (!identity.actorUserId || !identity.customerId) throw new UnauthorizedException('Phiên không hợp lệ.');
+    if (lock) {
+      await client.query('SELECT pg_advisory_xact_lock_shared(hashtextextended($1,0))', [RBAC_GRAPH_LOCK_KEY]);
+      await client.query('SELECT id FROM users WHERE id=$1 FOR SHARE', [identity.actorUserId]);
+    }
+    await this.sessions.requireFullSessionOnClient(client, identity.token, identity.actorUserId);
+    const owner = await client.query(`SELECT c.id FROM customers c JOIN users u ON u.id=c.user_id
+      WHERE c.id=$1 AND c.user_id=$2 AND u.status='ACTIVE' AND NOT u.must_change_password
+      AND ($3::bigint IS NULL OR EXISTS(SELECT 1 FROM carts k WHERE k.id=$3 AND k.customer_id=c.id))
+      ${lock ? 'FOR SHARE OF c' : ''}`, [identity.customerId, identity.actorUserId, cartId ?? null]);
+    if (!owner.rowCount) throw new ForbiddenException('Tài khoản không còn quyền dùng giỏ khách hàng này.');
   }
 
   csrf(identity: CartIdentity) {
@@ -121,7 +143,9 @@ export class CartsService {
     if (!/^[A-Za-z0-9._-]{1,80}$/.test(sku) || !Number.isInteger(quantity) ||
       quantity < 1 || quantity > 100) throw new BadRequestException('SKU hoặc số lượng không hợp lệ.');
     await this.transactions.run(async (client) => {
+      if (!identity.guest) await this.requireIdentityOnClient(client, identity, true);
       const cartId = await this.cart(client, identity);
+      await this.requireIdentityOnClient(client, identity, false, cartId);
       const product = await client.query<{ id: string; available: number }>(`
         SELECT p.id,GREATEST(v.available_quantity,0)::int AS available
         FROM products p JOIN v_inventory v ON v.product_id=p.id
@@ -133,6 +157,7 @@ export class CartsService {
       await client.query(`INSERT INTO cart_items(cart_id,product_id,quantity) VALUES ($1,$2,$3)
         ON CONFLICT (cart_id,product_id) DO UPDATE SET quantity=EXCLUDED.quantity`,
         [cartId, product.rows[0].id, quantity]);
+      await this.requireIdentityOnClient(client, identity, false, cartId);
     });
     return this.read(identity);
   }
@@ -140,9 +165,12 @@ export class CartsService {
   async remove(identity: CartIdentity, sku: string) {
     if (!/^[A-Za-z0-9._-]{1,80}$/.test(sku)) throw new BadRequestException('SKU không hợp lệ.');
     await this.transactions.run(async (client) => {
+      if (!identity.guest) await this.requireIdentityOnClient(client, identity, true);
       const cartId = await this.cart(client, identity);
+      await this.requireIdentityOnClient(client, identity, false, cartId);
       await client.query(`DELETE FROM cart_items WHERE cart_id=$1
         AND product_id=(SELECT id FROM products WHERE sku=$2)`, [cartId, sku]);
+      await this.requireIdentityOnClient(client, identity, false, cartId);
     });
     return this.read(identity);
   }
