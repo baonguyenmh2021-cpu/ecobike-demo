@@ -2,6 +2,10 @@
 
 ## 1. Neon: database demo độc lập
 
+Trạng thái ngày14/12/2026: project Free Singapore đã có; baseline57 bảng đã khởi tạo và kiểm tra trên `neondb`. Chưa seed/tạo user/sản phẩm. Render được người dùng yêu cầu để sau. Chi tiết mới nhất ở `docs/handoff/submission-progress.md`; các bước đăng ký dưới đây là hướng dẫn tái lập, không phải blocker Neon còn tồn tại.
+
+Script khởi tạo `scripts/init-neon-demo.cjs` nhận `--check` hoặc `--apply`, đường dẫn file `.env.release.private` và tên database mong đợi. Chỉ nhận PostgreSQL trên Neon qua TLS với xác minh chứng chỉ, từ chối `ecobike_db`, database test và mọi target đã có public objects. Áp dụng nguyên DDL57 bảng, kiểm tra tập tên bảng trước commit, không seed và không tự rerun trên database có dữ liệu. Không dùng nó để reset dữ liệu. Connection string chỉ đọc từ file private, không truyền qua command line.
+
 Đăng nhập `https://console.neon.tech/`, tạo project Free mới dành riêng cho EcoBike. Dùng region gần Singapore nếu có. Đặt tên database demo khác `ecobike_db`. Lưu thông tin kết nối vào biến môi trường riêng; không gửi connection string qua chat, GitHub, log hoặc báo cáo.
 
 Chưa chạy SQL trong bước đăng ký. Trước khi khởi tạo, kiểm tra host, TLS, `SELECT current_database()` và số bảng hiện có. Chỉ baseline57 bảng được phép chuẩn bị ở thời điểm này. Seed development chứa tài khoản demo công khai, nên không dùng nguyên seed đó trên website internet; cần bootstrap mới với credentials riêng và dữ liệu minh họa có kiểm soát. Không tự áp dụng ba bảng chi phí.

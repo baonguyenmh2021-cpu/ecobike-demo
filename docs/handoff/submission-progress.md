@@ -1,5 +1,13 @@
 # Checkpoint bản nộp — 14 December 2026
 
+## Latest: Neon baseline initialized; Render deferred by user
+
+- User created the Free Singapore Neon project `ecobike-demo` and saved its connection privately in the ORIGINAL workspace `backend/.env.release.private` (not the release worktree file). Original file is Git-ignored; no URL, password or relay key is printed or committed. Do not assume both private files contain the same settings.
+- User explicitly deferred Render setup. Do not resume provisioning Render until requested. This does not make the existing Vercel project a deployed working website.
+- `scripts/init-neon-demo.cjs` passed two policy/DDL unit tests and a READ ONLY preflight: target `neondb`, zero public objects. It then initialized the unchanged baseline `database/migrations/001_schema.sql`, SHA256 `7a3583a90ae8f34d24ed8fec1ee2246426d0e4ca90f2a63a1b0a90074dd4d4ac`, in one guarded transaction and checked the exact 57-table set before COMMIT. No expense migration or seed ran.
+- Independent new-connection READ ONLY verification: 57 public tables, 4 views, 572 information_schema constraints; users/products/notifications each zero. Original `ecobike_db` and local test DB were untouched. No demo credentials, real email or financial events created.
+- Next database task is a reviewed fresh-demo bootstrap for foundational roles/permissions/settings and private initial credentials; do not import the development seed/default passwords or fabricate account approval/audit proof. No functional login/catalogue is expected from an empty baseline alone. Existing report remains an earlier submission snapshot and needs a cloud-status refresh before final delivery.
+
 ## Integration checkpoint
 
 - Feature/report commit `554bff0` is pushed on `codex/nguyen/submission-release-20261215` and fast-forward integrated into `codex/fullstack-integration`, without conflicts or touching the original workspace.
