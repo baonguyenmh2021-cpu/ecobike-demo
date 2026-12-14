@@ -1,6 +1,6 @@
 # Gói nộp EcoBike
 
-Bản nộp được chuẩn bị trên `codex/nguyen/submission-release-20261215`, tách khỏi workspace đang có công việc chưa commit. Đọc `release-manifest.json` để biết đúng SHA, URL, test và trạng thái cloud. Giá trị URL `null` nghĩa là chưa triển khai; không thay bằng URL giả.
+Bản nộp tích hợp trên `codex/fullstack-integration`, tách khỏi workspace gốc đang có công việc chưa commit. Đọc `release-manifest.json` để biết đúng SHA, URL, test và trạng thái cloud. Giá trị URL `null` nghĩa là chưa triển khai; không thay bằng URL giả.
 
 ## Thành phần
 
@@ -19,4 +19,4 @@ Thông tin đăng nhập demo phải được cấp riêng, không ghi vào GitH
 
 ## Trạng thái hiện tại
 
-Đã tạo project Vercel (công khai theo chấp thuận người dùng) và đã khởi tạo/xác minh xong baseline 57 bảng trên Neon (`neondb`, 0 dòng dữ liệu). Chưa có deployment Backend/Frontend live: Render đang tạm hoãn theo yêu cầu người dùng; bootstrap tài khoản khởi tạo & catalog demo chờ chốt proposal `docs/architecture/neon-demo-bootstrap-proposal.md`; Google Apps Script relay chờ chủ Gmail cấp quyền/publish. Các giới hạn nghiệp vụ còn lại nằm trong manifest và tracker.
+Đã tạo project Vercel (công khai theo chấp thuận người dùng), khởi tạo xong baseline 57 bảng trên Neon (`neondb`) và hoàn tất bootstrap `1B+2A` trong một transaction (`9` roles, `64` permissions, `29` `system_settings`, `8` tài khoản mật khẩu tạm CSPRNG ghi riêng ra file ignored ngoài Git, `6` SKU `[DEMO]` có tồn `OPENING` khớp `12` `vehicle_units` và `stock_movements`, `0` đơn/thanh toán/thông báo giả). `render.yaml` đã đồng bộ sang `codex/fullstack-integration`; hiện chờ người dùng thiết lập Render Web Service và Google Apps Script `/exec` rồi chạy `scripts/configure-vercel.mjs` và deploy Vercel. Các giới hạn nghiệp vụ còn lại nằm trong manifest và tracker.

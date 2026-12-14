@@ -4,10 +4,10 @@
   "submissionDate": "2026-12-15",
   "baselineCommit": "efadfade0fa382f014c4ccf59738f6e1a209c514",
   "releaseBranch": "codex/fullstack-integration",
-  "releaseCodeCommit": "64f0d8ca75798b9d0953d61179222659346b7be4",
+  "releaseCodeCommit": "77fca6002f5827a5fd105df87903ab1718b9b41e",
   "frontendUrl": null,
   "backendUrl": null,
-  "deploymentStatus": "NEON_BASELINE_INITIALIZED_RENDER_DEFERRED",
+  "deploymentStatus": "NEON_DEMO_READY_PENDING_CLOUD_SERVICES",
   "databaseBaselineTables": 57,
   "testDatabaseTables": 60,
   "neonDatabase": {
@@ -18,7 +18,9 @@
     "baselineTables": 57,
     "views": 4,
     "constraints": 572,
-    "seeded": false,
+    "seeded": true,
+    "bootstrapOption": "1B+2A",
+    "bootstrapCommit": "77fca6002f5827a5fd105df87903ab1718b9b41e",
     "verifiedSslMode": "verify-full",
     "initCommit": "efadfade0fa382f014c4ccf59738f6e1a209c514"
   },
@@ -64,16 +66,21 @@
       "evidence": "scripts/init-neon-demo.test.cjs; scripts/check-neon-demo.cjs"
     },
     {
-      "name": "Unit test bootstrap RBAC/settings & cấu hình cloud",
-      "result": "6/6 PASS",
-      "scope": "9 roles, 64 permissions, 28 settings, check-neon/init-neon/configure-vercel (64f0d8c)",
-      "evidence": "scripts/check-neon-demo.test.cjs; scripts/init-neon-demo.test.cjs; scripts/configure-vercel.test.mjs"
+      "name": "Unit test bootstrap 1B+2A & cấu hình cloud",
+      "result": "9/9 PASS",
+      "scope": "9 roles, 64 permissions, 29 settings, 8 tài khoản, 6 SKU [DEMO], Vercel & Neon guards (77fca60)",
+      "evidence": "scripts/init-neon-demo.test.cjs; scripts/check-neon-demo.test.cjs; scripts/bootstrap-neon-demo.test.cjs; scripts/configure-vercel.test.mjs"
+    },
+    {
+      "name": "Bootstrap 1B+2A & READ ONLY live Neon qua TLS verify-full",
+      "result": "APPLIED + READ ONLY PASS",
+      "scope": "neondb 57 bảng, 9 roles, 64 permissions, 29 system_settings, 8 users/7 employees, 6 SKU [DEMO], 0 orders/notifications",
+      "evidence": "scripts/bootstrap-neon-demo.cjs; scripts/check-neon-demo.cjs"
     }
   ],
   "openGates": [
-    "Chờ quyết định người dùng cho bootstrap tài khoản khởi tạo (1A chỉ Genesis ADMIN+OWNER vs 1B đủ 7 vai trò demo) và phạm vi catalog [DEMO] trên neondb (docs/architecture/neon-demo-bootstrap-proposal.md).",
-    "Render Backend đang tạm hoãn theo yêu cầu người dùng; chưa có URL Backend để sinh rewrite Vercel và deploy website.",
-    "Relay Google Apps Script chưa được chủ Gmail cấp quyền và publish; chưa xác minh nhận OTP thật trên cloud.",
+    "Render Backend đang chờ người dùng tạo Web Service theo checklist (render.yaml đã đồng bộ codex/fullstack-integration); chưa có URL Backend để sinh rewrite Vercel và deploy website.",
+    "Relay Google Apps Script chưa được chủ Gmail cấp quyền/publish /exec và chưa xác minh nhận OTP thật trên cloud.",
     "Giữ baseline 57 bảng trên cloud. Ba bảng chi phí chỉ có ở database test, chưa được duyệt áp dụng lên môi trường triển khai.",
     "Còn nghiệp vụ trả NCC đã ghi nợ/thanh toán, chênh lệch giá nhập, thu chi/chốt kỳ UC43, reset đặc quyền UC63, media/ảnh xe thật từ người dùng và chính sách bảo hành độc lập.",
     "Chưa nghiệm thu đủ 64 UC và 16 workflow (Backend 28 TESTED, Frontend 30 TESTED, 0 VERIFIED); không tuyên bố hoàn thành 100%."

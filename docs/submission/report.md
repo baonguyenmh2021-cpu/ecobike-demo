@@ -6,7 +6,7 @@ Ngày lập: 2026-12-14. Bản chuẩn bị nộp: 2026-12-15.
 
 Bản báo cáo phản ánh source và bằng chứng đã có. Chưa thể tuyên bố hoàn thiện toàn bộ bốn nhóm hoặc nghiệm thu 64/64 UC.
 
-Trạng thái cloud hiện tại: NEON_BASELINE_INITIALIZED_RENDER_DEFERRED.
+Trạng thái cloud hiện tại: NEON_DEMO_READY_PENDING_CLOUD_SERVICES.
 
 | Chỉ tiêu | Trạng thái từ tracker |
 |---|---|
@@ -16,7 +16,7 @@ Trạng thái cloud hiện tại: NEON_BASELINE_INITIALIZED_RENDER_DEFERRED.
 | Baseline database | 57 bảng; không sửa database development |
 | Database kiểm thử | 60 bảng, cô lập; không suy ra cloud có 60 bảng |
 
-Nhánh nộp: codex/fullstack-integration. SHA code: 64f0d8ca75798b9d0953d61179222659346b7be4.
+Nhánh nộp: codex/fullstack-integration. SHA code: 77fca6002f5827a5fd105df87903ab1718b9b41e.
 
 [Repository EcoBike](https://github.com/baonguyenmh2021-cpu/ecobike-demo)
 
@@ -97,7 +97,8 @@ Bản candidate bổ sung test từ checkout thật cho cả phụ kiện và xe
 | Chrome của candidate bản nộp (SHA 95f4189) | 17/17 PASS (1.7 phút) | Auth/register/cart/checkout/inventory trên real API/testDB trước init Neon |
 | Kiểm tra sau tích hợp 554bff0 (WF10 + relay/Vercel units) | 4/4 WF10 + 9/9 unit PASS | PostgreSQL WF10 cô lập + mail relay / Vercel units; chưa gửi thư thật |
 | Kiểm tra baseline Neon 57 bảng qua TLS verify-full | 2/2 + READ ONLY PASS | Xác nhận live neondb đúng 57 bảng, 4 views, 572 constraints, 0 dòng dữ liệu |
-| Unit test bootstrap RBAC/settings & cấu hình cloud | 6/6 PASS | 9 roles, 64 permissions, 28 settings, check-neon/init-neon/configure-vercel (64f0d8c) |
+| Unit test bootstrap 1B+2A & cấu hình cloud | 9/9 PASS | 9 roles, 64 permissions, 29 settings, 8 tài khoản, 6 SKU [DEMO], Vercel & Neon guards (77fca60) |
+| Bootstrap 1B+2A & READ ONLY live Neon qua TLS verify-full | APPLIED + READ ONLY PASS | neondb 57 bảng, 9 roles, 64 permissions, 29 system_settings, 8 users/7 employees, 6 SKU [DEMO], 0 orders/notifications |
 
 Các bộ trên có thể chồng lặp; không cộng để tuyên bố tổng số test độc lập. Kết quả trước thay đổi source được ghi rõ phạm vi và cần hồi quy phù hợp sau tích hợp. HTTP200 hoặc build thành công không tự chứng minh nghiệm thu nghiệp vụ.
 
@@ -110,8 +111,8 @@ Lượt Chrome cũ 6/8 timeout chờ request được giữ nguyên bằng chứ
 | Thành phần | Hiện trạng |
 |---|---|
 | Vercel frontend | Đã tạo project; chưa có deployment/URL website đã xác minh. |
-| Render Backend | Người dùng tạm hoãn triển khai Render; chưa có API cloud. |
-| Neon PostgreSQL | Đã khởi tạo baseline 57 bảng, 4 views, 572 constraints trên ecobike-demo (neondb, Singapore); chưa seed/tạo dữ liệu. |
+| Render Backend | Đang chờ người dùng tạo Web Service trên Render Free (render.yaml đã đồng bộ codex/fullstack-integration); chưa có API cloud. |
+| Neon PostgreSQL | Đã khởi tạo baseline 57 bảng, 4 views, 572 constraints và bootstrap 1B+2A (9 roles, 64 permissions, 29 settings, 8 tài khoản mật khẩu tạm ngẫu nhiên, 6 SKU [DEMO], 12 xe AVAILABLE, 0 đơn/thanh toán giả) trên ecobike-demo (neondb, Singapore). |
 | Google mail HTTPS | Đã có source/kiểm thử relay; chưa có chủ Gmail authorize/publish và xác minh nhận thư thật. |
 | Public demo | Người dùng đã chấp thuận công khai riêng project Vercel; quyền trong EcoBike vẫn giữ nguyên. |
 
@@ -142,11 +143,9 @@ Chuẩn bị credentials riêng cho từng vai trò, SKU có tồn hợp lệ v�
 
 Kịch bản chi tiết nằm trong docs/submission/demo-script.md. Chỉ đánh dấu bước cloud đã chạy sau khi thực hiện và quan sát kết quả. Nếu email/cloud/chính sách chưa sẵn sàng, ghi BLOCKED và trình bày bằng chứng local đúng phạm vi.
 
-• Chờ quyết định người dùng cho bootstrap tài khoản khởi tạo (1A chỉ Genesis ADMIN+OWNER vs 1B đủ 7 vai trò demo) và phạm vi catalog [DEMO] trên neondb (docs/architecture/neon-demo-bootstrap-proposal.md).
+• Render Backend đang chờ người dùng tạo Web Service theo checklist (render.yaml đã đồng bộ codex/fullstack-integration); chưa có URL Backend để sinh rewrite Vercel và deploy website.
 
-• Render Backend đang tạm hoãn theo yêu cầu người dùng; chưa có URL Backend để sinh rewrite Vercel và deploy website.
-
-• Relay Google Apps Script chưa được chủ Gmail cấp quyền và publish; chưa xác minh nhận OTP thật trên cloud.
+• Relay Google Apps Script chưa được chủ Gmail cấp quyền/publish /exec và chưa xác minh nhận OTP thật trên cloud.
 
 • Giữ baseline 57 bảng trên cloud. Ba bảng chi phí chỉ có ở database test, chưa được duyệt áp dụng lên môi trường triển khai.
 

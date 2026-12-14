@@ -1,6 +1,17 @@
 # Checkpoint bản nộp — 14 December 2026
 
-## Latest: Bootstrap proposal, Neon READ ONLY status verification, and refreshed submission report
+## Latest: Neon 1B+2A bootstrap applied, READ ONLY verified, Render branch synced
+
+- Feature branch `codex/nguyen/neon-demo-bootstrap` (integrated target `codex/fullstack-integration`): updated `render.yaml` (`branch: codex/fullstack-integration`), completed `scripts/demo-foundation-data.cjs`, `scripts/bootstrap-neon-demo.cjs`, `scripts/bootstrap-neon-demo.test.cjs`, and `scripts/build-submission-report.py` at code commit `77fca6002f5827a5fd105df87903ab1718b9b41e`.
+- Verified bootstrap/Vercel/Neon unit suites (`9/9 PASS` via `node --test`: `init-neon-demo.test.cjs`, `check-neon-demo.test.cjs`, `bootstrap-neon-demo.test.cjs`, `configure-vercel.test.mjs`) and READ ONLY preflight on Neon `neondb` (`emptyTargetReady: true`, `budgetMonth: 2026-12`).
+- Executed atomic Option `1B+2A` bootstrap (`scripts/bootstrap-neon-demo.cjs --apply`) in a single TLS `verify-full` transaction on Neon `neondb`:
+  - Option `1B`: inserted `9` roles, `64` permissions, `8` inheritance edges, `59` `role_permissions`, `29` `system_settings` (including `PO_MONTHLY_BUDGET:2026-12`), and `8` distinct accounts (`ADMIN`, `OWNER`, `SALES_STAFF`, `WAREHOUSE_STAFF`, `TECHNICIAN`, `ACCOUNTANT`, `MANAGER`, `CUSTOMER`) with individual CSPRNG temporary passwords (`must_change_password = true`, expiry `2026-12-15T09:04:34.486Z`) written exclusively to ignored root private file `D:\TKWeb\EcoBike Manager\backend\.env.demo-credentials.private` (`git check-ignore` confirmed). Zero fabricated approvals, emails, or verified flags.
+  - Option `2A`: inserted `DEMO-V1` warranty policy (`OWNER` approved), `6` `[DEMO]` SKUs (`4` vehicles with `12` `AVAILABLE` `vehicle_units` + `2` accessories), balanced `OPENING` `stock_movements` (`OPENING_LEDGER_BALANCE_MISMATCH` checked inline), `2` suppliers, `2` carriers, and `2` active promotions (`DEMO10`, `DEMO500K`), with `0` fake orders, payments, invoices, or product images.
+- Re-verified live Neon `neondb` READ ONLY immediately via `scripts/check-neon-demo.cjs --check`: exact `57` tables, `4` views, `572` constraints, `roles: 9, permissions: 64, role_inheritance: 8, role_permissions: 59, system_settings: 29, users: 8, employees: 7, products: 6, orders: 0, notifications: 0`.
+- User lifted Render deferment: local demo servers (connected to Neon `neondb` with `CHECKOUT_TAX_RATE_PERCENT=0`, `CHECKOUT_DELIVERY_FEE_VND=0`, workers off) and a secret-free Render + Google Apps Script setup checklist are prepared so the user can test locally immediately and return the live Render URL + GAS `/exec` URL for `scripts/configure-vercel.mjs` and Vercel deployment.
+- Updated `docs/submission/release-manifest.json`, `docs/submission/README.md`, and rebuilt/visually verified `docs/submission/EcoBike-report.pdf` (`report.html`, `report.md`).
+
+## Earlier: Bootstrap proposal, Neon READ ONLY status verification, and refreshed submission report
 
 - Feature branch `codex/nguyen/neon-demo-bootstrap` (from `codex/fullstack-integration` `efadfad`): added tooling commit `64f0d8ca75798b9d0953d61179222659346b7be4` cleanly separating unblocked verification/proposal work while respecting deferred Render and untouched root workspace (`codex/nguyen/wf10-acceptance`).
 - Independent READ ONLY verification via `scripts/check-neon-demo.cjs` (`sslmode=verify-full` against root `backend/.env.release.private` `neondb`, zero credentials logged) confirmed live Neon PostgreSQL holds exact 57 baseline tables, 4 views, 572 constraints, and `0` rows across `roles`, `permissions`, `role_inheritance`, `role_permissions`, `system_settings`, `users`, `employees`, `products`, `orders`, and `notifications`.
