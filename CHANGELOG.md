@@ -2,6 +2,8 @@
 
 ## Unreleased — 14 December 2026
 
+- UC10 adds explicit guest-to-account final-quantity review and atomic selected-line transfer with immutable original-key retry; login alone has no merge effect. Backend39/39, focused components12/12 and Chrome6/6 PASS, real API/isolated PostgreSQL. Exact cart decimal display and public image filtering remain intact.
+
 - UC10 cart JSON excludes private reference-image metadata while retaining published fallback and immutable images; responses are private/no-store. Guest/account/API/PG tests7/7 and real Chrome3/3 + post3/3 PASS, without changing stock or response fields.
 
 - UC31/UC40 adds source-bound Accountant confirmation and independent Warehouse financial PO closure, preserving original stock/cash/debt/budget history. Malformed proof is blocked with safe projections. Backend37/37, final component8/8, Chrome6/6 plus post6/6 PASS. Whole-suite589/590 exposed a warranty test OTP parser bug; corrected deterministic warranty3/3 passes, without claiming a clean full regression.

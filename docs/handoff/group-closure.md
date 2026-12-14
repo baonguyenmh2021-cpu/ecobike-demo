@@ -11,6 +11,8 @@ User authorized continuous implementation/testing/integration of groups 1-4 on 1
 
 ## Actual evidence in this execution
 
+- Latest Group2 explicit guest transfer source [e85db9f](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/e85db9f60bd4502f476e2642203dae0b0bbdee3f): backend39/39, full components245/245 before final two cases then focused12/12, builds/types, production Chrome6/6 plus post6/6 PASS42.6s. Real API/isolated PostgreSQL; five-width Axe/overflow and observed corrected390/1440 screenshots. Login alone never changes either cart; user-selected final quantities transfer atomically with source/owner/CSRF/expiry and frozen replay. Obsolete missing-transfer blocker cleared in64-row tracker/worklist. Main cart late-write/account-boundary recovery, original UC/workflow alternatives and complete acceptance remain open.
+
 - Latest Group2 cart privacy slice:  Public cart image boundary: https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/d9f06cd1143342fa864d088396e871f4ae4f81b7; docs/testing/cart-published-images.md; cart/catalogue/checkout backend7/7 PASS27718.5868ms, build/strict browser types PASS, production Chrome3/3 PASS25.6s and post3/3 PASS24.0s. Both guest/account exclude reference: image metadata, keep published fallback and preserve images/stock; cart responses private/no-store. Five-width Axe/overflow and actual390/1440 screenshots observed. No real media upload/photo acceptance implied.
 
 
