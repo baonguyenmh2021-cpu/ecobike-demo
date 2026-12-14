@@ -1,6 +1,14 @@
 # Checkpoint bản nộp — 14 December 2026
 
-## Latest: Neon 1B+2A bootstrap applied, READ ONLY verified, Render branch synced
+## Latest: Live Apps Script Gmail OTP verified & customer phone update added (`UC09`)
+
+- Validated and verified Google Apps Script HTTPS mail relay (`Phiên bản 6`, rotated secret cleanly in ignored `.worktrees/submission-release/backend/.env.release.private`, zero secrets printed/committed): test email (`accepted: true`) and live browser registration OTP delivered to Gmail inbox, verified via `/verify-account`, and logged into `/account` against Neon `neondb`.
+- Implemented customer self-service contact phone update on `PATCH /api/customers/me` (`UpdateProfileDto`, `CustomerProfileService.updateProfile`, `CustomersController`) and `/account/profile` (`customers.api.ts`, `ProfilePage.tsx`, `profile.css`) on feature branch `codex/nguyen/customer-profile-phone` (`b58a460402f89329d7149ea17ce4490dbe9b2b1b`, integrated target `codex/fullstack-integration`):
+  - Preserves baseline 57-table schema (`customers.phone`, `customers.phone_verified_at`), rejects `email` on `PATCH /api/customers/me` (`400`), validates optional `phone` (`8–25` chars, `8–20` digits, or `''`/`null` to clear), resets `phone_verified_at = NULL` only when `phone` changes (`$4::boolean`, avoiding PostgreSQL `42P08`), preserves `phone` when omitted, and audits `CUSTOMER_PROFILE_UPDATED` inside the caller transaction.
+  - Verified against isolated local `ecobike_test_codex_nguyen_finance_20261202`: root `npm.cmd run build` PASS, `customer-profile.integration.test.cjs` + `staff-customers.integration.test.cjs` **3/3 PASS**, `test:components:types` + full Vitest `test:components` **39/39 files (256/256 tests) PASS**, Chrome Playwright (`customer-profile.spec.ts` + `customer-experience.spec.ts`) **3/3 PASS** (`58.6s`, 390/768/1024/1440/1920px screenshots observed clean, WCAG AA Axe 0 violations).
+- Updated `docs/submission/release-manifest.json`, `scripts/build-submission-report.py`, and regenerated/observed `docs/submission/EcoBike-report.pdf` (`report.html`, `report.md`). Pending: Render Free backend Web Service creation by user (`EMAIL_RELAY_*` + `DB_*`) -> `scripts/configure-vercel.mjs` -> Vercel deployment.
+
+## Earlier: Neon 1B+2A bootstrap applied, READ ONLY verified, Render branch synced
 
 - Feature branch `codex/nguyen/neon-demo-bootstrap` (integrated target `codex/fullstack-integration`): updated `render.yaml` (`branch: codex/fullstack-integration`), completed `scripts/demo-foundation-data.cjs`, `scripts/bootstrap-neon-demo.cjs`, `scripts/bootstrap-neon-demo.test.cjs`, and `scripts/build-submission-report.py` at code commit `77fca6002f5827a5fd105df87903ab1718b9b41e`.
 - Verified bootstrap/Vercel/Neon unit suites (`9/9 PASS` via `node --test`: `init-neon-demo.test.cjs`, `check-neon-demo.test.cjs`, `bootstrap-neon-demo.test.cjs`, `configure-vercel.test.mjs`) and READ ONLY preflight on Neon `neondb` (`emptyTargetReady: true`, `budgetMonth: 2026-12`).

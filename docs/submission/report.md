@@ -16,7 +16,7 @@ Trạng thái cloud hiện tại: NEON_DEMO_READY_PENDING_CLOUD_SERVICES.
 | Baseline database | 57 bảng; không sửa database development |
 | Database kiểm thử | 60 bảng, cô lập; không suy ra cloud có 60 bảng |
 
-Nhánh nộp: codex/fullstack-integration. SHA code: 77fca6002f5827a5fd105df87903ab1718b9b41e.
+Nhánh nộp: codex/fullstack-integration. SHA code: b58a460402f89329d7149ea17ce4490dbe9b2b1b.
 
 [Repository EcoBike](https://github.com/baonguyenmh2021-cpu/ecobike-demo)
 
@@ -98,7 +98,8 @@ Bản candidate bổ sung test từ checkout thật cho cả phụ kiện và xe
 | Kiểm tra sau tích hợp 554bff0 (WF10 + relay/Vercel units) | 4/4 WF10 + 9/9 unit PASS | PostgreSQL WF10 cô lập + mail relay / Vercel units; chưa gửi thư thật |
 | Kiểm tra baseline Neon 57 bảng qua TLS verify-full | 2/2 + READ ONLY PASS | Xác nhận live neondb đúng 57 bảng, 4 views, 572 constraints, 0 dòng dữ liệu |
 | Unit test bootstrap 1B+2A & cấu hình cloud | 9/9 PASS | 9 roles, 64 permissions, 29 settings, 8 tài khoản, 6 SKU [DEMO], Vercel & Neon guards (77fca60) |
-| Bootstrap 1B+2A & READ ONLY live Neon qua TLS verify-full | APPLIED + READ ONLY PASS | neondb 57 bảng, 9 roles, 64 permissions, 29 system_settings, 8 users/7 employees, 6 SKU [DEMO], 0 orders/notifications |
+| Bootstrap 1B+2A & READ ONLY live Neon qua TLS verify-full | APPLIED + READ ONLY PASS | neondb 57 bảng, 9 roles, 64 permissions, 29 system_settings, 8 users/7 employees, 6 SKU [DEMO], 0 orders/notifications tại thời điểm sau bootstrap |
+| Hồ sơ khách hàng (bổ sung cập nhật SĐT) & trải nghiệm tài khoản | BE 3/3 + FE 256/256 + Chrome 3/3 PASS | Root build, customer-profile + staff-customers integration, Vitest 39 files (256 tests) và Chrome E2E 5 độ rộng + WCAG AA (b58a460) |
 
 Các bộ trên có thể chồng lặp; không cộng để tuyên bố tổng số test độc lập. Kết quả trước thay đổi source được ghi rõ phạm vi và cần hồi quy phù hợp sau tích hợp. HTTP200 hoặc build thành công không tự chứng minh nghiệm thu nghiệp vụ.
 
@@ -113,7 +114,7 @@ Lượt Chrome cũ 6/8 timeout chờ request được giữ nguyên bằng chứ
 | Vercel frontend | Đã tạo project; chưa có deployment/URL website đã xác minh. |
 | Render Backend | Đang chờ người dùng tạo Web Service trên Render Free (render.yaml đã đồng bộ codex/fullstack-integration); chưa có API cloud. |
 | Neon PostgreSQL | Đã khởi tạo baseline 57 bảng, 4 views, 572 constraints và bootstrap 1B+2A (9 roles, 64 permissions, 29 settings, 8 tài khoản mật khẩu tạm ngẫu nhiên, 6 SKU [DEMO], 12 xe AVAILABLE, 0 đơn/thanh toán giả) trên ecobike-demo (neondb, Singapore). |
-| Google mail HTTPS | Đã có source/kiểm thử relay; chưa có chủ Gmail authorize/publish và xác minh nhận thư thật. |
+| Google mail HTTPS | Chủ Gmail đã authorize/publish /exec và xác minh nhận thư + OTP thật qua thử nghiệm localhost nối Neon; còn gắn EMAIL_RELAY_* lên Render và kiểm tra trên cloud. |
 | Public demo | Người dùng đã chấp thuận công khai riêng project Vercel; quyền trong EcoBike vẫn giữ nguyên. |
 
 Vercel proxy /api sang Backend trước SPA fallback. Browser dùng cùng origin để giảm phụ thuộc cookie bên thứ ba; API không được cache công khai. Render dùng HOST 0.0.0.0, PORT do dịch vụ cấp, TLS PostgreSQL và origin cụ thể.
@@ -145,7 +146,7 @@ Kịch bản chi tiết nằm trong docs/submission/demo-script.md. Chỉ đánh
 
 • Render Backend đang chờ người dùng tạo Web Service theo checklist (render.yaml đã đồng bộ codex/fullstack-integration); chưa có URL Backend để sinh rewrite Vercel và deploy website.
 
-• Relay Google Apps Script chưa được chủ Gmail cấp quyền/publish /exec và chưa xác minh nhận OTP thật trên cloud.
+• Relay Google Apps Script đã xác minh nhận thư/OTP thật vào Gmail từ localhost nối Neon; còn hoàn tất gắn EMAIL_RELAY_* lên Render và kiểm thử trên cloud.
 
 • Giữ baseline 57 bảng trên cloud. Ba bảng chi phí chỉ có ở database test, chưa được duyệt áp dụng lên môi trường triển khai.
 

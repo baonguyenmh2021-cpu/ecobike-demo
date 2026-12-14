@@ -180,11 +180,15 @@ render_summary = (
     or manifest.get('backendStatusText')
     or 'Đang chờ người dùng tạo Web Service trên Render Free (render.yaml đã đồng bộ codex/fullstack-integration); chưa có API cloud.'
 )
+mail_summary = (
+    manifest.get('mailStatusText')
+    or 'Đã có source/kiểm thử relay; chưa có chủ Gmail authorize/publish và xác minh nhận thư thật.'
+)
 table(['Thành phần','Hiện trạng'],[
  ['Vercel frontend',manifest['frontendUrl'] or 'Đã tạo project; chưa có deployment/URL website đã xác minh.'],
  ['Render Backend',render_summary],
  ['Neon PostgreSQL',neon_summary],
- ['Google mail HTTPS','Đã có source/kiểm thử relay; chưa có chủ Gmail authorize/publish và xác minh nhận thư thật.'],
+ ['Google mail HTTPS',mail_summary],
  ['Public demo','Người dùng đã chấp thuận công khai riêng project Vercel; quyền trong EcoBike vẫn giữ nguyên.'],
 ], [125,355])
 para('Vercel proxy /api sang Backend trước SPA fallback. Browser dùng cùng origin để giảm phụ thuộc cookie bên thứ ba; API không được cache công khai. Render dùng HOST 0.0.0.0, PORT do dịch vụ cấp, TLS PostgreSQL và origin cụ thể.')
