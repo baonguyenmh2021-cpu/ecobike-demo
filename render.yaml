@@ -1,0 +1,59 @@
+# Reviewed demo API configuration. No database migration or seed runs on deploy.
+services:
+  - type: web
+    name: ecobike-demo-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: codex/nguyen/submission-release-20261215
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --ignore-scripts && npm run build --workspace backend
+    startCommand: node backend/dist/main.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.15.0
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_SSL
+        value: 'true'
+      - key: DB_POOL_MAX
+        value: '5'
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: '5432'
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: OTP_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: COOKIE_SAME_SITE
+        value: lax
+      - key: MAIL_TRANSPORT
+        value: apps-script
+      - key: EMAIL_RELAY_URL
+        sync: false
+      - key: EMAIL_RELAY_SECRET
+        sync: false
+      - key: EMAIL_RELAY_NAMESPACE
+        value: ecobike-demo-submission
+      - key: CHECKOUT_TAX_RATE_PERCENT
+        sync: false
+      - key: CHECKOUT_DELIVERY_FEE_VND
+        sync: false
+      - key: NOTIFICATION_WORKER_ENABLED
+        value: 'false'
+      - key: HOLD_SWEEP_ENABLED
+        value: 'false'
+      - key: INVENTORY_ALERT_WORKER_ENABLED
+        value: 'false'
+      - key: PRICING_WORKER_ENABLED
+        value: 'false'

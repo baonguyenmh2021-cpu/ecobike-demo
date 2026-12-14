@@ -1,0 +1,32 @@
+# Checkpoint bản nộp — 14 December 2026
+
+## Mục tiêu hiện tại do người dùng chốt
+
+Ưu tiên bản nộp ngày15/12 gồm source GitHub, website đã deploy và báo cáo. Đây chưa phải chấp thuận giảm/xóa các UC còn thiếu hay tuyên bố100%. Người dùng xác nhận tài khoản Vercel `endenko`, chọn toàn bộ phương án miễn phí, cho phép công khai riêng project demo để giảng viên mở link. Chưa có tài khoản Render/Neon; cần người dùng đăng ký/đăng nhập. Không tự tạo dịch vụ trả phí, mua domain hoặc merge main.
+
+## Workspace và source
+
+- Workspace gốc vẫn ở `codex/nguyen/wf10-acceptance`, có test WF10 đang sửa và các thay đổi CRLF/deletion/context/logs ngoài phạm vi; không ghi đè hoặc stage toàn bộ.
+- Bản nộp tách bằng worktree `.worktrees/submission-release`, branch `codex/nguyen/submission-release-20261215`, từ integration `d55708e7be6f16715188fa0a75870cec506e34cf`. Node dependencies là junction tới node_modules có sẵn; không sửa dependencies ứng dụng.
+- Đã sửa deadlock expiry/cancel: khóa tập order hết hạn theo native ID trước inventory, freeze tập đó; lazy checkout dùng cùng thứ tự. Clock thực dùng cho expiry/released_at. Test native barrier giữ nguyên, không retry che lỗi.
+- Bổ sung transport `MAIL_TRANSPORT=apps-script` qua HTTPS. SMTP default giữ nguyên; URL Google cố định/validated, HMAC, timestamp, ACK gắn notification ID+namespace; response redirect chỉ GET sang Google content host, không forward signed body. Outbox plaintext message shape giữ nguyên, ID truyền riêng. Google Apps Script nguồn ở deployment/mail-relay; chỉ scope gửi email. Cache dedupe là best effort6h, không hứa exactly-once/mailbox arrival.
+- Render Blueprint Free không migration/seed, workers off tới khi cấu hình/data an toàn. Vercel config generator yêu cầu Backend HTTPS thật, API proxy trước SPA/private no-store. Không đặt URL giả hoặc API secret vào frontend.
+
+## Bằng chứng đã có
+
+- Native workflow4/4 PASS24361.4936ms; source cũ tái hiện cancellation HTTP500 ở `logs/wf10-expiry-cancellation-red.log` tại workspace chính.
+- Related backend12files73/73 PASS236203.7232ms trước transport mới; mail/auth/outbox/deployment7files22/22 PASS74664.1135ms sau transport (bao gồm7 relay unit). Không cộng các bộ để giả một full regression.
+- Vercel generator2/2 PASS; root `npm.cmd run build` PASS, frontend6.52s. Không rebuild backend khi các suite chạy.
+- Candidate production Chrome17/17 PASS1.7m, real API/local guarded60-table DB: auth, registration, cart/transfer/checkout, actual accessory/vehicle issue, inventory report. All ordinary workers off, no email thật. Generated screenshots require actual observation before final visual claim; baseline cart screenshots are from earlier observed integration.
+- Report generator đã tạo PDF12pages, HTML, Markdown và annex64UC từ tracker. Bản PDF hiện thể hiện cloud chưa setup, chưa final SHA; cần rebuild manifest/report sau commit/deploy và quan sát mỗi trang PNG. Bộ công cụ PDF nằm trong ignored `.cache/reporting`, PyMuPDF có sẵn ở cache workspace chính.
+
+## Cloud đã thực hiện và còn chặn
+
+- Created Vercel project `ecobike-demo-baonguyen`, ID `prj_qwwsc3FKsnMYjSANAydkNiiCL4tX`, team `team_blt8sqvJQ9ixAqMCP9WBUGga`, Node24.x, source private, no deployment/domain yet. User explicitly approved disabling Vercel SSO for this project only after auto-review initially rejected that persistent protection change; the approved retry succeeded. App auth/RBAC is unchanged.
+- Không có Render/Neon connector; tài khoản chưa tạo, chưa có backendURL/database credentials. Cần bước user login/registration qua browser. Chưa publish Google relay hay cấp quyền MailApp, chưa gửi/xác minh OTP thật.
+- Canonical57-table schema at database/migrations/001_schema.sql. Do not apply002_expenses on cloud without separate review. Read fallback already returns STORAGE_REVIEW_REQUIRED/null for missing expense storage. Do not use original development seed/passwords on public deployment; prepare reviewed fresh demo initialization with private credentials once exact new Neon target is available. Never migrate ecobike_db/copy whole test DB.
+- Checkout tax/shipping question remains pending; an explicit demo-only0%/0VND proposal has been asked for the submission, not assumed approved. No production business policy invented. UC43/UC63 and other original supplier/media/warranty gaps remain.
+
+## Điểm tiếp tục
+
+Chốt/review/push source nhánh nộp; cập nhật manifest với codeSHA/test thực tế; render/observe đủ12pages và chuẩn bị report links. Giữ fullstack tracker28 Backend TESTED/30 Frontend TESTED/0 VERIFIED đúng bằng chứng. Sau khi user có tài khoản: xác nhận Neon mới/trống, review bootstrap57/private credentials, provision Free Render with signed HTTPS mail settings, generate exact API rewrite, deploy Vercel from reviewed SHA, observe live browser critical journeys, record URLs/mail receipt/limitations, rebuild report, then push final source/doc checkpoint. No promises of assistant background work after session ends.

@@ -23,7 +23,7 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnMo
 
   onApplicationBootstrap(): void {
     if (process.env.NOTIFICATION_WORKER_ENABLED !== 'true') return;
-    if (!this.smtp.configured()) throw new Error('SMTP configuration is required for notification worker');
+    if (!this.smtp.configured()) throw new Error('Email delivery configuration is required for notification worker');
     this.schedule(0);
   }
 
@@ -66,7 +66,7 @@ export class NotificationDeliveryService implements OnApplicationBootstrap, OnMo
       }
       try {
         await this.smtp.send({ to: email.recipient ?? '',
-          subject: email.title ?? '', text: notificationText(email.body ?? '') });
+          subject: email.title ?? '', text: notificationText(email.body ?? '') }, email.id);
         await client.query(`
           UPDATE notifications SET status='SENT',sent_at=now(),attempts=attempts+1,
             last_error=NULL,next_retry_at=NULL WHERE id=$1

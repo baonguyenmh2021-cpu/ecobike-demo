@@ -168,18 +168,30 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     return minutes;
   }
 
-  private async releaseExpiredForProduct(client: PoolClient, productId: string) {
+  private async lockExpiringOrders(client: PoolClient, productIds: string[]) {
+    // Match cancellation/issue: lock the affected orders before any inventory.
+    // Freeze this set; newly expiring orders are handled by the next pass.
+    const orders = await client.query<{ id: string }>(`SELECT o.id::text AS id FROM orders o
+      WHERE o.status='PLACED' AND EXISTS (
+        SELECT 1 FROM order_items oi JOIN inventory_reservations r ON r.order_item_id=oi.id
+        WHERE oi.order_id=o.id AND oi.product_id=ANY($1::bigint[])
+          AND r.status='HELD' AND r.expires_at<=clock_timestamp())
+      ORDER BY o.id FOR UPDATE OF o`, [productIds]);
+    return orders.rows.map((row) => row.id);
+  }
+
+  private async releaseExpiredForProduct(client: PoolClient, productId: string, lockedOrderIds: string[]) {
     const expired = await client.query<{ id: string; quantity: number; order_id: string }>(`
       SELECT r.id,r.quantity,oi.order_id FROM inventory_reservations r
       JOIN order_items oi ON oi.id=r.order_item_id
       JOIN orders o ON o.id=oi.order_id
-      WHERE oi.product_id=$1 AND r.status='HELD' AND r.expires_at<=now()
-        AND o.status='PLACED'
-      ORDER BY r.id FOR UPDATE OF r`, [productId]);
+      WHERE oi.product_id=$1 AND r.status='HELD' AND r.expires_at<=clock_timestamp()
+        AND o.status='PLACED' AND o.id=ANY($2::bigint[])
+      ORDER BY r.id FOR UPDATE OF r`, [productId, lockedOrderIds]);
     if (expired.rows.length === 0) return;
     const ids = expired.rows.map((row) => row.id);
     const released = await client.query<{ quantity: number }>(`
-      UPDATE inventory_reservations SET status='RELEASED',released_at=now()
+      UPDATE inventory_reservations SET status='RELEASED',released_at=clock_timestamp()
       WHERE id=ANY($1::bigint[]) AND status='HELD' RETURNING quantity`, [ids]);
     const quantity = released.rows.reduce((sum, row) => sum + row.quantity, 0);
     const inventory = await client.query(`UPDATE inventories SET reserved_quantity=reserved_quantity-$2,
@@ -189,10 +201,10 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
     }
     for (const orderId of new Set(expired.rows.map((row) => row.order_id))) {
       const order = await client.query<{ status: string; payment_status: string;
-        hold_expires_at: Date }>(`SELECT status,payment_status,hold_expires_at
+        expired: boolean }>(`SELECT status,payment_status,hold_expires_at<=clock_timestamp() AS expired
         FROM orders WHERE id=$1 FOR UPDATE`, [orderId]);
       if (order.rows[0]?.status !== 'PLACED' ||
-        order.rows[0].hold_expires_at > new Date()) continue;
+        !order.rows[0].expired) continue;
       const stillHeld = await client.query(`SELECT 1 FROM order_items oi
         JOIN inventory_reservations r ON r.order_item_id=oi.id
         WHERE oi.order_id=$1 AND r.status='HELD' LIMIT 1`, [orderId]);
@@ -231,9 +243,11 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       ORDER BY oi.product_id LIMIT $1`, [limit, productId]);
     for (const row of candidates.rows) {
       await this.transactions.run(async (client) => {
+        const lockedOrderIds = await this.lockExpiringOrders(client, [row.product_id]);
+        if (!lockedOrderIds.length) return;
         await client.query(`SELECT product_id FROM inventories
           WHERE product_id=$1 FOR UPDATE`, [row.product_id]);
-        await this.releaseExpiredForProduct(client, row.product_id);
+        await this.releaseExpiredForProduct(client, row.product_id, lockedOrderIds);
         await this.notifications.sync(client, row.product_id);
       });
     }
@@ -296,6 +310,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       await this.carts.requireIdentityOnClient(client, identity, false, cartId);
       const lines = await this.lines(cartId, client);
       if (lines.length === 0) throw new BadRequestException('Giỏ hàng đang trống.');
+      const expiringOrderIds = await this.lockExpiringOrders(client, lines.map((line) => line.id));
       // Lock promotions before sorted product/inventory rows to match UC48 lock order.
       if (promoCode) {
         await client.query('SELECT id FROM promotions WHERE code=$1 FOR UPDATE', [promoCode]);
@@ -309,7 +324,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
           WHERE p.id=$1 FOR UPDATE OF p,i`, [line.id, line.quantity]);
         if (!locked.rows[0]) throw new ConflictException('Sản phẩm không còn tồn kho.');
         Object.assign(line, locked.rows[0]);
-        await this.releaseExpiredForProduct(client, line.id);
+        await this.releaseExpiredForProduct(client, line.id, expiringOrderIds);
         const available = await client.query<{ available: number }>(`
           SELECT (quantity_on_hand-reserved_quantity-quarantine_quantity)::int AS available
           FROM inventories WHERE product_id=$1`, [line.id]);

@@ -12,6 +12,10 @@ playwright-report/
 .cache/npm/
 .cache/python/
 .cache/python-core/
+.cache/reporting/
+.cache/pip/
+.worktrees/
+docs/submission/rendered/
 .vscode/
 .idea/
 .DS_Store

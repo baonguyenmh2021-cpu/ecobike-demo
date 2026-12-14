@@ -1,5 +1,70 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
 const {setup}=require('./helpers/stock-count-fixture.cjs');
+const {OrdersService}=require('../dist/modules/orders/orders.service');
+const {TransactionService}=require('../dist/database/transaction.service');
+
+test('WF10/WF11 targeted expiry and actual customer cancellation serialize natively without deadlock or double release',async()=>{
+ const c=await setup();let expiry,cancellation,release=()=>{},restore=()=>{};
+ try{
+  assert.equal((await c.db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);
+  const p=await c.product(),customer=(await c.db.query('SELECT id FROM customers WHERE user_id=$1',[c.actors.user.user.id])).rows[0],code='WF10-EXPIRY-RACE-'+randomUUID();
+  await c.db.query("INSERT INTO stock_movements(product_id,movement_type,signed_qty,unit_cost,source_type,source_id,operation_key,actor_id) VALUES($1,'OPENING',10,50,'OPENING',$1,$2,$3)",[p.id,'wf10-expiry-race:'+randomUUID(),c.actors.warehouse.user.id]);
+  const order=(await c.db.query("INSERT INTO orders(code,customer_id,channel,status,payment_status,receiver_name,receiver_phone,subtotal,total_amount,placed_at,fulfillment_method,hold_expires_at) VALUES($1,$2,'ONLINE','PLACED','UNPAID','Isolated expiry race','0900000001',100,100,now(),'PICKUP',now()+interval '1 minute') RETURNING id",[code,customer.id])).rows[0];
+  const item=(await c.db.query('INSERT INTO order_items(order_id,product_id,quantity,unit_price,sku_snapshot,name_snapshot) VALUES($1,$2,1,100,$3,$3) RETURNING id',[order.id,p.id,p.sku])).rows[0];
+  const hold=(await c.db.query("INSERT INTO inventory_reservations(order_item_id,quantity,status,expires_at,operation_key) VALUES($1,1,'HELD',now()+interval '1 minute',$2) RETURNING id",[item.id,'wf10-expiry-race-hold:'+randomUUID()])).rows[0];
+  const tracking=await c.request('/orders/'+code+'/tracking',undefined,{actor:'user'});assert.equal(tracking.status,200);const token=(await tracking.json()).cancellationToken;
+  await c.db.query("UPDATE orders SET hold_expires_at=clock_timestamp()+interval '200 milliseconds' WHERE id=$1",[order.id]);await c.db.query("UPDATE inventory_reservations SET expires_at=clock_timestamp()+interval '200 milliseconds' WHERE id=$1",[hold.id]);
+  let expired=false,until=Date.now()+10000;while(Date.now()<until){if((await c.db.query('SELECT expires_at<=clock_timestamp() expired FROM inventory_reservations WHERE id=$1',[hold.id])).rows[0].expired){expired=true;break;}await new Promise(r=>setTimeout(r,25));}assert.equal(expired,true);
+  const tx=c.app.get(TransactionService),original=tx.run.bind(tx);let ready;const reached=new Promise(r=>{ready=r;}),gate=new Promise(r=>{release=r;});let expiryPid,cancelPid,paused=false;
+  tx.run=work=>original(async client=>{const raw=client.query.bind(client);client.query=async(...args)=>{const sql=String(args[0]);if(/SELECT id,status,payment_status FROM orders\s+WHERE code=\$1 FOR UPDATE/.test(sql))cancelPid=(await raw('SELECT pg_backend_pid() pid')).rows[0].pid;const result=await raw(...args);if(!paused&&/SELECT[\s\S]*FROM inventories[\s\S]*FOR UPDATE/.test(sql)){paused=true;expiryPid=(await raw('SELECT pg_backend_pid() pid')).rows[0].pid;ready();await gate;}return result;};try{return await work(client);}finally{client.query=raw;}});restore=()=>{tx.run=original;};
+  expiry=c.app.get(OrdersService).releaseExpiredBatch(50,p.id).then(value=>({ok:true,value}),error=>({ok:false,code:error.code}));
+  let timer;try{await Promise.race([reached,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Expiry did not reach its native inventory lock')),15000);})]);}finally{clearTimeout(timer);}
+  cancellation=c.request('/orders/'+code+'/cancel',{reason:'Customer cancels an actually expired isolated hold'},{actor:'user',csrf:token});
+  let blocked=false;until=Date.now()+15000;while(Date.now()<until){if(cancelPid&&(await c.db.query('SELECT $1=ANY(pg_blocking_pids($2)) blocked',[expiryPid,cancelPid])).rows[0].blocked){blocked=true;break;}await new Promise(r=>setTimeout(r,25));}assert.equal(blocked,true,'Customer must wait on the actual expiry transaction, not a request retry');release();
+  const result=await expiry,response=await cancellation;assert.equal(result.ok,true,'Expiry must not lose a native database deadlock: '+(result.code??''));assert.equal(response.status,201);assert.equal((await response.json()).status,'CANCELED');
+  assert.deepEqual((await c.db.query('SELECT quantity_on_hand,reserved_quantity,quarantine_quantity FROM inventories WHERE product_id=$1',[p.id])).rows[0],{quantity_on_hand:10,reserved_quantity:0,quarantine_quantity:1});assert.equal((await c.db.query('SELECT status FROM inventory_reservations WHERE id=$1',[hold.id])).rows[0].status,'RELEASED');assert.equal(Number((await c.db.query('SELECT count(*) n FROM stock_movements WHERE product_id=$1',[p.id])).rows[0].n),1);
+  assert.equal(await c.app.get(OrdersService).releaseExpiredBatch(50,p.id),0);assert.equal((await(await c.request('/orders/'+code+'/cancel',{reason:'Same completed cancellation is replayed safely'},{actor:'user',csrf:token})).json()).changed,false);
+ }finally{release();if(expiry)await expiry;if(cancellation)await cancellation;restore();await c.app.close();}
+});
+
+for(const kind of ['ACCESSORY','VEHICLE'])test(`WF10 actual ${kind} checkout holds, targeted expiry, re-hold, issue and private report preserve physical stock and original serials`,async()=>{
+ const c=await setup();try{
+  assert.equal(process.env.NODE_ENV,'test');
+  assert.equal((await c.db.query('SELECT current_database() name')).rows[0].name,process.env.DB_NAME);
+  // Synthetic accepted opening stock is a prerequisite, not a claimed real receipt/QC.
+  const quantity=kind==='VEHICLE'?1:2,opening=kind==='VEHICLE'?3:8,p=await c.product(kind,opening);
+  await c.db.query('UPDATE inventories SET reserved_quantity=0,quarantine_quantity=0,min_quantity=$2 WHERE product_id=$1',[p.id,opening]);
+  if(kind==='VEHICLE')await c.db.query("UPDATE vehicle_units SET status='AVAILABLE' WHERE product_id=$1",[p.id]);
+  await c.db.query("INSERT INTO stock_movements(product_id,movement_type,signed_qty,unit_cost,source_type,source_id,operation_key,actor_id) VALUES($1,'OPENING',$2,50,'OPENING',$1,$3,$4)",[p.id,opening,'wf10-initial:'+randomUUID(),c.actors.warehouse.user.id]);
+  const originals=(await c.db.query('SELECT id,frame_number,actual_cost FROM vehicle_units WHERE product_id=$1 ORDER BY id',[p.id])).rows;
+  const stock=async()=>(await c.db.query('SELECT quantity_on_hand,reserved_quantity,quarantine_quantity FROM inventories WHERE product_id=$1',[p.id])).rows[0];
+  const episodes=async()=>(await c.db.query("SELECT id,status FROM notifications WHERE channel='INVENTORY' AND recipient=$1 ORDER BY id",[p.id])).rows;
+  const money=async()=>(await c.db.query('SELECT (SELECT count(*) FROM payments) payments,(SELECT count(*) FROM refunds) refunds,(SELECT count(*) FROM debts) debts,(SELECT count(*) FROM cash_transactions) cash')).rows[0],beforeMoney=await money();
+  const opened=await fetch(c.base+'/carts');assert.equal(opened.status,200);const cookie=opened.headers.get('set-cookie').split(';')[0],csrf=(await opened.json()).csrfToken;
+  const buyer=(path,body,key)=>fetch(c.base+path,{method:body===undefined?'GET':'POST',headers:{cookie,'content-type':'application/json','x-csrf-token':csrf,...(key?{'idempotency-key':key}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  const place=async()=>{assert.equal((await buyer('/carts/items',{sku:p.sku,quantity})).status,201);const qr=await buyer('/orders/quote?fulfillmentMethod=PICKUP');assert.equal(qr.status,200);const quote=await qr.json(),key=randomUUID(),body={receiverName:'WF10 isolated guest',receiverPhone:'0900000001',receiverEmail:'wf10-'+randomUUID()+'@example.test',fulfillmentMethod:'PICKUP',paymentPreference:'PAY_AT_PICKUP',quoteHash:quote.quoteHash};const r=await buyer('/orders',body,key);assert.equal(r.status,201);const order=await r.json();assert.deepEqual(await(await buyer('/orders',body,key)).json(),order);return order;};
+  const first=await place(),firstReservation=(await c.db.query('SELECT r.id,r.status FROM inventory_reservations r JOIN order_items i ON i.id=r.order_item_id WHERE i.order_id=$1',[first.id])).rows[0];assert.equal(firstReservation.status,'HELD');assert.deepEqual(await stock(),{quantity_on_hand:opening,reserved_quantity:quantity,quarantine_quantity:0});assert.deepEqual((await episodes()).map(x=>x.status),['OPEN']);
+  assert.equal(Number((await c.db.query('SELECT count(*) n FROM stock_movements WHERE product_id=$1',[p.id])).rows[0].n),1);
+  assert.deepEqual((await c.db.query('SELECT id,frame_number,actual_cost FROM vehicle_units WHERE product_id=$1 ORDER BY id',[p.id])).rows,originals);
+  // Advance only this isolated order's deadline into the immediate future; wait
+  // for real DB time, preserving chronological constraints and original history.
+  await c.db.query("UPDATE orders SET hold_expires_at=clock_timestamp()+interval '200 milliseconds' WHERE id=$1",[first.id]);await c.db.query("UPDATE inventory_reservations SET expires_at=clock_timestamp()+interval '200 milliseconds' WHERE id=$1",[firstReservation.id]);
+  let expired=false;const until=Date.now()+10000;while(Date.now()<until){if((await c.db.query('SELECT expires_at<=clock_timestamp() expired FROM inventory_reservations WHERE id=$1',[firstReservation.id])).rows[0].expired){expired=true;break;}await new Promise(r=>setTimeout(r,25));}assert.equal(expired,true);
+  const orders=c.app.get(OrdersService);assert.equal(await orders.releaseExpiredBatch(50,p.id),1);assert.equal(await orders.releaseExpiredBatch(50,p.id),0);
+  assert.equal((await c.db.query('SELECT status FROM orders WHERE id=$1',[first.id])).rows[0].status,'CANCELED');assert.equal((await c.db.query('SELECT status FROM inventory_reservations WHERE id=$1',[firstReservation.id])).rows[0].status,'RELEASED');assert.deepEqual(await stock(),{quantity_on_hand:opening,reserved_quantity:0,quarantine_quantity:0});assert.deepEqual((await episodes()).map(x=>x.status),['RESOLVED']);
+  const second=await place(),held=(await c.db.query('SELECT r.id,i.id item FROM inventory_reservations r JOIN order_items i ON i.id=r.order_item_id WHERE i.order_id=$1',[second.id])).rows[0];
+  const login=await fetch(c.base+'/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identifier:'demo_sales',password:'Demo@1234'})});assert.equal(login.status,200);const salesCookie=login.headers.get('set-cookie').split(';')[0],sales=await(await fetch(c.base+'/auth/me',{headers:{cookie:salesCookie}})).json();
+  assert.equal((await fetch(c.base+`/staff/orders/${second.id}/confirm`,{method:'PATCH',headers:{cookie:salesCookie,'x-csrf-token':sales.csrfToken}})).status,200);
+  const issueBody=kind==='VEHICLE'?{vehicleUnitId:String(originals[0].id)}:{},issuePath=`/inventory/reservations/${held.id}/issue`;
+  const issued=await c.request(issuePath,issueBody);assert.equal(issued.status,201);assert.equal((await issued.json()).changed,true);assert.equal((await(await c.request(issuePath,issueBody)).json()).changed,false);
+  assert.deepEqual(await stock(),{quantity_on_hand:opening-quantity,reserved_quantity:0,quarantine_quantity:0});assert.equal((await c.db.query('SELECT cogs_amount FROM order_items WHERE id=$1',[held.item])).rows[0].cogs_amount,(quantity*50).toFixed(2));
+  assert.deepEqual((await c.db.query('SELECT movement_type,signed_qty FROM stock_movements WHERE product_id=$1 ORDER BY id',[p.id])).rows,[{movement_type:'OPENING',signed_qty:opening},{movement_type:'SALE_ISSUE',signed_qty:-quantity}]);assert.deepEqual((await episodes()).map(x=>x.status),['RESOLVED','OPEN']);assert.deepEqual(await money(),beforeMoney);
+  const report=await c.request('/reports/inventory/'+p.id+'?from=2000-01-01&to=2099-01-01',undefined,{actor:'manager'});assert.equal(report.status,200);const data=await report.json(),entry=data.entries[0];assert.deepEqual([entry.onHand,entry.reserved,entry.quarantine,entry.available,entry.ledgerBalance,entry.ledgerMatches],[opening-quantity,0,0,String(opening-quantity),String(opening-quantity),true]);
+  assert.equal(data.movementTotal,2);assert.equal(data.unitTotal,kind==='VEHICLE'?opening:0);
+  if(kind==='VEHICLE'){assert.deepEqual((await c.db.query('SELECT id,frame_number,actual_cost FROM vehicle_units WHERE product_id=$1 ORDER BY id',[p.id])).rows,originals);assert.equal(data.units.filter(x=>x.physical).length,opening-1);assert.equal(data.units.find(x=>String(x.id)===String(originals[0].id)).physical,false);}
+  const hidden=new Set(['unitCost','unit_cost','actualCost','actual_cost','averageUnitCost','average_unit_cost','operationKey','operation_key']);const inspect=value=>{if(Array.isArray(value))return value.forEach(inspect);if(value&&typeof value==='object')for(const [key,item]of Object.entries(value)){assert.equal(hidden.has(key),false,'Private report must exclude costs and operation keys');inspect(item);}};inspect(data);
+ }finally{await c.app.close();}
+});
 
 test('WF10 implemented segment: real receipt/QC, stale recount, independent application, issue and alert episodes preserve one stock ledger',async()=>{
  const c=await setup();try{
