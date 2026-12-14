@@ -19,4 +19,4 @@ Thông tin đăng nhập demo phải được cấp riêng, không ghi vào GitH
 
 ## Trạng thái hiện tại
 
-Đã tạo project Vercel; chủ tài khoản chấp thuận công khai riêng project này. Chưa có deployment. Render, Neon và relay cần bước đăng nhập/cấp quyền của người dùng. Tiếp tục kiểm thử và hoàn thiện source trong khi chờ; các giới hạn nghiệp vụ còn lại nằm trong manifest và tracker.
+Đã tạo project Vercel (công khai theo chấp thuận người dùng) và đã khởi tạo/xác minh xong baseline 57 bảng trên Neon (`neondb`, 0 dòng dữ liệu). Chưa có deployment Backend/Frontend live: Render đang tạm hoãn theo yêu cầu người dùng; bootstrap tài khoản khởi tạo & catalog demo chờ chốt proposal `docs/architecture/neon-demo-bootstrap-proposal.md`; Google Apps Script relay chờ chủ Gmail cấp quyền/publish. Các giới hạn nghiệp vụ còn lại nằm trong manifest và tracker.

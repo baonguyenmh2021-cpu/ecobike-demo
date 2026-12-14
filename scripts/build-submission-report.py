@@ -85,13 +85,14 @@ md.append('# EcoBike — Báo cáo kỹ thuật và trạng thái bản nộp\n'
 web.append('<h1>EcoBike</h1><p class="subtitle">Báo cáo kỹ thuật và trạng thái bản nộp</p>')
 para('Hệ thống quản lý cửa hàng xe và phụ kiện, gồm cửa hàng trực tuyến, bán tại quầy và khu vực quản lý. Phạm vi yêu cầu gồm 64 Use Case, 36 nhóm nghiệp vụ và 16 workflow.')
 para('Ngày lập: '+manifest['reportDate']+'. Bản chuẩn bị nộp: '+manifest['submissionDate']+'.')
-para('Bản báo cáo phản ánh source và bằng chứng đã có. Chưa thể tuyên bố hoàn thiện toàn bộ bốn nhóm hoặc nghiệm thu 64/64 UC. Trạng thái cloud hiện tại: '+manifest['deploymentStatus']+'.')
+para('Bản báo cáo phản ánh source và bằng chứng đã có. Chưa thể tuyên bố hoàn thiện toàn bộ bốn nhóm hoặc nghiệm thu 64/64 UC.')
+para('Trạng thái cloud hiện tại: ' + manifest['deploymentStatus'] + '.', 'EcoSmall')
 table(['Chỉ tiêu','Trạng thái từ tracker'],[
     ['Backend đã TESTED',f"{be['TESTED']}/64 UC"],
     ['Frontend đã TESTED',f"{fe['TESTED']}/64 UC"],
     ['VERIFIED đầy đủ','0 UC; chưa nghiệm thu toàn bộ workflow'],
     ['Baseline database','57 bảng; không sửa database development'],
-    ['Database kiểm thử','60 bảng, cô lập; không suy ra cloud có60 bảng'],
+    ['Database kiểm thử','60 bảng, cô lập; không suy ra cloud có 60 bảng'],
 ], [190,290])
 para('Nhánh nộp: '+manifest['releaseBranch']+'. SHA code: '+(manifest['releaseCodeCommit'] or 'Chưa chốt; candidate đang được kiểm tra')+'.','EcoSmall')
 link('Repository EcoBike','https://github.com/baonguyenmh2021-cpu/ecobike-demo')
@@ -150,8 +151,8 @@ para('Đã tái hiện một ca hủy đơn đồng thời với expiry trả500
 page(); heading('5. Bằng chứng kiểm thử')
 table(['Bộ kiểm tra','Kết quả','Phạm vi chứng minh'],[[c['name'],c['result'],c['scope']] for c in manifest['checks']], [195,95,190])
 para('Các bộ trên có thể chồng lặp; không cộng để tuyên bố tổng số test độc lập. Kết quả trước thay đổi source được ghi rõ phạm vi và cần hồi quy phù hợp sau tích hợp. HTTP200 hoặc build thành công không tự chứng minh nghiệm thu nghiệp vụ.')
-para('Browser dùng Chrome, API thật và PostgreSQL test riêng; kiểm tra390/768/1024/1440/1920px, overflow, bàn phím và Axe. Chỉ tuyên bố quan sát trực quan với screenshot thực sự đã xem. Kiểm tra tự động không tương đương chứng nhận screen-reader/WCAG đầy đủ.')
-para('Lượt Chrome cũ6/8 timeout chờ request được giữ nguyên bằng chứng; chạy lại tuần tự không đổi source, timeout hoặc assertion đã đạt8/8. Không biến lượt lỗi thành PASS. Toàn bộ64UC/16workflow và hồi quy cuối toàn dự án vẫn là gate riêng.')
+para('Browser dùng Chrome, API thật và PostgreSQL test riêng; kiểm tra 390/768/1024/1440/1920px, overflow, bàn phím và Axe. Chỉ tuyên bố quan sát trực quan với screenshot thực sự đã xem. Kiểm tra tự động không tương đương chứng nhận screen-reader/WCAG đầy đủ.')
+para('Lượt Chrome cũ 6/8 timeout chờ request được giữ nguyên bằng chứng; chạy lại tuần tự không đổi source, timeout hoặc assertion đã đạt 8/8. Không biến lượt lỗi thành PASS. Toàn bộ 64 UC/16 workflow và hồi quy cuối toàn dự án vẫn là gate riêng.')
 
 page(); heading('6. Triển khai và email')
 neon_info = manifest.get('neonDatabase') or {}
@@ -171,9 +172,9 @@ table(['Thành phần','Hiện trạng'],[
  ['Google mail HTTPS','Đã có source/kiểm thử relay; chưa có chủ Gmail authorize/publish và xác minh nhận thư thật.'],
  ['Public demo','Người dùng đã chấp thuận công khai riêng project Vercel; quyền trong EcoBike vẫn giữ nguyên.'],
 ], [125,355])
-para('Vercel proxy /api sang Backend trước SPA fallback. Browser dùng cùng origin để giảm phụ thuộc cookie bên thứ ba; API không được cache công khai. Render dùng HOST0.0.0.0, PORT do dịch vụ cấp, TLS PostgreSQL và origin cụ thể.')
-para('Người dùng đã duyệt thuế demo0% và phí giao demo0đ ngày14/12/2026, giữ giá niêm yết hiện tại. Hai giá trị nằm trong cấu hình triển khai; đây là chính sách minh họa của bản nộp, chưa áp dụng kinh doanh thật.')
-para('Render Free có thể ngủ sau thời gian không có lưu lượng và chặn SMTP25/465/587. Mail relay dùng HTTPS, HMAC, giới hạn thời gian, ACK gắn ID/namespace và kiểm tra redirect. Google áp dụng quota; provider accepted không chứng minh người nhận đã thấy thư.')
+para('Vercel proxy /api sang Backend trước SPA fallback. Browser dùng cùng origin để giảm phụ thuộc cookie bên thứ ba; API không được cache công khai. Render dùng HOST 0.0.0.0, PORT do dịch vụ cấp, TLS PostgreSQL và origin cụ thể.')
+para('Người dùng đã duyệt thuế demo 0% và phí giao demo 0đ ngày 14/12/2026, giữ giá niêm yết hiện tại. Hai giá trị nằm trong cấu hình triển khai; đây là chính sách minh họa của bản nộp, chưa áp dụng kinh doanh thật.')
+para('Render Free có thể ngủ sau thời gian không có lưu lượng và chặn SMTP 25/465/587. Mail relay dùng HTTPS, HMAC, giới hạn thời gian, ACK gắn ID/namespace và kiểm tra redirect. Google áp dụng quota; provider accepted không chứng minh người nhận đã thấy thư.')
 for label,url in [('Render Free','https://render.com/docs/free'),('Vercel rewrites','https://vercel.com/docs/routing/rewrites'),('Google MailApp quota','https://developers.google.com/apps-script/guides/services/quotas')]:link(label,url)
 
 page(); heading('7. Kịch bản trình bày và giới hạn')

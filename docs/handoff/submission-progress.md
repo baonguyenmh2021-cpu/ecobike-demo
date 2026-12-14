@@ -1,6 +1,13 @@
 # Checkpoint bản nộp — 14 December 2026
 
-## Latest: Neon baseline initialized; Render deferred by user
+## Latest: Bootstrap proposal, Neon READ ONLY status verification, and refreshed submission report
+
+- Feature branch `codex/nguyen/neon-demo-bootstrap` (from `codex/fullstack-integration` `efadfad`): added tooling commit `64f0d8ca75798b9d0953d61179222659346b7be4` cleanly separating unblocked verification/proposal work while respecting deferred Render and untouched root workspace (`codex/nguyen/wf10-acceptance`).
+- Independent READ ONLY verification via `scripts/check-neon-demo.cjs` (`sslmode=verify-full` against root `backend/.env.release.private` `neondb`, zero credentials logged) confirmed live Neon PostgreSQL holds exact 57 baseline tables, 4 views, 572 constraints, and `0` rows across `roles`, `permissions`, `role_inheritance`, `role_permissions`, `system_settings`, `users`, `employees`, `products`, `orders`, and `notifications`.
+- Audited backend onboarding/ledger code (`StaffAccountsService`, `StaffApprovalService`, `RbacService`, `StaffCredentialsService`, `InventoryCountSnapshotService`, `warranty_policies`) and prepared `docs/architecture/neon-demo-bootstrap-proposal.md` + `scripts/demo-foundation-data.cjs` + unit suite (`6/6 PASS`): explains empty-DB circular `ADMIN`+`OWNER` constraint under `UC60`, enforces CSPRNG random temp passwords + `must_change_password=true` + private local output without `Demo@1234` or fabricated `approval_requests`/`email_verified_at`, and requests explicit user decision between Options `1A`/`1B` (Genesis pair only vs full 7 demo staff roles + private temp passwords) and `2A`/`2B` (minimal `[DEMO]` catalog + balanced `OPENING` stock vs empty catalog).
+- Updated `scripts/build-submission-report.py`, `docs/submission/release-manifest.json`, `docs/submission/README.md`, and regenerated/observed PDF/HTML/Markdown reports accurately showing Neon initialized (`neondb`, 57 tables, 0 rows), Render deferred by user, Vercel un-deployed pending backend HTTPS URL, mail relay unverified, and tracker counts (`Backend 28 TESTED`, `Frontend 30 TESTED`, `0 VERIFIED`).
+
+## Earlier: Neon baseline initialized; Render deferred by user
 
 - User created the Free Singapore Neon project `ecobike-demo` and saved its connection privately in the ORIGINAL workspace `backend/.env.release.private` (not the release worktree file). Original file is Git-ignored; no URL, password or relay key is printed or committed. Do not assume both private files contain the same settings.
 - User explicitly deferred Render setup. Do not resume provisioning Render until requested. This does not make the existing Vercel project a deployed working website.

@@ -4,7 +4,9 @@ Hệ thống quản lý cửa hàng xe và phụ kiện, gồm cửa hàng trự
 
 Ngày lập: 2026-12-14. Bản chuẩn bị nộp: 2026-12-15.
 
-Bản báo cáo phản ánh source và bằng chứng đã có. Chưa thể tuyên bố hoàn thiện toàn bộ bốn nhóm hoặc nghiệm thu 64/64 UC. Trạng thái cloud hiện tại: BLOCKED_ACCOUNT_SETUP.
+Bản báo cáo phản ánh source và bằng chứng đã có. Chưa thể tuyên bố hoàn thiện toàn bộ bốn nhóm hoặc nghiệm thu 64/64 UC.
+
+Trạng thái cloud hiện tại: NEON_BASELINE_INITIALIZED_RENDER_DEFERRED.
 
 | Chỉ tiêu | Trạng thái từ tracker |
 |---|---|
@@ -12,9 +14,9 @@ Bản báo cáo phản ánh source và bằng chứng đã có. Chưa thể tuy�
 | Frontend đã TESTED | 30/64 UC |
 | VERIFIED đầy đủ | 0 UC; chưa nghiệm thu toàn bộ workflow |
 | Baseline database | 57 bảng; không sửa database development |
-| Database kiểm thử | 60 bảng, cô lập; không suy ra cloud có60 bảng |
+| Database kiểm thử | 60 bảng, cô lập; không suy ra cloud có 60 bảng |
 
-Nhánh nộp: codex/nguyen/submission-release-20261215. SHA code: 95f4189b52874efa587c4c37957b8e45f88a247a.
+Nhánh nộp: codex/fullstack-integration. SHA code: 64f0d8ca75798b9d0953d61179222659346b7be4.
 
 [Repository EcoBike](https://github.com/baonguyenmh2021-cpu/ecobike-demo)
 
@@ -89,37 +91,35 @@ Bản candidate bổ sung test từ checkout thật cho cả phụ kiện và xe
 
 | Bộ kiểm tra | Kết quả | Phạm vi chứng minh |
 |---|---|---|
-| Workflow giữ hàng, hết hạn, hủy đồng thời và báo cáo | 4/4 PASS | Code sửa lỗi hết hạn giữ hàng |
-| Hồi quy Backend liên quan, 12 file | 73/73 PASS | Trước bổ sung transport email HTTPS |
-| Transport HTTPS và script relay | 7/7 PASS | Unit có double cô lập; chưa gửi thư thật |
-| Cấu hình Vercel | 2/2 PASS | API trước SPA, từ chối URL không an toàn |
-| Giỏ và checkout trên Chrome | 8/8 PASS, sau tích hợp 8/8 PASS | Bản tích hợp trước nhánh nộp, 5 viewport |
-| Component giỏ và chuyển giỏ | 21/21 PASS | Bản tích hợp trước nhánh nộp |
-| Auth, outbox và cấu hình deployment sau transport mới | 22/22 PASS | Bao gồm7 relay unit; API/PostgreSQL test, không gửi thư thật |
-| Chrome của candidate bản nộp | 17/17 PASS (1.7 phút) | Auth/register/cart/checkout/inventory, real API/testDB |
-| Build root | PASS | Backend và Frontend của candidate |
+| Workflow giữ hàng, hết hạn, hủy đồng thời và báo cáo | 4/4 PASS | Code sửa lỗi hết hạn giữ hàng (candidate 95f4189 & sau tích hợp 554bff0) |
+| Hồi quy Backend liên quan, 12 file | 73/73 PASS | Trước bổ sung transport email HTTPS (candidate trước 95f4189) |
+| Auth, outbox và cấu hình deployment sau transport mới | 22/22 PASS | Bao gồm 7 relay unit; API/PostgreSQL test trên SHA 95f4189, không gửi thư thật |
+| Chrome của candidate bản nộp (SHA 95f4189) | 17/17 PASS (1.7 phút) | Auth/register/cart/checkout/inventory trên real API/testDB trước init Neon |
+| Kiểm tra sau tích hợp 554bff0 (WF10 + relay/Vercel units) | 4/4 WF10 + 9/9 unit PASS | PostgreSQL WF10 cô lập + mail relay / Vercel units; chưa gửi thư thật |
+| Kiểm tra baseline Neon 57 bảng qua TLS verify-full | 2/2 + READ ONLY PASS | Xác nhận live neondb đúng 57 bảng, 4 views, 572 constraints, 0 dòng dữ liệu |
+| Unit test bootstrap RBAC/settings & cấu hình cloud | 6/6 PASS | 9 roles, 64 permissions, 28 settings, check-neon/init-neon/configure-vercel (64f0d8c) |
 
 Các bộ trên có thể chồng lặp; không cộng để tuyên bố tổng số test độc lập. Kết quả trước thay đổi source được ghi rõ phạm vi và cần hồi quy phù hợp sau tích hợp. HTTP200 hoặc build thành công không tự chứng minh nghiệm thu nghiệp vụ.
 
-Browser dùng Chrome, API thật và PostgreSQL test riêng; kiểm tra390/768/1024/1440/1920px, overflow, bàn phím và Axe. Chỉ tuyên bố quan sát trực quan với screenshot thực sự đã xem. Kiểm tra tự động không tương đương chứng nhận screen-reader/WCAG đầy đủ.
+Browser dùng Chrome, API thật và PostgreSQL test riêng; kiểm tra 390/768/1024/1440/1920px, overflow, bàn phím và Axe. Chỉ tuyên bố quan sát trực quan với screenshot thực sự đã xem. Kiểm tra tự động không tương đương chứng nhận screen-reader/WCAG đầy đủ.
 
-Lượt Chrome cũ6/8 timeout chờ request được giữ nguyên bằng chứng; chạy lại tuần tự không đổi source, timeout hoặc assertion đã đạt8/8. Không biến lượt lỗi thành PASS. Toàn bộ64UC/16workflow và hồi quy cuối toàn dự án vẫn là gate riêng.
+Lượt Chrome cũ 6/8 timeout chờ request được giữ nguyên bằng chứng; chạy lại tuần tự không đổi source, timeout hoặc assertion đã đạt 8/8. Không biến lượt lỗi thành PASS. Toàn bộ 64 UC/16 workflow và hồi quy cuối toàn dự án vẫn là gate riêng.
 
 ## 6. Triển khai và email
 
 | Thành phần | Hiện trạng |
 |---|---|
 | Vercel frontend | Đã tạo project; chưa có deployment/URL website đã xác minh. |
-| Render Backend | Chưa tạo tài khoản/service; chưa có API cloud. |
-| Neon PostgreSQL | Chưa tạo database demo và chưa khởi tạo baseline. |
+| Render Backend | Người dùng tạm hoãn triển khai Render; chưa có API cloud. |
+| Neon PostgreSQL | Đã khởi tạo baseline 57 bảng, 4 views, 572 constraints trên ecobike-demo (neondb, Singapore); chưa seed/tạo dữ liệu. |
 | Google mail HTTPS | Đã có source/kiểm thử relay; chưa có chủ Gmail authorize/publish và xác minh nhận thư thật. |
 | Public demo | Người dùng đã chấp thuận công khai riêng project Vercel; quyền trong EcoBike vẫn giữ nguyên. |
 
-Vercel proxy /api sang Backend trước SPA fallback. Browser dùng cùng origin để giảm phụ thuộc cookie bên thứ ba; API không được cache công khai. Render dùng HOST0.0.0.0, PORT do dịch vụ cấp, TLS PostgreSQL và origin cụ thể.
+Vercel proxy /api sang Backend trước SPA fallback. Browser dùng cùng origin để giảm phụ thuộc cookie bên thứ ba; API không được cache công khai. Render dùng HOST 0.0.0.0, PORT do dịch vụ cấp, TLS PostgreSQL và origin cụ thể.
 
-Người dùng đã duyệt thuế demo0% và phí giao demo0đ ngày14/12/2026, giữ giá niêm yết hiện tại. Hai giá trị nằm trong cấu hình triển khai; đây là chính sách minh họa của bản nộp, chưa áp dụng kinh doanh thật.
+Người dùng đã duyệt thuế demo 0% và phí giao demo 0đ ngày 14/12/2026, giữ giá niêm yết hiện tại. Hai giá trị nằm trong cấu hình triển khai; đây là chính sách minh họa của bản nộp, chưa áp dụng kinh doanh thật.
 
-Render Free có thể ngủ sau thời gian không có lưu lượng và chặn SMTP25/465/587. Mail relay dùng HTTPS, HMAC, giới hạn thời gian, ACK gắn ID/namespace và kiểm tra redirect. Google áp dụng quota; provider accepted không chứng minh người nhận đã thấy thư.
+Render Free có thể ngủ sau thời gian không có lưu lượng và chặn SMTP 25/465/587. Mail relay dùng HTTPS, HMAC, giới hạn thời gian, ACK gắn ID/namespace và kiểm tra redirect. Google áp dụng quota; provider accepted không chứng minh người nhận đã thấy thư.
 
 [Render Free](https://render.com/docs/free)
 
@@ -142,15 +142,17 @@ Chuẩn bị credentials riêng cho từng vai trò, SKU có tồn hợp lệ v�
 
 Kịch bản chi tiết nằm trong docs/submission/demo-script.md. Chỉ đánh dấu bước cloud đã chạy sau khi thực hiện và quan sát kết quả. Nếu email/cloud/chính sách chưa sẵn sàng, ghi BLOCKED và trình bày bằng chứng local đúng phạm vi.
 
-• Chưa đăng ký/đăng nhập Render và Neon; chưa có URL Backend hay kết nối database cloud.
+• Chờ quyết định người dùng cho bootstrap tài khoản khởi tạo (1A chỉ Genesis ADMIN+OWNER vs 1B đủ 7 vai trò demo) và phạm vi catalog [DEMO] trên neondb (docs/architecture/neon-demo-bootstrap-proposal.md).
+
+• Render Backend đang tạm hoãn theo yêu cầu người dùng; chưa có URL Backend để sinh rewrite Vercel và deploy website.
 
 • Relay Google Apps Script chưa được chủ Gmail cấp quyền và publish; chưa xác minh nhận OTP thật trên cloud.
 
 • Giữ baseline 57 bảng trên cloud. Ba bảng chi phí chỉ có ở database test, chưa được duyệt áp dụng lên môi trường triển khai.
 
-• Còn nghiệp vụ trả NCC đã ghi nợ/thanh toán, chênh lệch giá nhập, thu chi/chốt kỳ UC43, reset đặc quyền UC63, media và chính sách bảo hành độc lập.
+• Còn nghiệp vụ trả NCC đã ghi nợ/thanh toán, chênh lệch giá nhập, thu chi/chốt kỳ UC43, reset đặc quyền UC63, media/ảnh xe thật từ người dùng và chính sách bảo hành độc lập.
 
-• Chưa nghiệm thu đủ 64 UC và 16 workflow; không tuyên bố hoàn thành 100% hoặc VERIFIED.
+• Chưa nghiệm thu đủ 64 UC và 16 workflow (Backend 28 TESTED, Frontend 30 TESTED, 0 VERIFIED); không tuyên bố hoàn thành 100%.
 
 ## 8. Minh họa trạng thái giao diện đã kiểm tra
 
