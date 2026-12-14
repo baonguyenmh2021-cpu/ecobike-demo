@@ -5,7 +5,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    branch: codex/nguyen/submission-release-20261215
+    branch: codex/fullstack-integration
     autoDeployTrigger: 'off'
     buildCommand: npm ci --ignore-scripts && npm run build --workspace backend
     startCommand: node backend/dist/main.js

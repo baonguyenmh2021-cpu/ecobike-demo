@@ -156,15 +156,30 @@ para('Lượt Chrome cũ 6/8 timeout chờ request được giữ nguyên bằng
 
 page(); heading('6. Triển khai và email')
 neon_info = manifest.get('neonDatabase') or {}
-neon_summary = (
-    f"Đã khởi tạo baseline {neon_info.get('baselineTables', 57)} bảng, "
-    f"{neon_info.get('views', 4)} views, {neon_info.get('constraints', 572)} constraints "
-    f"trên {neon_info.get('project', 'Neon')} ({neon_info.get('database', 'neondb')}, "
-    f"{neon_info.get('region', 'Singapore')}); chưa seed/tạo dữ liệu."
-    if neon_info.get('initialized')
-    else 'Chưa tạo database demo và chưa khởi tạo baseline.'
+if neon_info.get('initialized') and neon_info.get('seeded'):
+    neon_summary = (
+        f"Đã khởi tạo baseline {neon_info.get('baselineTables', 57)} bảng, "
+        f"{neon_info.get('views', 4)} views, {neon_info.get('constraints', 572)} constraints "
+        f"và bootstrap {neon_info.get('bootstrapOption', '1B+2A')} "
+        "(9 roles, 64 permissions, 29 settings, 8 tài khoản mật khẩu tạm ngẫu nhiên, "
+        "6 SKU [DEMO], 12 xe AVAILABLE, 0 đơn/thanh toán giả) "
+        f"trên {neon_info.get('project', 'Neon')} ({neon_info.get('database', 'neondb')}, "
+        f"{neon_info.get('region', 'Singapore')})."
+    )
+elif neon_info.get('initialized'):
+    neon_summary = (
+        f"Đã khởi tạo baseline {neon_info.get('baselineTables', 57)} bảng, "
+        f"{neon_info.get('views', 4)} views, {neon_info.get('constraints', 572)} constraints "
+        f"trên {neon_info.get('project', 'Neon')} ({neon_info.get('database', 'neondb')}, "
+        f"{neon_info.get('region', 'Singapore')}); chưa seed/tạo dữ liệu."
+    )
+else:
+    neon_summary = 'Chưa tạo database demo và chưa khởi tạo baseline.'
+render_summary = (
+    manifest['backendUrl']
+    or manifest.get('backendStatusText')
+    or 'Đang chờ người dùng tạo Web Service trên Render Free (render.yaml đã đồng bộ codex/fullstack-integration); chưa có API cloud.'
 )
-render_summary = manifest['backendUrl'] or manifest.get('backendStatusText') or 'Người dùng tạm hoãn triển khai Render; chưa có API cloud.'
 table(['Thành phần','Hiện trạng'],[
  ['Vercel frontend',manifest['frontendUrl'] or 'Đã tạo project; chưa có deployment/URL website đã xác minh.'],
  ['Render Backend',render_summary],

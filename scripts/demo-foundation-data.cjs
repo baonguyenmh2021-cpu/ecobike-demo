@@ -143,6 +143,332 @@ const REQUIRED_RUNTIME_SETTINGS = [
   'FEEDBACK_SLA_HOURS',
 ];
 
+// Option 1B accounts: genesis ADMIN + OWNER plus 5 operational staff and 1 demo customer.
+// All use distinct non-public usernames, unique CSPRNG temporary passwords and must_change_password=true.
+const DEMO_ACCOUNTS_1B = [
+  {
+    username: 'ecobike_admin',
+    email: 'ecobike-admin@example.test',
+    roleCode: 'ADMIN',
+    kind: 'STAFF',
+    employeeCode: 'NV-DEMO-01',
+    department: 'Quản trị hệ thống',
+    note: 'Genesis ADMIN (UC60..UC64)',
+  },
+  {
+    username: 'ecobike_owner',
+    email: 'ecobike-owner@example.test',
+    roleCode: 'OWNER',
+    kind: 'STAFF',
+    employeeCode: 'NV-DEMO-02',
+    department: 'Chủ cửa hàng',
+    note: 'Genesis OWNER (UC54..UC59)',
+  },
+  {
+    username: 'ecobike_sales',
+    email: 'ecobike-sales@example.test',
+    roleCode: 'SALES_STAFF',
+    kind: 'STAFF',
+    employeeCode: 'NV-DEMO-03',
+    department: 'Bán hàng',
+    note: 'Nhân viên bán hàng (UC12, UC20..UC25)',
+  },
+  {
+    username: 'ecobike_warehouse',
+    email: 'ecobike-warehouse@example.test',
+    roleCode: 'WAREHOUSE_STAFF',
+    kind: 'STAFF',
+    employeeCode: 'NV-DEMO-04',
+    department: 'Kho vận',
+    note: 'Nhân viên kho (UC26..UC32)',
+  },
+  {
+    username: 'ecobike_tech',
+    email: 'ecobike-tech@example.test',
+    roleCode: 'TECHNICIAN',
+    kind: 'STAFF',
+    employeeCode: 'NV-DEMO-05',
+    department: 'Kỹ thuật bảo hành',
+    note: 'Kỹ thuật viên (UC33..UC37)',
+  },
+  {
+    username: 'ecobike_accountant',
+    email: 'ecobike-accountant@example.test',
+    roleCode: 'ACCOUNTANT',
+    kind: 'STAFF',
+    employeeCode: 'NV-DEMO-06',
+    department: 'Kế toán',
+    note: 'Kế toán (UC12, UC38..UC45)',
+  },
+  {
+    username: 'ecobike_manager',
+    email: 'ecobike-manager@example.test',
+    roleCode: 'MANAGER',
+    kind: 'STAFF',
+    employeeCode: 'NV-DEMO-07',
+    department: 'Quản lý cửa hàng',
+    note: 'Quản lý (UC46..UC53)',
+  },
+  {
+    username: 'ecobike_customer',
+    email: 'ecobike-customer@example.test',
+    roleCode: 'CUSTOMER',
+    kind: 'CUSTOMER',
+    fullName: '[DEMO] Khách hàng thử nghiệm',
+    phone: '0900000101',
+    note: 'Khách hàng mẫu (UC09..UC19)',
+  },
+];
+
+// Option 2A minimal [DEMO] catalog + balanced OPENING stock (zero orders/payments/debts/images).
+const DEMO_CATALOG_2A = {
+  vehicleTypes: [
+    { code: 'BICYCLE', name: 'Xe đạp' },
+    { code: 'E_BICYCLE', name: 'Xe đạp điện' },
+    { code: 'E_MOTORBIKE', name: 'Xe máy điện' },
+  ],
+  rootCategories: ['Xe', 'Phụ kiện'],
+  childCategories: [
+    { name: 'Xe địa hình', parentName: 'Xe' },
+    { name: 'Xe điện', parentName: 'Xe' },
+    { name: 'Mũ & Phụ tùng', parentName: 'Phụ kiện' },
+  ],
+  brands: [{ name: 'EcoBike Demo', status: 'ACTIVE' }],
+  warrantyPolicy: {
+    versionCode: 'DEMO-V1',
+    vehicleMonths: 12,
+    batteryMonths: 6,
+    motorMonths: 12,
+    terms:
+      '[DEMO] Chính sách bảo hành minh họa 12 tháng khung xe, 6 tháng pin/ắc-quy, 12 tháng động cơ (dữ liệu bản nộp, chưa phải cam kết thương mại).',
+    maintenanceSchedule: '[DEMO] Kiểm tra bảo dưỡng định kỳ mỗi 3 tháng hoặc 500 km.',
+  },
+  products: [
+    {
+      sku: 'DEMO-XD-01',
+      name: '[DEMO] Xe đạp địa hình Trail 27.5',
+      productKind: 'VEHICLE',
+      categoryName: 'Xe địa hình',
+      brandName: 'EcoBike Demo',
+      vehicleTypeCode: 'BICYCLE',
+      listPrice: '5500000.00',
+      costPriceReference: '4000000.00',
+      warrantyMonths: 12,
+      batteryWarrantyMonths: 0,
+      warrantyPolicyVersion: 'DEMO-V1',
+      color: 'Xanh rừng',
+      description: '[DEMO] Xe đạp địa hình minh họa cho danh mục và luồng xuất kho số khung.',
+      bicycleSpecs: {
+        frameMaterial: 'Hợp kim nhôm',
+        gearCount: 21,
+        brakeType: 'Phanh đĩa cơ',
+        frameSize: 'M',
+        wheelSizeIn: '27.50',
+      },
+      openingQty: 4,
+      minQuantity: 2,
+      units: [
+        { frameNumber: 'DEMO-FR-XD01-01', motorNumber: null, batterySerial: null },
+        { frameNumber: 'DEMO-FR-XD01-02', motorNumber: null, batterySerial: null },
+        { frameNumber: 'DEMO-FR-XD01-03', motorNumber: null, batterySerial: null },
+        { frameNumber: 'DEMO-FR-XD01-04', motorNumber: null, batterySerial: null },
+      ],
+    },
+    {
+      sku: 'DEMO-XD-02',
+      name: '[DEMO] Xe đạp thành phố Urban 26',
+      productKind: 'VEHICLE',
+      categoryName: 'Xe địa hình',
+      brandName: 'EcoBike Demo',
+      vehicleTypeCode: 'BICYCLE',
+      listPrice: '4200000.00',
+      costPriceReference: '3000000.00',
+      warrantyMonths: 12,
+      batteryWarrantyMonths: 0,
+      warrantyPolicyVersion: 'DEMO-V1',
+      color: 'Trắng ngà',
+      description: '[DEMO] Xe đạp đi phố minh họa cho kịch bản đặt hàng trực tuyến.',
+      bicycleSpecs: {
+        frameMaterial: 'Nhôm nhẹ',
+        gearCount: 7,
+        brakeType: 'Phanh đĩa',
+        frameSize: 'M',
+        wheelSizeIn: '26.00',
+      },
+      openingQty: 3,
+      minQuantity: 2,
+      units: [
+        { frameNumber: 'DEMO-FR-XD02-01', motorNumber: null, batterySerial: null },
+        { frameNumber: 'DEMO-FR-XD02-02', motorNumber: null, batterySerial: null },
+        { frameNumber: 'DEMO-FR-XD02-03', motorNumber: null, batterySerial: null },
+      ],
+    },
+    {
+      sku: 'DEMO-XE-01',
+      name: '[DEMO] Xe đạp điện City E-Bike 48V',
+      productKind: 'VEHICLE',
+      categoryName: 'Xe điện',
+      brandName: 'EcoBike Demo',
+      vehicleTypeCode: 'E_BICYCLE',
+      listPrice: '11800000.00',
+      costPriceReference: '8200000.00',
+      warrantyMonths: 12,
+      batteryWarrantyMonths: 6,
+      warrantyPolicyVersion: 'DEMO-V1',
+      color: 'Xanh dương',
+      description: '[DEMO] Xe đạp điện minh họa có số khung, động cơ và serial pin.',
+      electricSpecs: {
+        batteryType: 'Li-ion 48V',
+        voltage: '48.00',
+        capacity: '15.00',
+        motorPower: 350,
+        rangeKm: '50.00',
+        requiresPlate: false,
+        motorWarrantyMonths: 12,
+      },
+      openingQty: 3,
+      minQuantity: 2,
+      units: [
+        {
+          frameNumber: 'DEMO-FR-XE01-01',
+          motorNumber: 'DEMO-MT-XE01-01',
+          batterySerial: 'DEMO-BT-XE01-01',
+        },
+        {
+          frameNumber: 'DEMO-FR-XE01-02',
+          motorNumber: 'DEMO-MT-XE01-02',
+          batterySerial: 'DEMO-BT-XE01-02',
+        },
+        {
+          frameNumber: 'DEMO-FR-XE01-03',
+          motorNumber: 'DEMO-MT-XE01-03',
+          batterySerial: 'DEMO-BT-XE01-03',
+        },
+      ],
+    },
+    {
+      sku: 'DEMO-XE-02',
+      name: '[DEMO] Xe máy điện Eco Scooter S1',
+      productKind: 'VEHICLE',
+      categoryName: 'Xe điện',
+      brandName: 'EcoBike Demo',
+      vehicleTypeCode: 'E_MOTORBIKE',
+      listPrice: '18500000.00',
+      costPriceReference: '13200000.00',
+      warrantyMonths: 12,
+      batteryWarrantyMonths: 6,
+      warrantyPolicyVersion: 'DEMO-V1',
+      color: 'Đỏ đậm',
+      description: '[DEMO] Xe máy điện minh họa thuộc nhóm cần đăng ký biển số.',
+      electricSpecs: {
+        batteryType: 'LFP 60V',
+        voltage: '60.00',
+        capacity: '22.00',
+        motorPower: 1500,
+        rangeKm: '75.00',
+        requiresPlate: true,
+        motorWarrantyMonths: 12,
+      },
+      openingQty: 2,
+      minQuantity: 2,
+      units: [
+        {
+          frameNumber: 'DEMO-FR-XE02-01',
+          motorNumber: 'DEMO-MT-XE02-01',
+          batterySerial: 'DEMO-BT-XE02-01',
+        },
+        {
+          frameNumber: 'DEMO-FR-XE02-02',
+          motorNumber: 'DEMO-MT-XE02-02',
+          batterySerial: 'DEMO-BT-XE02-02',
+        },
+      ],
+    },
+    {
+      sku: 'DEMO-PK-01',
+      name: '[DEMO] Mũ bảo hiểm thể thao EcoHelmet',
+      productKind: 'ACCESSORY',
+      categoryName: 'Mũ & Phụ tùng',
+      brandName: 'EcoBike Demo',
+      vehicleTypeCode: null,
+      listPrice: '280000.00',
+      costPriceReference: '160000.00',
+      warrantyMonths: 0,
+      batteryWarrantyMonths: 0,
+      warrantyPolicyVersion: null,
+      color: 'Đen nhám',
+      description: '[DEMO] Phụ kiện mũ bảo hiểm kiểm soát tồn kho theo số lượng.',
+      openingQty: 15,
+      minQuantity: 5,
+      units: [],
+    },
+    {
+      sku: 'DEMO-PK-02',
+      name: '[DEMO] Bộ má phanh đĩa EcoBrake',
+      productKind: 'ACCESSORY',
+      categoryName: 'Mũ & Phụ tùng',
+      brandName: 'EcoBike Demo',
+      vehicleTypeCode: null,
+      listPrice: '150000.00',
+      costPriceReference: '85000.00',
+      warrantyMonths: 0,
+      batteryWarrantyMonths: 0,
+      warrantyPolicyVersion: null,
+      color: 'Đen',
+      description: '[DEMO] Phụ tùng má phanh thay thế phục vụ bán lẻ và sửa chữa.',
+      openingQty: 20,
+      minQuantity: 5,
+      units: [],
+    },
+  ],
+  suppliers: [
+    { code: 'NCC-DEMO-01', name: '[DEMO] Công ty Xe đạp Miền Trung', status: 'ACTIVE' },
+    { code: 'NCC-DEMO-02', name: '[DEMO] Nhà phân phối Linh kiện EcoParts', status: 'ACTIVE' },
+  ],
+  carriers: [
+    { name: '[DEMO] Giao hàng nội thành EcoShip', status: 'ACTIVE' },
+    { name: '[DEMO] Vận tải liên tỉnh DemoExpress', status: 'ACTIVE' },
+  ],
+  promotions: [
+    {
+      code: 'DEMO10',
+      discountType: 'PERCENTAGE',
+      discountValue: '10.00',
+      minOrder: '0.00',
+      channelScope: 'ALL',
+      maxUses: 100,
+      stackable: false,
+      status: 'ACTIVE',
+      scopeType: 'ALL',
+      isPublic: true,
+      maxDiscount: '1000000.00',
+    },
+    {
+      code: 'DEMO500K',
+      discountType: 'FIXED',
+      discountValue: '500000.00',
+      minOrder: '5000000.00',
+      channelScope: 'ALL',
+      maxUses: 50,
+      stackable: false,
+      status: 'ACTIVE',
+      scopeType: 'ALL',
+      isPublic: true,
+      maxDiscount: '500000.00',
+    },
+  ],
+  defaultMonthlyPoBudgetVnd: '150000000',
+};
+
+function currentVietnamMonth(now = new Date()) {
+  const formatted = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+  }).format(now);
+  return formatted.slice(0, 7);
+}
+
 function validateFoundationSpec() {
   const roleCodes = new Set(ROLES.map((r) => r.code));
   const permCodes = new Set(PERMISSIONS.map((p) => p[0]));
@@ -179,11 +505,87 @@ function validateFoundationSpec() {
   };
 }
 
+function validateDemoDatasetSpec() {
+  const foundation = validateFoundationSpec();
+  const roleCodes = new Set(ROLES.filter((r) => !r.isAbstract).map((r) => r.code));
+  const usernames = new Set();
+  const emails = new Set();
+  const empCodes = new Set();
+
+  for (const acc of DEMO_ACCOUNTS_1B) {
+    if (!roleCodes.has(acc.roleCode)) {
+      throw new Error(`INVALID_DEMO_ACCOUNT_ROLE:${acc.roleCode}`);
+    }
+    if (/^demo_/i.test(acc.username)) {
+      throw new Error(`PUBLIC_DEV_USERNAME_FORBIDDEN:${acc.username}`);
+    }
+    if (usernames.has(acc.username) || emails.has(acc.email)) {
+      throw new Error(`DUPLICATE_ACCOUNT_IDENTITY:${acc.username}`);
+    }
+    usernames.add(acc.username);
+    emails.add(acc.email);
+    if (acc.kind === 'STAFF') {
+      if (!acc.employeeCode || empCodes.has(acc.employeeCode)) {
+        throw new Error(`DUPLICATE_EMPLOYEE_CODE:${acc.employeeCode}`);
+      }
+      empCodes.add(acc.employeeCode);
+    }
+  }
+
+  for (const roleCode of roleCodes) {
+    if (!DEMO_ACCOUNTS_1B.some((a) => a.roleCode === roleCode)) {
+      throw new Error(`MISSING_ROLE_DEMO_ACCOUNT:${roleCode}`);
+    }
+  }
+
+  const frames = new Set();
+  const motors = new Set();
+  for (const prod of DEMO_CATALOG_2A.products) {
+    if (!prod.name.startsWith('[DEMO]')) {
+      throw new Error(`MISSING_DEMO_LABEL:${prod.sku}`);
+    }
+    if (prod.productKind === 'VEHICLE') {
+      if (!prod.vehicleTypeCode || prod.units.length !== prod.openingQty) {
+        throw new Error(`VEHICLE_UNIT_COUNT_MISMATCH:${prod.sku}`);
+      }
+      for (const u of prod.units) {
+        if (!u.frameNumber || frames.has(u.frameNumber)) {
+          throw new Error(`DUPLICATE_FRAME:${u.frameNumber}`);
+        }
+        frames.add(u.frameNumber);
+        if (u.motorNumber) {
+          if (motors.has(u.motorNumber)) {
+            throw new Error(`DUPLICATE_MOTOR:${u.motorNumber}`);
+          }
+          motors.add(u.motorNumber);
+        }
+      }
+    } else if (prod.productKind === 'ACCESSORY') {
+      if (prod.vehicleTypeCode !== null || prod.units.length !== 0 || prod.openingQty <= 0) {
+        throw new Error(`INVALID_ACCESSORY_STOCK:${prod.sku}`);
+      }
+    } else {
+      throw new Error(`UNKNOWN_PRODUCT_KIND:${prod.sku}`);
+    }
+  }
+
+  return {
+    ...foundation,
+    accountsCount: DEMO_ACCOUNTS_1B.length,
+    productsCount: DEMO_CATALOG_2A.products.length,
+    vehicleUnitsCount: frames.size,
+  };
+}
+
 module.exports = {
   CORE_SYSTEM_SETTINGS,
+  DEMO_ACCOUNTS_1B,
+  DEMO_CATALOG_2A,
   PERMISSIONS,
   REQUIRED_RUNTIME_SETTINGS,
   ROLES,
   ROLE_GRANTS,
+  currentVietnamMonth,
+  validateDemoDatasetSpec,
   validateFoundationSpec,
 };
