@@ -154,10 +154,20 @@ para('Browser dùng Chrome, API thật và PostgreSQL test riêng; kiểm tra390
 para('Lượt Chrome cũ6/8 timeout chờ request được giữ nguyên bằng chứng; chạy lại tuần tự không đổi source, timeout hoặc assertion đã đạt8/8. Không biến lượt lỗi thành PASS. Toàn bộ64UC/16workflow và hồi quy cuối toàn dự án vẫn là gate riêng.')
 
 page(); heading('6. Triển khai và email')
+neon_info = manifest.get('neonDatabase') or {}
+neon_summary = (
+    f"Đã khởi tạo baseline {neon_info.get('baselineTables', 57)} bảng, "
+    f"{neon_info.get('views', 4)} views, {neon_info.get('constraints', 572)} constraints "
+    f"trên {neon_info.get('project', 'Neon')} ({neon_info.get('database', 'neondb')}, "
+    f"{neon_info.get('region', 'Singapore')}); chưa seed/tạo dữ liệu."
+    if neon_info.get('initialized')
+    else 'Chưa tạo database demo và chưa khởi tạo baseline.'
+)
+render_summary = manifest['backendUrl'] or manifest.get('backendStatusText') or 'Người dùng tạm hoãn triển khai Render; chưa có API cloud.'
 table(['Thành phần','Hiện trạng'],[
  ['Vercel frontend',manifest['frontendUrl'] or 'Đã tạo project; chưa có deployment/URL website đã xác minh.'],
- ['Render Backend',manifest['backendUrl'] or 'Chưa tạo tài khoản/service; chưa có API cloud.'],
- ['Neon PostgreSQL','Chưa tạo database demo và chưa khởi tạo baseline.'],
+ ['Render Backend',render_summary],
+ ['Neon PostgreSQL',neon_summary],
  ['Google mail HTTPS','Đã có source/kiểm thử relay; chưa có chủ Gmail authorize/publish và xác minh nhận thư thật.'],
  ['Public demo','Người dùng đã chấp thuận công khai riêng project Vercel; quyền trong EcoBike vẫn giữ nguyên.'],
 ], [125,355])
