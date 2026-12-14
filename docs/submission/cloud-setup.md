@@ -20,7 +20,7 @@ Chỉ gửi thử tới địa chỉ người dùng cho phép. Không bật work
 
 Đăng nhập `https://dashboard.render.com/`, kết nối GitHub. Blueprint `render.yaml` tạo đúng một Web Service `plan: free`; không khai báo Postgres trả phí hay disk. Dùng nhánh nộp đã push. Không bật nâng cấp hay trial trả phí.
 
-Các biến cần nhập riêng: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `FRONTEND_ORIGINS`, hai giá trị thuế/phí đã được duyệt, URL/secret relay. `DB_SSL=true`, `DB_POOL_MAX=5`, `HOST=0.0.0.0`; giữ PORT do Render cấp. Không tắt kiểm tra chứng chỉ TLS.
+Các biến cần nhập riêng: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `FRONTEND_ORIGINS`, URL/secret relay. Thuế demo0% và phí giao demo0đ đã được người dùng chấp thuận ngày14/12/2026 và ghi trong Blueprint; chưa dùng kinh doanh thật. `DB_SSL=true`, `DB_POOL_MAX=5`, `HOST=0.0.0.0`; giữ PORT do Render cấp. Không tắt kiểm tra chứng chỉ TLS.
 
 Không bật worker trước khi dữ liệu đích và email đã được rà soát. Sau kiểm tra, bật có chủ đích notification worker và hold sweep cho riêng database demo. Pricing worker vẫn là opt-in. Kiểm tra `/api/health` và database health trước khi lấy URL Backend làm target cho Vercel.
 

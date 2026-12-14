@@ -46,9 +46,9 @@ services:
       - key: EMAIL_RELAY_NAMESPACE
         value: ecobike-demo-submission
       - key: CHECKOUT_TAX_RATE_PERCENT
-        sync: false
+        value: '0'
       - key: CHECKOUT_DELIVERY_FEE_VND
-        sync: false
+        value: '0'
       - key: NOTIFICATION_WORKER_ENABLED
         value: 'false'
       - key: HOLD_SWEEP_ENABLED

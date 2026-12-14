@@ -100,7 +100,7 @@ link('Bảng theo dõi 64 UC','https://github.com/baonguyenmh2021-cpu/ecobike-de
 page(); heading('1. Phạm vi và hiện trạng bốn nhóm')
 table(['Nhóm','Chức năng đã có và được kiểm tra ở nhiều phần','Phần còn cần hoàn thiện'],[
  ['1. Tài khoản','Đăng ký/OTP, login/logout, quên/đổi mật khẩu, phiên, quyền, quản trị và duyệt tài khoản nhân sự.','Quy tắc reset Owner/Admin UC63; nhận thư thật trên cloud; nghiệm thu IAM toàn tuyến.'],
- ['2. Bán hàng','Catalog, giỏ, chuyển giỏ rõ lựa chọn, checkout, đơn hàng, xuất/giao, thanh toán và chứng từ.','Chốt thuế/phí; đối chiếu đầy đủ chuỗi đến hóa đơn/bảo hành và bằng chứng bên ngoài.'],
+ ['2. Bán hàng','Catalog, giỏ, chuyển giỏ rõ lựa chọn, checkout, đơn hàng, xuất/giao, thanh toán và chứng từ.','Cấu hình demo0% thuế/0đ phí đã chốt; còn nghiệm thu chuỗi đến hóa đơn/bảo hành và bằng chứng bên ngoài.'],
  ['3. Nhập hàng','Nhà cung cấp, PO, ngân sách, nhận/QC, công nợ, thanh toán, xử lý hàng QC bị loại và đóng PO.','Trả NCC hàng đã ghi nợ/thanh toán, chênh lệch giá và full WF03.'],
  ['4. Vận hành','POS, kiểm kê, cảnh báo, đổi trả/sửa chữa, báo cáo, phần quản trị.','Thu chi/chốt kỳ UC43, quản trị bảo hành độc lập, media và đầy đủ workflow còn lại.'],
 ], [58,220,202])
@@ -162,6 +162,7 @@ table(['Thành phần','Hiện trạng'],[
  ['Public demo','Người dùng đã chấp thuận công khai riêng project Vercel; quyền trong EcoBike vẫn giữ nguyên.'],
 ], [125,355])
 para('Vercel proxy /api sang Backend trước SPA fallback. Browser dùng cùng origin để giảm phụ thuộc cookie bên thứ ba; API không được cache công khai. Render dùng HOST0.0.0.0, PORT do dịch vụ cấp, TLS PostgreSQL và origin cụ thể.')
+para('Người dùng đã duyệt thuế demo0% và phí giao demo0đ ngày14/12/2026, giữ giá niêm yết hiện tại. Hai giá trị nằm trong cấu hình triển khai; đây là chính sách minh họa của bản nộp, chưa áp dụng kinh doanh thật.')
 para('Render Free có thể ngủ sau thời gian không có lưu lượng và chặn SMTP25/465/587. Mail relay dùng HTTPS, HMAC, giới hạn thời gian, ACK gắn ID/namespace và kiểm tra redirect. Google áp dụng quota; provider accepted không chứng minh người nhận đã thấy thư.')
 for label,url in [('Render Free','https://render.com/docs/free'),('Vercel rewrites','https://vercel.com/docs/routing/rewrites'),('Google MailApp quota','https://developers.google.com/apps-script/guides/services/quotas')]:link(label,url)
 
