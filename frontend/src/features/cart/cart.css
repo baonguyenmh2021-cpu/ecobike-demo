@@ -24,4 +24,15 @@
 .add-to-cart { margin-top: 1.5rem; }
 .add-to-cart p { margin: .75rem 0 0; }
 .add-to-cart a { color: #123e32; font-weight: 700; }
+.guest-cart-transfer { max-width: 980px; }
+.guest-cart-transfer h1 { font-size: clamp(2rem,4vw,3rem); line-height: 1.15; letter-spacing: -.03em; color: #173d32; }
+.cart-transfer-form fieldset { border: 0; padding: 0; margin: 1.5rem 0; min-width: 0; display: grid; gap: 1rem; }
+.cart-transfer-form legend { font-weight: 700; margin-bottom: 1rem; }
+.cart-transfer-row,.cart-transfer-pending { border-top: 1px solid #d9e0d9; padding: 1.25rem 0; display: grid; gap: .65rem; overflow-wrap: anywhere; }
+.cart-transfer-row h2 { font-size: 1.15rem; margin: 0; }
+.cart-transfer-row p { margin: 0; }
+.cart-transfer-choice { display: flex; align-items: center; gap: .6rem; }
+.cart-transfer-row input[type=number] { width: 8rem; max-width: 100%; min-width: 0; box-sizing: border-box; padding: .6rem; border: 1px solid #9caf9f; border-radius: 3px; }
+.cart-transfer-form button,.cart-transfer-pending button,.guest-cart-transfer>button { padding: .75rem 1rem; max-width: 100%; border: 1px solid #173d32; border-radius: 3px; color: #fff; background: #173d32; cursor: pointer; }
+.guest-cart-transfer button:disabled { opacity: .6; cursor: default; }
 @media (max-width: 760px) { .cart-layout { grid-template-columns: 1fr; gap: 2rem; } .cart-item { flex-direction: column; } .cart-item-actions { justify-content: flex-start; max-width: none; } .cart-item-actions label,.cart-item-actions strong { text-align: left; } }

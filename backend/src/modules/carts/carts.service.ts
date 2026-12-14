@@ -8,6 +8,10 @@ import { SessionService } from '../auth/session.service';
 
 export interface CartIdentity { customerId: string | null; token: string; guest: boolean }
 const guestPattern = /^[A-Za-z0-9_-]{43}$/;
+export function guestCartToken(cookie:string|undefined):string|null {
+  const supplied=cookie?.split(';').map(part=>part.trim()).find(part=>part.startsWith('ecobike_cart='))?.slice('ecobike_cart='.length);
+  return supplied&&guestPattern.test(supplied)?supplied:null;
+}
 const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
 const guestCsrf = (token: string) => createHmac('sha256', token)
   .update('ecobike-cart-csrf-v1').digest('base64url');
@@ -28,8 +32,7 @@ export class CartsService {
       if (!customer.rows[0]) throw new ForbiddenException('Tài khoản chưa có hồ sơ khách hàng.');
       return { customerId: customer.rows[0].id, token: sessionToken, guest: false };
     }
-    const supplied = cookie?.split(';').map((part) => part.trim())
-      .find((part) => part.startsWith('ecobike_cart='))?.slice('ecobike_cart='.length);
+    const supplied = guestCartToken(cookie);
     if (supplied && guestPattern.test(supplied)) {
       const existing = await this.database.query<{ expired: boolean }>(`
         SELECT expires_at<=now() AS expired FROM carts WHERE guest_token_hash=$1`,
@@ -101,7 +104,7 @@ export class CartsService {
       lineTotal: this.formatCents(this.cents(row.list_price) * BigInt(row.quantity)) }));
     const subtotal = this.formatCents(items.reduce((sum, item) =>
       sum + this.cents(item.lineTotal), 0n));
-    return { items, subtotal, canCheckout: items.length > 0 && items.every((item) => item.canCheckout),
+    return { items, subtotal, guest:identity.guest, canCheckout: items.length > 0 && items.every((item) => item.canCheckout),
       csrfToken: this.csrf(identity), note: 'Giá và tồn sẽ được kiểm tra lại khi đặt hàng; giỏ không giữ hàng.' };
   }
 

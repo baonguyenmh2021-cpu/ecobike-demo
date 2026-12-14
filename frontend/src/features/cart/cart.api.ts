@@ -13,6 +13,7 @@ export interface CartItem {
 }
 
 export interface Cart {
+  guest?: boolean;
   items: CartItem[];
   subtotal: string;
   canCheckout: boolean;

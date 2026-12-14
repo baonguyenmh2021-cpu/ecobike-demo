@@ -50,4 +50,8 @@ Use synthetic documents only for explicitly isolated automated fixtures. Real em
 
 ## Evidence and failures
 
+### Explicit guest-to-account cart review (Group2 / UC10)
+
+Use one browser with a guest cart and a separate account cart. Before login add two distinct available SKUs. Sign in using the cart's login link; expect `/cart/guest-transfer`, no preselected rows and no automatic account quantity changes. Select one SKU, enter the final account quantity (not an added quantity), confirm, then check `/cart`. Only selected guest rows leave the guest cart; other rows stay. Neither cart reserves stock. Changing the account cart in another tab after review must require fresh review rather than silently overwrite it. If the write response is lost, retry the retained operation before choosing a new transfer; the saved result must not repeat the write or overwrite later cart edits. Use isolated test data; do not expose personal credentials or use fabricated external documents.
+
 For each failure retain the business code, time, viewport, visible error and sanitized request/response status; exclude cookies, credentials and OTP. Do not fix records with direct SQL to force a demo through a blocked business gate. Log the defect, repair the implementation and rerun the original steps on safe isolated data. Only mark a UC VERIFIED after all of its original acceptance criteria and applicable workflow evidence are satisfied; production deployment and main approval are separate gates.

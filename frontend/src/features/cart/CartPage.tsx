@@ -43,12 +43,14 @@ export default function CartPage() {
     {error && <p role="alert" className="form-error">{error}</p>}
     {notice && <p role="status" className="form-success">{notice}</p>}
     {cart && <><p className="cart-note">{cart.note}</p>
+      {cart.guest===false&&<p><Link to="/cart/guest-transfer">Xem và chuyển giỏ trước khi đăng nhập</Link></p>}
+      {cart.guest===true&&cart.items.length>0&&<p><Link to="/login?redirect=%2Fcart%2Fguest-transfer">Đăng nhập để chuyển giỏ này sang tài khoản</Link></p>}
       {cart.items.length === 0 ? <div className="cart-empty"><h2>Giỏ hàng đang trống</h2>
         <p>Chọn sản phẩm trong cửa hàng để bắt đầu.</p><Link to="/products">Xem sản phẩm</Link></div> :
         <div className="cart-layout"><div className="cart-items">
           {cart.items.map((item) => <article className="cart-item" key={item.sku}>
             <div><Link className="cart-item-name" to={`/products/${encodeURIComponent(item.sku)}`}>
-              {item.name}</Link><p>Mã: {item.sku}</p><p>Đơn giá hiện tại: {money(Number(item.unitPrice))}</p>
+              {item.name}</Link><p>Mã: {item.sku}</p><p>Đơn giá hiện tại: {money(item.unitPrice)}</p>
               {!item.canCheckout && <p role="alert" className="cart-unavailable">Sản phẩm không còn đủ hàng hoặc đã ngừng bán. Hãy giảm số lượng hoặc bỏ khỏi giỏ.</p>}</div>
             <div className="cart-item-actions"><label htmlFor={`cart-quantity-${item.id}`}>Số lượng</label>
               <input id={`cart-quantity-${item.id}`} type="number" min="1" max="100"
@@ -60,10 +62,10 @@ export default function CartPage() {
                 onClick={() => void change(item.sku, false)}>Cập nhật</button>
               <button className="cart-remove" disabled={busy !== null}
                 onClick={() => void change(item.sku, true)}>Bỏ khỏi giỏ</button>
-              <strong>{money(Number(item.lineTotal))}</strong></div>
+              <strong>{money(item.lineTotal)}</strong></div>
           </article>)}
         </div><aside className="cart-summary"><h2>Tạm tính</h2>
-          <div><span>{cart.items.length} sản phẩm</span><strong>{money(Number(cart.subtotal))}</strong></div>
+          <div><span>{cart.items.length} sản phẩm</span><strong>{money(cart.subtotal)}</strong></div>
           <p>Giá và tồn có thể thay đổi trước khi đặt hàng. Chưa gồm VAT và phí giao hàng.</p>
           {cart.canCheckout ? <Link className="cart-checkout" to="/checkout">Tiếp tục đặt hàng</Link> :
             <p>Có sản phẩm cần điều chỉnh trước khi đặt hàng.</p>}

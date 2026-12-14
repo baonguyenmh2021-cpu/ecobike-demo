@@ -1,0 +1,13 @@
+# UC10 guest cart transfer API
+
+- GET `/api/carts/guest-transfer`: live FULL session/customer profile plus optional guest cookie; private/no-store. One caller REPEATABLE READ READ ONLY source snapshot. Returns `{accountUserId,available,snapshot,items}`. Items include SKU/name, guest/account quantity, exact provisional unitPrice, current availability and canTransfer. No cart ID, guest cookie/hash or raw audit is projected. Empty/expired/missing guest source returns available:false and no items.
+- POST same route: `{expectedSnapshot,lines:[{sku,quantity}]}`, session CSRF and UUID Idempotency-Key. Strict nested DTOs,1..100 unique SKUs, quantity integer1..100; no arbitrary target/authority/price fields. Sets reviewed final account quantity and removes only selected guest rows on the same transaction. Returns frozen `{changed,transferred,items}`. No implicit addition.
+- Existing GET `/api/carts` adds compatible boolean `guest` for the review entry link. Existing quantity/price/subtotal fields stay compatible; storefront display now passes exact money strings directly to its formatter instead of Number conversion.
+
+Locks: operation advisory key -> shared RBAC graph -> native actor user SHARE -> actual customer SHARE -> native sorted source/target cart UPDATE -> native sorted product/inventory SHARE. First-account cart creation is transactional; an absent empty cart ID is not part of the preview hash, while actual owner and every existing row are. Guest capability/expiry are rechecked after lock waits. No GET creation or partial commit on failure. Same-key replay still requires live authorization and matching actor/guest capability/intent; it never overwrites subsequent account edits.
+
+Domain effects are owned by CartsModule. CART_TRANSFERRED stores immutable original quantities/frozen result on caller client; reviewed UC64 metadata adds the action and carts entity without exposing before/after JSON. No inventory movement/reservation, financial effect, catalog change or external action.
+
+400 invalid key/body/nested flags/duplicates,401 missing/revoked/expired account session,403 CSRF/limited/no eligible customer profile,409 missing/expired/rotated guest capability, stale source, ineligible quantities or changed replay intent. No new schema/permission grant or automatic login merge.
+
+Frontend `/cart/guest-transfer` provides explicit unchecked selections, final quantities, exact provisional prices, empty/unavailable/loading/error/success states and original-key unknown-result retry. `/cart` offers appropriate authenticated review or guest login-return links. Original checkout remains separate.
