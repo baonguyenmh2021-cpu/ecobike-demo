@@ -2,6 +2,8 @@
 
 ## Unreleased — 14 December 2026
 
+- UC10/UC11 recheck live customer/session or exact guest-cart capability and actual expiry across native lock waits and before commit; denied writes preserve cart/stock/order history. Main cart prevents checkout of unsaved edits and uses authoritative reload after uncertain results. Backend50/50, components21/21, Chrome8/8 plus post8/8 PASS. UC10 functional TESTED; full workflow/VERIFIED remains separate.
+
 - UC10 adds explicit guest-to-account final-quantity review and atomic selected-line transfer with immutable original-key retry; login alone has no merge effect. Backend39/39, focused components12/12 and Chrome6/6 PASS, real API/isolated PostgreSQL. Exact cart decimal display and public image filtering remain intact.
 
 - UC10 cart JSON excludes private reference-image metadata while retaining published fallback and immutable images; responses are private/no-store. Guest/account/API/PG tests7/7 and real Chrome3/3 + post3/3 PASS, without changing stock or response fields.
