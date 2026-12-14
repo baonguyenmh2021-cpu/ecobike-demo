@@ -15,10 +15,16 @@ function mount(path='/',permissions=['UC61']){return render(<MemoryRouter initia
 beforeEach(()=>{vi.mocked(rbacRequests).mockReset().mockResolvedValue(list);vi.mocked(readRbac).mockReset().mockResolvedValue(graph);vi.mocked(rbacWrite).mockReset().mockResolvedValue({id:request.id,status:'SUBMITTED'});});
 it('UC61 no permission never loads requests or graph',async()=>{mount('/',[]);await screen.findByRole('alert');expect(rbacRequests).not.toHaveBeenCalled();expect(readRbac).not.toHaveBeenCalled();});
 it('UC61 Admin proposal binds exact role/revision, selected direct grants and parents without authority flags',async()=>{
- mount();await screen.findByLabelText('Vai trò cần đổi');const u=userEvent.setup();await u.selectOptions(screen.getByLabelText('Vai trò cần đổi'),roleId);await u.selectOptions(screen.getByLabelText('Quyền trực tiếp'),['21']);await u.deselectOptions(screen.getByLabelText('Quyền trực tiếp'),['20']);await u.type(screen.getByLabelText('Lý do đề xuất'),'Điều chỉnh nhiệm vụ hợp lệ');await u.click(screen.getByRole('button',{name:'Trình Owner duyệt'}));await waitFor(()=>expect(rbacWrite).toHaveBeenCalled());expect(vi.mocked(rbacWrite).mock.calls[0].slice(0,3)).toEqual(['/admin/rbac/requests',{roleId,expectedRevision:revision,permissionIds:['21'],parentRoleIds:['1'],reason:'Điều chỉnh nhiệm vụ hợp lệ'},'csrf']);expect(vi.mocked(rbacWrite).mock.calls[0][3]).toMatch(/^[a-f0-9-]{36}$/);
+ mount();await screen.findByLabelText('Vai trò cần đổi');const u=userEvent.setup();await u.selectOptions(screen.getByLabelText('Vai trò cần đổi'),roleId);
+ expect(screen.getByRole('option',{name:/Xử lý đơn hàng online \(UC20\)/})).toBeTruthy();
+ expect(screen.getByRole('option',{name:/Bán hàng tại quầy \(POS\) \(UC21\)/})).toBeTruthy();
+ expect(screen.getByText(/Quyền trực tiếp đã chọn: Xử lý đơn hàng online \(UC20\)/)).toBeTruthy();
+ await u.selectOptions(screen.getByLabelText('Quyền trực tiếp'),['21']);await u.deselectOptions(screen.getByLabelText('Quyền trực tiếp'),['20']);
+ expect(screen.getByText(/Quyền trực tiếp đã chọn: Bán hàng tại quầy \(POS\) \(UC21\)/)).toBeTruthy();
+ await u.type(screen.getByLabelText('Lý do đề xuất'),'Điều chỉnh nhiệm vụ hợp lệ');await u.click(screen.getByRole('button',{name:'Trình Owner duyệt'}));await waitFor(()=>expect(rbacWrite).toHaveBeenCalled());expect(vi.mocked(rbacWrite).mock.calls[0].slice(0,3)).toEqual(['/admin/rbac/requests',{roleId,expectedRevision:revision,permissionIds:['21'],parentRoleIds:['1'],reason:'Điều chỉnh nhiệm vụ hợp lệ'},'csrf']);expect(vi.mocked(rbacWrite).mock.calls[0][3]).toMatch(/^[a-f0-9-]{36}$/);
 });
 it('UC61 Owner sees frozen before/after and independent decision, never loads Admin configuration',async()=>{
- vi.mocked(rbacRequests).mockResolvedValue({...list,actorRole:'OWNER',rows:[{...request,canDecide:true}]});mount('/?request='+request.id);await screen.findByText('Quyền đề xuất');expect(readRbac).not.toHaveBeenCalled();expect(screen.queryByLabelText('Vai trò cần đổi')).toBeNull();await userEvent.type(screen.getByLabelText('Lý do xử lý'),'Owner kiểm tra độc lập');await userEvent.click(screen.getByRole('button',{name:'Owner duyệt'}));await waitFor(()=>expect(rbacWrite).toHaveBeenCalledWith('/approvals/'+request.id+'/decision',{expectedVersion:1,expectedRevision:revision,decision:'APPROVED',reason:'Owner kiểm tra độc lập'},'csrf',expect.any(String)));
+ vi.mocked(rbacRequests).mockResolvedValue({...list,actorRole:'OWNER',rows:[{...request,canDecide:true}]});mount('/?request='+request.id);await screen.findByText('Quyền đề xuất');expect(screen.getByText('Xử lý đơn hàng online (UC20)')).toBeTruthy();expect(screen.getByText('Bán hàng tại quầy (POS) (UC21)')).toBeTruthy();expect(readRbac).not.toHaveBeenCalled();expect(screen.queryByLabelText('Vai trò cần đổi')).toBeNull();await userEvent.type(screen.getByLabelText('Lý do xử lý'),'Owner kiểm tra độc lập');await userEvent.click(screen.getByRole('button',{name:'Owner duyệt'}));await waitFor(()=>expect(rbacWrite).toHaveBeenCalledWith('/approvals/'+request.id+'/decision',{expectedVersion:1,expectedRevision:revision,decision:'APPROVED',reason:'Owner kiểm tra độc lập'},'csrf',expect.any(String)));
 });
 it('UC61 stale Owner request allows rejection while approval is disabled',async()=>{
  vi.mocked(rbacRequests).mockResolvedValue({...list,actorRole:'OWNER',rows:[{...request,canDecide:true,sourceCurrent:false}]});mount('/?request='+request.id);await screen.findByText('Quyền đề xuất');await userEvent.type(screen.getByLabelText('Lý do xử lý'),'Từ chối nguồn đã thay đổi');expect((screen.getByRole('button',{name:'Owner duyệt'}) as HTMLButtonElement).disabled).toBe(true);await userEvent.click(screen.getByRole('button',{name:'Từ chối'}));await waitFor(()=>expect(vi.mocked(rbacWrite).mock.calls[0][1]).toMatchObject({decision:'REJECTED',expectedRevision:revision}));
@@ -31,3 +37,21 @@ it('UC61 own session revocation shows fresh-login guidance and performs no authe
 });
 it('UC61 invalid URL is rejected and clearing reaches genuine empty state',async()=>{vi.mocked(rbacRequests).mockResolvedValue({...list,rows:[],total:0,actorRole:'OWNER'});mount('/?approved=true');await screen.findByRole('alert');expect(rbacRequests).not.toHaveBeenCalled();await userEvent.click(screen.getByRole('button',{name:'Xóa bộ lọc'}));await screen.findByText('Chưa có yêu cầu phân quyền.');});
 it('UC61 malformed original proof exposes no package or decision/apply action',async()=>{vi.mocked(rbacRequests).mockResolvedValue({...list,actorRole:'OWNER',rows:[{...request,proofValid:false,package:null}]});mount('/?request='+request.id);await screen.findByRole('alert');expect(screen.queryByRole('button',{name:'Owner duyệt'})).toBeNull();expect(screen.queryByRole('button',{name:'Áp dụng gói đã duyệt'})).toBeNull();});
+it('UC61 diff safely formats unknown permission codes alongside mapped UC codes', async () => {
+  const customReq: RbacRequest = {
+    ...request,
+    package: {
+      ...request.package!,
+      before: { permissionIds: ['99'], parentRoleIds: [] },
+      permissionIds: ['20'],
+      permissionLabels: [
+        ...request.package!.permissionLabels,
+        { id: '99', code: 'UC99_LEGACY', module: 'custom', action: 'PATCH' },
+      ],
+    },
+  };
+  vi.mocked(rbacRequests).mockResolvedValue({ ...list, actorRole: 'OWNER', rows: [customReq] });
+  mount('/?request=' + request.id);
+  await screen.findByText('Quyền chưa định danh (UC99_LEGACY)');
+  expect(screen.getByText('Xử lý đơn hàng online (UC20)')).toBeTruthy();
+});

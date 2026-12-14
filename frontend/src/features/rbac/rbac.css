@@ -12,7 +12,8 @@
 .rbac-filters select:not([multiple]) { height:44px; }
 .rbac-selection { font-size:14px; margin:16px 0; }
 .rbac-filters input,.rbac-filters select { width:100%; min-width:0; min-height:44px; box-sizing:border-box; }
-.rbac-code { display:block; font-size:14px; font-weight:500; margin-top:6px; overflow-wrap:anywhere; }
+.rbac-code { display:block; color:#42594a; font-size:13px; font-weight:500; margin-top:4px; overflow-wrap:anywhere; }
+.rbac-permission-name,.rbac-module-name { display:block; font-weight:600; color:#173d32; overflow-wrap:anywhere; }
 .rbac-summary { margin:20px 0 28px; }
 .rbac-summary>div { display:grid; grid-template-columns:180px minmax(0,1fr); gap:12px; padding:10px 0; border-bottom:1px solid #dde5df; }
 .rbac-summary dt { font-weight:600; }.rbac-summary dd { margin:0; overflow-wrap:anywhere; }
