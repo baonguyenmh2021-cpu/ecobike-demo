@@ -22,3 +22,5 @@ Source: docs/context/01_NGHIEP_VU_64UC_16WF.md section5.3. Existing tests are hi
 | WF16 | WF16 — Quản lý nhân viên, tài khoản và phân quyền | wf07-wf08-wf14-wf16-identity-access.integration.test.cjs | Inspect original happy/alternative/exception paths and related UC blockers; implement missing authorized behavior, run current-source multi-role API/PG/browser regression and record external/manual evidence separately. |
 
 Detailed64-UC inventory: [group-closure-worklist.csv](group-closure-worklist.csv). Highest active implementation: UC31/UC40 source-bound accountant financial confirmation and Warehouse PO closure. Original57-table safety, separate testDB, existing60-table approval gate, pendingUC43/UC63 decisions and genuine external evidence remain applicable.
+
+UC31/UC40 financial closure is implemented at https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/c39c195ea607db04f259ef077a21fd0f0f92f30e with explicit accepted-only liability/payment/disposition proof and independent Accountant/Warehouse actors. Full originalWF03 alternatives and accepted/paid return-credit/variance paths remain open.

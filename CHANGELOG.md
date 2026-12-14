@@ -2,6 +2,8 @@
 
 ## Unreleased — 14 December 2026
 
+- UC31/UC40 adds source-bound Accountant confirmation and independent Warehouse financial PO closure, preserving original stock/cash/debt/budget history. Malformed proof is blocked with safe projections. Backend37/37, final component8/8, Chrome6/6 plus post6/6 PASS. Whole-suite589/590 exposed a warranty test OTP parser bug; corrected deterministic warranty3/3 passes, without claiming a clean full regression.
+
 - UC27 adds source-bound rejected-stock supplier return/disposal with independent Owner approval, separate execution evidence, exact-cost physical movements and immutable supersession. Backend25/25, components227/227 and real Chrome4/4 plus post4/4 PASS; no DDL or automatic debt/cash/budget correction. Financial PO closure remains pending.
 
 - UC47 keeps uncertain supplier writes on the original intent/key, refuses stale edit resubmission until source reload and ignores detached/source-replaced callbacks. Actual committed create/edit response-loss and late-navigation tests preserve suppliers/audits. Components216/216, affected backend7/7 and Chrome4/4 PASS; no backend/schema contract change.
