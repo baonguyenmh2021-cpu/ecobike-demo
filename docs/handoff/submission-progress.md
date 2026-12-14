@@ -1,6 +1,16 @@
 # Checkpoint bản nộp — 14 December 2026
 
-## Latest: Live Apps Script Gmail OTP verified & customer phone update added (`UC09`)
+## Latest: Readable Vietnamese permission labels on `/management/rbac` and `/management/rbac-changes` (`UC61`)
+
+- Frontend-only enhancement on feature branch `codex/nguyen/rbac-permission-labels` (`490e96daed969cc4959325412030bf71e0c3f037`, integrated target `codex/fullstack-integration`): preserves all 64 `permissions.code` (`UC01..UC64`), baseline 57 tables, backend API contracts (`permissionIds`, `parentRoleIds`, `expectedRevision`, `Idempotency-Key`, CSRF), and existing RBAC boundaries (Owner is never implicitly granted `UC61`).
+- Added `frontend/src/features/rbac/permission-labels.ts` mapping all 64 `UC01..UC64` permissions (`docs/handoff/uc-tracker.csv`), 30 module keys, and HTTP/semantic action verbs cleanly to Vietnamese with safe fallbacks for unknown codes/modules/actions.
+- Updated `frontend/src/features/rbac/RbacReviewPage.tsx`, `RbacChangesPage.tsx`, and `rbac.css`:
+  - `/management/rbac`: `Quyền` cell displays Vietnamese title + standalone `UCxx` `<span className="rbac-code">` tag (preserving exact selectors); `Module / Hành động` shows Vietnamese labels with concise `(module / action)` reference; `Tìm quyền` filters across Vietnamese title, `UC` code, module, and action.
+  - `/management/rbac-changes`: displays `<Tên chức năng tiếng Việt> (UCxx)` in `Quyền trực tiếp` picklist, `Quyền trực tiếp đã chọn`, `Quyền trước`, and `Quyền đề xuất` while keeping `permissionIds` payloads unchanged.
+- Verified against isolated local `ecobike_test_codex_nguyen_finance_20261202` (all workers off): root `npm.cmd run build` PASS (`7.21s`), `test:components:types` PASS, Vitest (`rbac-review.test.tsx` `8/8` + `rbac-changes.test.tsx` `9/9`) **17/17 PASS**, Chrome Playwright (`rbac-review.spec.ts` + `rbac-change.spec.ts` `--workers=1`) **8/8 PASS** (`2.4m`, 390/768/1024/1440/1920px screenshots observed with zero clipping/overflow, WCAG AA Axe 0 violations; updated Manager denied route-guard assertions to current `ManagementLayout` card `"Không có quyền truy cập trang này"`).
+- Updated `docs/submission/release-manifest.json` and rebuilt/inspected `docs/submission/EcoBike-report.pdf` (`report.html`, `report.md`).
+
+## Earlier: Live Apps Script Gmail OTP verified & customer phone update added (`UC09`)
 
 - Validated and verified Google Apps Script HTTPS mail relay (`Phiên bản 6`, rotated secret cleanly in ignored `.worktrees/submission-release/backend/.env.release.private`, zero secrets printed/committed): test email (`accepted: true`) and live browser registration OTP delivered to Gmail inbox, verified via `/verify-account`, and logged into `/account` against Neon `neondb`.
 - Implemented customer self-service contact phone update on `PATCH /api/customers/me` (`UpdateProfileDto`, `CustomerProfileService.updateProfile`, `CustomersController`) and `/account/profile` (`customers.api.ts`, `ProfilePage.tsx`, `profile.css`) on feature branch `codex/nguyen/customer-profile-phone` (`b58a460402f89329d7149ea17ce4490dbe9b2b1b`, integrated target `codex/fullstack-integration`):

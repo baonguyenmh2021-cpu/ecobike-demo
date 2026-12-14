@@ -4,7 +4,7 @@
   "submissionDate": "2026-12-15",
   "baselineCommit": "efadfade0fa382f014c4ccf59738f6e1a209c514",
   "releaseBranch": "codex/fullstack-integration",
-  "releaseCodeCommit": "b58a460402f89329d7149ea17ce4490dbe9b2b1b",
+  "releaseCodeCommit": "490e96daed969cc4959325412030bf71e0c3f037",
   "frontendUrl": null,
   "backendUrl": null,
   "deploymentStatus": "NEON_DEMO_READY_PENDING_CLOUD_SERVICES",
@@ -83,6 +83,12 @@
       "result": "BE 3/3 + FE 256/256 + Chrome 3/3 PASS",
       "scope": "Root build, customer-profile + staff-customers integration, Vitest 39 files (256 tests) và Chrome E2E 5 độ rộng + WCAG AA (b58a460)",
       "evidence": "backend/test/customer-profile.integration.test.cjs; frontend/test/components/customer-experience.test.tsx; frontend/test/e2e/customer-profile.spec.ts"
+    },
+    {
+      "name": "Hiển thị nhãn tiếng Việt 64 quyền RBAC (/management/rbac & /rbac-changes)",
+      "result": "Build + Vitest 17/17 + Chrome 8/8 PASS",
+      "scope": "Root build, strict component types, rbac-review/rbac-changes Vitest và Chrome E2E 5 độ rộng + WCAG AA (490e96d)",
+      "evidence": "frontend/test/components/rbac-review.test.tsx; frontend/test/components/rbac-changes.test.tsx; frontend/test/e2e/rbac-review.spec.ts; frontend/test/e2e/rbac-change.spec.ts"
     }
   ],
   "openGates": [
