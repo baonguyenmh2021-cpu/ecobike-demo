@@ -93,3 +93,9 @@ test('PO closure accepts all-rejected receipt only after original independently 
   assert.equal(Number((await c.db.query("SELECT count(*) n FROM debts WHERE source_type='GOODS_RECEIPT' AND source_id=$1",[f.receipt])).rows[0].n),0);
  }finally{await c.app.close();}
 });
+test('PO closure blocks malformed immutable liability/confirmation evidence without crashing, exposing raw audit fields or repairing history',async()=>{
+ const c=await setup();try{const f=await c.fixture();const d=await c.settle(f);
+  await c.db.query("INSERT INTO audit_logs(user_id,action,entity,entity_id,after_json) SELECT user_id,action,entity,entity_id,jsonb_set(after_json::jsonb,'{evidence,lines}','[null]'::jsonb) FROM audit_logs WHERE action='RECEIPT_DEBT_CONFIRMED' AND entity_id=$1 ORDER BY id DESC LIMIT 1",[d.debtId]);const s=await c.read(f);assert.ok(s.blockers.includes('MISSING_LIABILITY_PROOF'));assert.equal((await c.confirm(f,c.confirmBody(s))).status,409);
+  const g=await c.fixture();await c.settle(g);await c.db.query("INSERT INTO audit_logs(user_id,action,entity,entity_id,after_json) VALUES($1,'PURCHASE_CLOSURE_CONFIRMED','purchase_orders',$2,$3::jsonb)",[c.actors.accountant.user.id,g.po,JSON.stringify({evidence:{unreviewedPrivateField:'not-public'}})]);const before=Number((await c.db.query('SELECT count(*) n FROM audit_logs WHERE entity_id=$1',[g.po])).rows[0].n);const bad=await c.read(g);assert.equal(bad.confirmation.valid,false);assert.equal(bad.confirmation.evidence,null);assert.ok(!JSON.stringify(bad).includes('unreviewedPrivateField'));assert.equal((await c.close(g,c.closeBody(bad))).status,409);assert.equal(Number((await c.db.query('SELECT count(*) n FROM audit_logs WHERE entity_id=$1',[g.po])).rows[0].n),before);
+ }finally{await c.app.close();}
+});

@@ -53,7 +53,7 @@ export class PurchaseClosureService {
         const d=ctx.debt;
         if(!d||d.status!=='PAID'||toCents(d.total)!==toCents(ctx.acceptedValue)||toCents(d.paid)!==toCents(d.total)||!d.ledgerValid||toCents(d.ledgerPaid)!==toCents(d.paid))blockers.add('LIABILITY_NOT_SETTLED');
         const proof=debtProof?.proof?.evidence;
-        const basis=(ls:any[])=>ls?.map(l=>({id:l.id,productId:l.productId,purchaseOrderItemId:l.purchaseOrderItemId,received:l.received,accepted:l.accepted,unitCost:l.unitCost}));
+        const basis=(ls:any[])=>Array.isArray(ls)&&ls.every(l=>l&&typeof l==='object'&&!Array.isArray(l))?ls.map(l=>({id:l.id,productId:l.productId,purchaseOrderItemId:l.purchaseOrderItemId,received:l.received,accepted:l.accepted,unitCost:l.unitCost})):null;
         if(!debtProof||debtProof.proof?.result?.debtId!==d?.id||debtProof.proof?.result?.receiptId!==receipt.id||proof?.acceptedValue!==ctx.acceptedValue||proof?.source?.purchaseOrderId!==id||proof?.source?.supplierId!==po.supplierId||!Array.isArray(proof?.lines)||hash(basis(proof.lines))!==hash(basis(ctx.lines))||!proof?.reference||!proof?.evidenceUrl)blockers.add('MISSING_LIABILITY_PROOF');
       }else if(ctx.debt)blockers.add('UNEXPECTED_LIABILITY');
       const payments=(await c.query(`SELECT dp.id::text AS id,dp.amount::text AS amount,dp.cash_transaction_id::text AS cash,
@@ -84,7 +84,11 @@ export class PurchaseClosureService {
       const op=(await c.query(`SELECT a.after_json AS proof FROM audit_logs a WHERE a.action='PURCHASE_CLOSURE_OPERATION' AND a.entity='purchase_orders' AND a.entity_id=$1 AND a.user_id=$2 AND a.after_json->'result'->>'confirmationId'=$3 AND a.after_json->'result'->>'status'='CONFIRMED' ORDER BY a.id LIMIT 1`,[id,confirmation.actorId,confirmation.id])).rows[0]?.proof;
       confirmation.valid=Boolean(op&&op.result?.id===id&&op.result?.version===confirmation.evidence?.version&&op.fingerprint===hash({actor:confirmation.actorId,id,intent:{action:'CONFIRM',...confirmation.evidence}}));
     }
-    return {po,lines,snapshot,blockers:[...blockers],receipts:contexts.map(x=>({id:x.receipt.id,code:x.receipt.code,acceptedValue:x.acceptedValue,debtId:x.debt?.id??null,paid:x.debt?.paid??null})),confirmation,observedAt:(await c.query('SELECT clock_timestamp() now')).rows[0].now};
+    // Unproven/malformed legacy evidence remains in audit history. Return only
+    // the reviewed projection, never arbitrary keys or an unsafe render shape.
+    const publicConfirmation=confirmation?{id:confirmation.id,actorId:confirmation.actorId,confirmedAt:confirmation.confirmedAt,valid:confirmation.valid,
+      evidence:confirmation.valid?{snapshot:confirmation.evidence.snapshot,version:confirmation.evidence.version,reference:confirmation.evidence.reference,evidenceUrl:confirmation.evidence.evidenceUrl,reason:confirmation.evidence.reason}:null}:null;
+    return {po,lines,snapshot,blockers:[...blockers],receipts:contexts.map(x=>({id:x.receipt.id,code:x.receipt.code,acceptedValue:x.acceptedValue,debtId:x.debt?.id??null,paid:x.debt?.paid??null})),confirmation:publicConfirmation,observedAt:(await c.query('SELECT clock_timestamp() now')).rows[0].now};
   }
   read(id:string,actor:string,token:string|null){return this.tx.run(async c=>{
     await c.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
