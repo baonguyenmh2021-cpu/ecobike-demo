@@ -9,15 +9,28 @@ export interface CustomerProfile {
   emailVerified: boolean;
 }
 
+export interface UpdateCustomerProfileInput {
+  fullName: string;
+  phone?: string | null;
+}
+
 export function getCustomerProfile() {
   return requestJson<CustomerProfile>('/customers/me');
 }
 
-export function updateCustomerName(fullName: string, csrfToken: string) {
+export function updateCustomerProfile(
+  input: UpdateCustomerProfileInput,
+  csrfToken: string,
+) {
   return requestJson<CustomerProfile>('/customers/me', {
-    method: 'PATCH', headers: { 'X-CSRF-Token': csrfToken },
-    body: JSON.stringify({ fullName }),
+    method: 'PATCH',
+    headers: { 'X-CSRF-Token': csrfToken },
+    body: JSON.stringify(input),
   });
+}
+
+export function updateCustomerName(fullName: string, csrfToken: string) {
+  return updateCustomerProfile({ fullName }, csrfToken);
 }
 
 export function requestCustomerEmailChange(newEmail: string, csrfToken: string) {

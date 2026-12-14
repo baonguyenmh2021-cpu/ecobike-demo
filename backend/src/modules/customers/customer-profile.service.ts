@@ -55,19 +55,60 @@ export class CustomerProfileService {
     return result.rows[0];
   }
 
-  async updateName(userId: string, token: string, fullName: string) {
-    const name = fullName.trim();
-    if (!name) throw new BadRequestException('Họ tên không được để trống.');
+  private normalizePhone(phoneInput: string | null | undefined, currentPhone: string | null): string | null {
+    if (phoneInput === undefined) {
+      return currentPhone;
+    }
+    if (phoneInput === null) {
+      return null;
+    }
+    const trimmed = phoneInput.trim();
+    if (!trimmed) {
+      return null;
+    }
+    const digits = trimmed.replace(/\D/g, '');
+    if (!/^[0-9+(). -]{8,25}$/.test(trimmed) || digits.length < 8 || digits.length > 20) {
+      throw new BadRequestException('Số điện thoại phải dài 8–25 ký tự và gồm 8–20 chữ số hợp lệ.');
+    }
+    return trimmed;
+  }
+
+  async updateProfile(
+    userId: string,
+    token: string,
+    input: { fullName: string; phone?: string | null },
+  ) {
+    const name = input.fullName.trim();
+    if (!name) {
+      throw new BadRequestException('Họ tên không được để trống.');
+    }
     return this.transaction.run(async (client) => {
       const profile = await this.lockProfile(client, userId);
       await this.currentSession(client, userId, token);
-      if (profile.full_name !== name) {
-        await client.query('UPDATE customers SET full_name=$2 WHERE id=$1', [profile.id, name]);
-        await client.query(`INSERT INTO audit_logs(user_id,action,entity,entity_id)
-          VALUES ($1,'CUSTOMER_PROFILE_UPDATED','customers',$2)`, [userId, profile.id]);
+      const nextPhone = this.normalizePhone(input.phone, profile.phone);
+      const phoneChanged = (profile.phone ?? null) !== nextPhone;
+      const changed = profile.full_name !== name || phoneChanged;
+      if (changed) {
+        await client.query(
+          `UPDATE customers
+           SET full_name = $2,
+               phone = $3::varchar(25),
+               phone_verified_at = CASE WHEN $4::boolean THEN NULL ELSE phone_verified_at END
+           WHERE id = $1`,
+          [profile.id, name, nextPhone, phoneChanged],
+        );
+        await client.query(
+          `INSERT INTO audit_logs(user_id, action, entity, entity_id)
+           VALUES ($1, 'CUSTOMER_PROFILE_UPDATED', 'customers', $2)`,
+          [userId, profile.id],
+        );
       }
-      return this.publicProfile({ ...profile, full_name: name });
+      return this.publicProfile({ ...profile, full_name: name, phone: nextPhone });
     });
+  }
+
+  async updateName(userId: string, token: string, fullName: string) {
+    return this.updateProfile(userId, token, { fullName });
   }
 
   private async settings(client: PoolClient): Promise<{ ttl: number; attempts: number;

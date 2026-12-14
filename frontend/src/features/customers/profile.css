@@ -92,6 +92,13 @@
   font-weight: 600;
 }
 
+.profile-field-hint {
+  margin: -8px 0 14px;
+  color: #4f6356;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
 .profile-section .primary-button {
   align-self: flex-start;
 }

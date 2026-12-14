@@ -49,11 +49,36 @@ test('UC09 profile ownership, CSRF, name edit and verified email transition', as
     assert.equal((await fetch(profileUrl, { method: 'PATCH', headers: { cookie,
       'content-type': 'application/json', 'x-csrf-token': csrf },
       body: JSON.stringify({ fullName: 'Updated Name', email: newEmail }) })).status, 400);
+    assert.equal((await fetch(profileUrl, { method: 'PATCH', headers: { cookie,
+      'content-type': 'application/json', 'x-csrf-token': csrf },
+      body: JSON.stringify({ fullName: 'Updated Name', phone: '123abc' }) })).status, 400);
     const updated = await fetch(profileUrl, { method: 'PATCH', headers: { cookie,
       'content-type': 'application/json', 'x-csrf-token': csrf },
-      body: JSON.stringify({ fullName: 'Updated Name' }) });
+      body: JSON.stringify({ fullName: 'Updated Name', phone: '0901234567' }) });
     assert.equal(updated.status, 200);
-    assert.equal((await updated.json()).fullName, 'Updated Name');
+    const updatedJson = await updated.json();
+    assert.equal(updatedJson.fullName, 'Updated Name');
+    assert.equal(updatedJson.phone, '0901234567');
+    const nameOnlyUpdate = await fetch(profileUrl, { method: 'PATCH', headers: { cookie,
+      'content-type': 'application/json', 'x-csrf-token': csrf },
+      body: JSON.stringify({ fullName: 'Updated Name 2' }) });
+    assert.equal(nameOnlyUpdate.status, 200);
+    assert.equal((await nameOnlyUpdate.json()).phone, '0901234567');
+    await db.query('UPDATE customers SET phone_verified_at=now() WHERE user_id=$1', [userId]);
+    const phoneChanged = await fetch(profileUrl, { method: 'PATCH', headers: { cookie,
+      'content-type': 'application/json', 'x-csrf-token': csrf },
+      body: JSON.stringify({ fullName: 'Updated Name', phone: '0907654321' }) });
+    assert.equal(phoneChanged.status, 200);
+    assert.equal((await phoneChanged.json()).phone, '0907654321');
+    const phoneRow = (await db.query('SELECT phone, phone_verified_at FROM customers WHERE user_id=$1', [userId])).rows[0];
+    assert.equal(phoneRow.phone, '0907654321');
+    assert.equal(phoneRow.phone_verified_at, null);
+    const phoneCleared = await fetch(profileUrl, { method: 'PATCH', headers: { cookie,
+      'content-type': 'application/json', 'x-csrf-token': csrf },
+      body: JSON.stringify({ fullName: 'Updated Name', phone: '' }) });
+    assert.equal(phoneCleared.status, 200);
+    assert.equal((await phoneCleared.json()).phone, null);
+    assert.equal((await db.query('SELECT phone FROM customers WHERE user_id=$1', [userId])).rows[0].phone, null);
     assert.equal((await db.query('SELECT email FROM users WHERE id=$1', [userId])).rows[0].email, oldEmail);
 
     const request = await fetch(`${profileUrl}/email-change`, { method: 'POST',

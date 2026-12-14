@@ -60,8 +60,17 @@ test('UC09 browser edits owned profile and verifies a new email', async ({ page,
       await page.screenshot({ path: `test-results/profile-${width}.png`, fullPage: true });
     }
     await page.getByLabel('Họ và tên').fill('Updated Browser Name');
-    await page.getByRole('button', { name: 'Lưu họ tên' }).click();
-    await expect(page.getByRole('status')).toContainText('Họ tên đã được cập nhật');
+    await page.getByLabel('Số điện thoại').fill('0901234567');
+    await page.getByRole('button', { name: 'Lưu thông tin' }).click();
+    await expect(page.getByRole('status')).toContainText('Thông tin cá nhân đã được cập nhật');
+    await expect(page.getByText('0901234567', { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('Số điện thoại')).toHaveValue('0901234567');
+    await page.setViewportSize({ width: 390, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.screenshot({ path: 'test-results/profile-phone-saved-390.png', fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.screenshot({ path: 'test-results/profile-phone-saved-1440.png', fullPage: true });
     await page.getByLabel('Email mới').fill(newEmail);
     await page.getByRole('button', { name: 'Gửi mã xác minh' }).click();
     await expect(page.getByLabel('Mã xác minh email')).toBeVisible();
@@ -72,11 +81,17 @@ test('UC09 browser edits owned profile and verifies a new email', async ({ page,
     await page.getByRole('button', { name: 'Xác nhận email mới' }).click();
     await expect(page.getByRole('status')).toContainText('Email đã xác minh');
     await expect(page.getByText(newEmail, { exact: true })).toBeVisible();
-    const state = await pool.query<{ email: string; full_name: string }>(`
-      SELECT u.email,c.full_name FROM users u JOIN customers c ON c.user_id=u.id
+    await page.getByRole('link', { name: 'Tổng quan' }).click();
+    await expect(page).toHaveURL(/\/account$/);
+    await expect(page.getByText('0901234567')).toBeVisible();
+    await expect(page.getByText('Thông tin liên hệ của bạn chưa đầy đủ')).toHaveCount(0);
+    const state = await pool.query<{ email: string; full_name: string; phone: string | null; phone_verified_at: Date | null }>(`
+      SELECT u.email,c.full_name,c.phone,c.phone_verified_at FROM users u JOIN customers c ON c.user_id=u.id
       WHERE u.id=$1`, [userId]);
     expect(state.rows[0].email).toBe(newEmail);
     expect(state.rows[0].full_name).toBe('Updated Browser Name');
+    expect(state.rows[0].phone).toBe('0901234567');
+    expect(state.rows[0].phone_verified_at).toBeNull();
     expect(errors).toEqual([]);
   } finally {
     if (userId) await pool.query(`UPDATE auth_sessions SET revoked_at=now()

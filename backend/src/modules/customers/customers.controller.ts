@@ -32,12 +32,17 @@ export class CustomersController {
   }
 
   @Patch()
-  updateName(@Req() request: AuthenticatedRequest,
+  updateProfile(
+    @Req() request: AuthenticatedRequest,
     @Body() input: UpdateProfileDto,
     @Headers('cookie') cookie: string | undefined,
-    @Headers('x-csrf-token') csrf: string | undefined) {
-    return this.profiles.updateName(request.auth.user.id,
-      this.writeToken(cookie, csrf), input.fullName);
+    @Headers('x-csrf-token') csrf: string | undefined,
+  ) {
+    return this.profiles.updateProfile(
+      request.auth.user.id,
+      this.writeToken(cookie, csrf),
+      { fullName: input.fullName, phone: input.phone },
+    );
   }
 
   @Post('email-change')

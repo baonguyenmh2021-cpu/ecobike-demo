@@ -5,11 +5,22 @@ import CustomerAccountLayout from './CustomerAccountLayout';
 import {
   getCustomerProfile,
   requestCustomerEmailChange,
-  updateCustomerName,
+  updateCustomerProfile,
   verifyCustomerEmailChange,
   type CustomerProfile,
 } from './customers.api';
 import './profile.css';
+
+function validatePhoneInput(trimmed: string): string {
+  if (!trimmed) {
+    return '';
+  }
+  const digits = trimmed.replace(/\D/g, '');
+  if (!/^[0-9+(). -]{8,25}$/.test(trimmed) || digits.length < 8 || digits.length > 20) {
+    return 'Số điện thoại cần dài 8–25 ký tự và gồm 8–20 chữ số hợp lệ.';
+  }
+  return '';
+}
 
 function ProfileContent({
   session,
@@ -25,6 +36,8 @@ function ProfileContent({
 
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState('');
+  const [phone, setPhone] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const [newEmail, setNewEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [code, setCode] = useState('');
@@ -33,7 +46,7 @@ function ProfileContent({
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [busyAction, setBusyAction] = useState<'name' | 'send' | 'verify' | null>(null);
+  const [busyAction, setBusyAction] = useState<'profile' | 'send' | 'verify' | null>(null);
   const [notice, setNotice] = useState('');
   const [formError, setFormError] = useState('');
   const busyRef = useRef(false);
@@ -46,6 +59,7 @@ function ProfileContent({
       const current = await getCustomerProfile();
       onProfileChange(current);
       setName(current.fullName);
+      setPhone(current.phone ?? '');
     } catch (cause) {
       if (handleAuthError?.(cause)) return;
       setLoadError(cause instanceof Error ? cause.message : 'Không thể tải hồ sơ.');
@@ -58,24 +72,36 @@ function ProfileContent({
     void loadProfile();
   }, [loadProfile, retryTick]);
 
-  async function saveName(event: FormEvent<HTMLFormElement>) {
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busyRef.current) return;
     setNameError('');
+    setPhoneError('');
     setFormError('');
     setNotice('');
-    const trimmed = name.trim();
-    if (!trimmed) {
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+    const nextPhoneError = validatePhoneInput(trimmedPhone);
+    if (!trimmedName) {
       setNameError('Họ và tên không được để trống.');
+    }
+    if (nextPhoneError) {
+      setPhoneError(nextPhoneError);
+    }
+    if (!trimmedName || nextPhoneError) {
       return;
     }
     busyRef.current = true;
-    setBusyAction('name');
+    setBusyAction('profile');
     try {
-      const result = await updateCustomerName(trimmed, session.csrfToken);
+      const result = await updateCustomerProfile(
+        { fullName: trimmedName, phone: trimmedPhone || null },
+        session.csrfToken,
+      );
       onProfileChange(result);
       setName(result.fullName);
-      setNotice('Họ tên đã được cập nhật.');
+      setPhone(result.phone ?? '');
+      setNotice('Thông tin cá nhân đã được cập nhật.');
     } catch (cause) {
       if (sessionCtx?.handleAuthError(cause)) return;
       setFormError(cause instanceof Error ? cause.message : 'Không thể cập nhật hồ sơ.');
@@ -219,13 +245,13 @@ function ProfileContent({
           </p>
         </div>
         <p className="customer-field-note">
-          Số điện thoại tài khoản hiện chỉ hiển thị theo hồ sơ; khi đặt hàng online bạn có thể nhập số điện thoại và địa chỉ giao hàng cho từng đơn.
+          Số điện thoại lưu trên hồ sơ giúp hoàn thiện thông tin liên hệ và bảo hành; khi đặt hàng online bạn vẫn có thể nhập số điện thoại và địa chỉ giao hàng riêng cho từng đơn.
         </p>
       </section>
 
       <section className="customer-panel profile-section" aria-labelledby="profile-name-title">
         <h2 id="profile-name-title">Thông tin cá nhân</h2>
-        <form onSubmit={(event) => void saveName(event)} noValidate>
+        <form onSubmit={(event) => void saveProfile(event)} noValidate>
           <label htmlFor="profileName">Họ và tên</label>
           <input
             id="profileName"
@@ -244,8 +270,31 @@ function ProfileContent({
               {nameError}
             </p>
           )}
+          <label htmlFor="profilePhone">Số điện thoại</label>
+          <input
+            id="profilePhone"
+            type="tel"
+            autoComplete="tel"
+            maxLength={25}
+            placeholder="Ví dụ: 0901234567"
+            aria-describedby="profilePhoneHint"
+            aria-invalid={Boolean(phoneError)}
+            value={phone}
+            onChange={(event) => {
+              setPhone(event.target.value);
+              if (phoneError) setPhoneError('');
+            }}
+          />
+          <p id="profilePhoneHint" className="profile-field-hint">
+            Tùy chọn · 8–25 ký tự (gồm 8–20 chữ số); để trống nếu muốn xóa SĐT hiện có.
+          </p>
+          {phoneError && (
+            <p role="alert" className="profile-field-error">
+              {phoneError}
+            </p>
+          )}
           <button className="primary-button" type="submit" disabled={busyAction !== null}>
-            {busyAction === 'name' ? 'Đang lưu…' : 'Lưu họ tên'}
+            {busyAction === 'profile' ? 'Đang lưu…' : 'Lưu thông tin'}
           </button>
         </form>
       </section>
@@ -318,7 +367,7 @@ export default function ProfilePage() {
     <CustomerAccountLayout
       eyebrow="Khách hàng EcoBike"
       title="Hồ sơ của bạn"
-      subtitle="Cập nhật tên hiển thị và xác minh địa chỉ email dùng để đăng nhập hoặc nhận thông báo đơn hàng."
+      subtitle="Cập nhật họ tên, số điện thoại liên hệ và xác minh địa chỉ email dùng cho tài khoản."
       displayName={profile?.fullName}
       requireFull
       requiredPermission="UC09"

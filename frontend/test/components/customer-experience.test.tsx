@@ -16,7 +16,7 @@ import { ApiRequestError } from '../../src/services/http-client';
 import { getSession, login, logout } from '../../src/features/auth/auth.api';
 import {
   getCustomerProfile,
-  updateCustomerName,
+  updateCustomerProfile,
 } from '../../src/features/customers/customers.api';
 import { staffApprovalAccess } from '../../src/features/users/staff-approvals.api';
 
@@ -29,6 +29,7 @@ vi.mock('../../src/features/auth/auth.api', () => ({
 
 vi.mock('../../src/features/customers/customers.api', () => ({
   getCustomerProfile: vi.fn(),
+  updateCustomerProfile: vi.fn(),
   updateCustomerName: vi.fn(),
   requestCustomerEmailChange: vi.fn(),
   verifyCustomerEmailChange: vi.fn(),
@@ -365,7 +366,7 @@ describe('Customer experience, session context and redirect safety', () => {
       phone: '0900000001',
       emailVerified: true,
     });
-    vi.mocked(updateCustomerName).mockRejectedValueOnce(new Error('Lỗi tạm thời từ máy chủ.'));
+    vi.mocked(updateCustomerProfile).mockRejectedValueOnce(new Error('Lỗi tạm thời từ máy chủ.'));
 
     const u = userEvent.setup();
     cleanup();
@@ -380,12 +381,24 @@ describe('Customer experience, session context and redirect safety', () => {
     );
 
     const nameInput = (await screen.findByLabelText('Họ và tên')) as HTMLInputElement;
+    const phoneInput = screen.getByLabelText('Số điện thoại') as HTMLInputElement;
+    expect(phoneInput.value).toBe('0900000001');
+
+    await u.clear(phoneInput);
+    await u.type(phoneInput, '123abc');
+    await u.click(screen.getByRole('button', { name: 'Lưu thông tin' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('8–25 ký tự');
+    expect(updateCustomerProfile).not.toHaveBeenCalled();
+
     await u.clear(nameInput);
     await u.type(nameInput, 'Nguyễn Văn Giữ Dữ Liệu');
-    await u.click(screen.getByRole('button', { name: 'Lưu họ tên' }));
+    await u.clear(phoneInput);
+    await u.type(phoneInput, '0901234567');
+    await u.click(screen.getByRole('button', { name: 'Lưu thông tin' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain('Lỗi tạm thời từ máy chủ.');
     expect(nameInput.value).toBe('Nguyễn Văn Giữ Dữ Liệu');
+    expect(phoneInput.value).toBe('0901234567');
 
     vi.mocked(getSession).mockResolvedValueOnce({
       ...mockCustomerSession,
