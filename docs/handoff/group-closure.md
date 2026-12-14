@@ -11,6 +11,9 @@ User authorized continuous implementation/testing/integration of groups 1-4 on 1
 
 ## Actual evidence in this execution
 
+- Latest Group2 cart privacy slice:  Public cart image boundary: https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/d9f06cd1143342fa864d088396e871f4ae4f81b7; docs/testing/cart-published-images.md; cart/catalogue/checkout backend7/7 PASS27718.5868ms, build/strict browser types PASS, production Chrome3/3 PASS25.6s and post3/3 PASS24.0s. Both guest/account exclude reference: image metadata, keep published fallback and preserve images/stock; cart responses private/no-store. Five-width Axe/overflow and actual390/1440 screenshots observed. No real media upload/photo acceptance implied.
+
+
 - Latest Group3 closure source [c39c195ea607db04f259ef077a21fd0f0f92f30e](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/c39c195ea607db04f259ef077a21fd0f0f92f30e):  PO financial closure delivered: https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/c39c195ea607db04f259ef077a21fd0f0f92f30e; docs/api/purchase-closure.md; docs/testing/purchase-closure.md. Actual Accountant confirmation plus independent actual Warehouse closure, source/version/immutable proof, no stock/cash/debt/budget mutation. Affected backend37/37 PASS162244.4942ms; deterministic warranty3/3 PASS21036.1433ms; final components8/8/types/build PASS. Full110-file initial589/590 with one warranty fixture parser failure is retained, not relabelled PASS; labelled OTP parser fixed with deterministic digit-bearing frame. Post-integration Chrome result follows in handoff. All four overall gates remain IN_PROGRESS.
 
 
