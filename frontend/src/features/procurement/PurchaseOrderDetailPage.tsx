@@ -51,6 +51,7 @@ function PurchaseOrderDetail({id}:{id:string}){
     {loading&&<p role={success?undefined:'status'}>Đang tải đơn nhập…</p>}{error&&<p role="alert" className="form-error">{error}</p>}{success&&<p role="status" className="form-success">{success}</p>}
     {data&&<><section className="management-section"><dl className="purchase-order-summary"><dt>Nhà cung cấp</dt><dd>{data.supplier}</dd><dt>Trạng thái</dt><dd>{purchaseStatuses[data.status]??data.status}</dd><dt>Tổng dự kiến</dt><dd>{purchaseMoney(data.total)}</dd><dt>Phiên bản</dt><dd>{data.version}</dd></dl>
       <p><Link to={`/management/goods-receipts?purchaseOrderId=${data.id}`}>Đối chiếu nhận hàng & QC</Link></p>
+      {['RECEIVED','CLOSED'].includes(data.status)&&<p><Link to={`/management/purchase-closures?purchaseOrderId=${data.id}`}>Đối soát và đóng PO</Link></p>}
       {data.status==='CANCELED'&&<section aria-labelledby="po-cancellation-title"><h2 id="po-cancellation-title">Thông tin hủy đơn</h2>
         {data.cancellation?<dl className="purchase-order-summary"><dt>Hình thức</dt><dd>{data.cancellation.kind==='DRAFT'?'Hủy bản nháp':'Hủy đơn đã duyệt'}</dd>
           <dt>Lý do</dt><dd className="purchase-cancellation-reason">{data.cancellation.reason}</dd><dt>Ghi nhận bởi</dt><dd>Tài khoản #{data.cancellation.actorId}</dd>

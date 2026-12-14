@@ -20,3 +20,6 @@
   .purchase-order-summary { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .purchase-order-summary dd { margin-bottom: 12px; }
 }
+
+.purchase-closure-form fieldset { display: grid; gap: 12px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.purchase-closure-form fieldset input, .purchase-closure-form fieldset textarea { width: 100%; min-width: 0; box-sizing: border-box; }

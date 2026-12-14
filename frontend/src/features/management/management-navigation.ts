@@ -349,6 +349,15 @@ export const MANAGEMENT_ITEMS: readonly ManagementNavItem[] = [
     isAllowed: (s) => hasPerm(s, 'UC40'),
   },
   {
+    id: 'purchase-closures',
+    to: '/management/purchase-closures',
+    label: 'Đối soát và đóng PO',
+    description: 'Đối soát nhận hàng, QC và nghĩa vụ đã thanh toán trước khi đóng PO.',
+    groupId: 'finance',
+    routePatterns: ['/management/purchase-closures'],
+    isAllowed: (s) => hasPerm(s, 'UC31', 'UC40'),
+  },
+  {
     id: 'receipt-debts',
     to: '/management/receipt-debts',
     label: 'Đối chiếu nợ nhập',

@@ -7,5 +7,5 @@ import { DebtSourceService } from './debt-source.service';
 import { ReceiptDebtService } from './receipt-debt.service';
 import { ReceiptDebtController } from './receipt-debt.controller';
 
-@Module({ imports: [DatabaseModule, AuthModule], controllers: [DebtsController,ReceiptDebtController], providers: [DebtsService,DebtSourceService,ReceiptDebtService] })
+@Module({ imports: [DatabaseModule, AuthModule], controllers: [DebtsController,ReceiptDebtController], providers: [DebtsService,DebtSourceService,ReceiptDebtService], exports:[ReceiptDebtService] })
 export class DebtsModule {}

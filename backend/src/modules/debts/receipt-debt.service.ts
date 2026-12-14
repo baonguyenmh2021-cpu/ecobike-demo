@@ -10,12 +10,13 @@ export class ReceiptDebtService {
   constructor(private readonly tx:TransactionService){}
   async read(id:string,actor:string){return this.tx.run(async client=>{
     await client.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');await this.employee(client,actor,false);
-    return this.context(client,id);
+    return this.context(client,id,true);
   });}
   private async employee(client:PoolClient,actor:string,lock:boolean){
     if(!(await client.query(`SELECT id FROM employees WHERE user_id=$1 AND status='ACTIVE' ${lock?'FOR SHARE':''}`,[actor])).rowCount)throw new ForbiddenException('Nhân viên không còn hoạt động.');
   }
-  private async context(client:PoolClient,id:string){
+  // Caller owns the PO/receipt/debt locks or a single read-only snapshot.
+  async context(client:PoolClient,id:string,allowClosedRead=false){
     const source=(await client.query(`SELECT g.id::text AS id,g.code,g.qc_status AS "qcStatus",g.received_at AS "receivedAt",
       p.id::text AS "purchaseOrderId",p.code AS "purchaseOrderCode",p.status AS "purchaseOrderStatus",p.approved_at AS "approvedAt",
       p.supplier_id::text AS "supplierId",s.name AS supplier,p.total_amount::text AS "orderTotal",
@@ -44,7 +45,7 @@ export class ReceiptDebtService {
       FROM debts d WHERE d.source_type='GOODS_RECEIPT' AND d.source_id=$1 ORDER BY d.id`,[id])).rows;
     const poDebts=(await client.query("SELECT count(*)::int AS count FROM debts WHERE source_type='PURCHASE_ORDER' AND source_id=$1",[source.purchaseOrderId])).rows[0].count;
     const blockers:string[]=[];
-    if(!source.purchaseOrderId||!source.supplierId||!source.approvedAt||!['PARTIALLY_RECEIVED','RECEIVED'].includes(source.purchaseOrderStatus))blockers.push('SOURCE_NOT_RECEIVED');
+    if(!source.purchaseOrderId||!source.supplierId||!source.approvedAt||!['PARTIALLY_RECEIVED','RECEIVED',...(allowClosedRead?['CLOSED']:[])].includes(source.purchaseOrderStatus))blockers.push('SOURCE_NOT_RECEIVED');
     const frozen=(await client.query(`SELECT after_json->'result'->'transmission'->'supplier'->>'id' AS supplier FROM audit_logs
       WHERE action='PROCUREMENT_OPERATION' AND after_json->'payload'->>'action'='RECORD_SUPPLIER_SEND'
         AND after_json->'result'->>'id'=$1 ORDER BY id DESC LIMIT 1`,[source.purchaseOrderId])).rows[0];
