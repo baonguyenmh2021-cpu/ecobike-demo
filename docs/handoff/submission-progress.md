@@ -1,5 +1,12 @@
 # Checkpoint bản nộp — 14 December 2026
 
+## Integration checkpoint
+
+- Feature/report commit `554bff0` is pushed on `codex/nguyen/submission-release-20261215` and fast-forward integrated into `codex/fullstack-integration`, without conflicts or touching the original workspace.
+- Post-integration guarded PostgreSQL WF10 suite: 4/4 PASS, zero skips/failures; evidence `logs/submission-post-integration-workflow.log`. HTTPS mail relay and Vercel generator units: 9/9 PASS. No real email was sent; this is not cloud acceptance.
+- PDF bytes are preserved with `*.pdf binary` in `.gitattributes`; staged/local hashes matched. Final report is available at `docs/submission/EcoBike-report.pdf` and still explicitly records account-setup blockers and no live URLs.
+- Next action requires Render/Neon login and Gmail relay authorization; do not invent credentials, bootstrap cloud data or claim deployment. User has already approved free hosting, public Vercel demo and demo tax/delivery zero.
+
 ## Mục tiêu hiện tại do người dùng chốt
 
 Ưu tiên bản nộp ngày15/12 gồm source GitHub, website đã deploy và báo cáo. Đây chưa phải chấp thuận giảm/xóa các UC còn thiếu hay tuyên bố100%. Người dùng xác nhận tài khoản Vercel `endenko`, chọn toàn bộ phương án miễn phí, cho phép công khai riêng project demo để giảng viên mở link. Chưa có tài khoản Render/Neon; cần người dùng đăng ký/đăng nhập. Không tự tạo dịch vụ trả phí, mua domain hoặc merge main.
