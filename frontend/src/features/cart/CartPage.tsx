@@ -65,8 +65,8 @@ export default function CartPage() {
         </div><aside className="cart-summary"><h2>Tạm tính</h2>
           <div><span>{cart.items.length} sản phẩm</span><strong>{money(Number(cart.subtotal))}</strong></div>
           <p>Giá và tồn có thể thay đổi trước khi đặt hàng. Chưa gồm VAT và phí giao hàng.</p>
-          <p>{cart.canCheckout ? 'Có thể tiếp tục khi tính năng đặt hàng sẵn sàng.' :
-            'Có sản phẩm cần điều chỉnh trước khi đặt hàng.'}</p>
+          {cart.canCheckout ? <Link className="cart-checkout" to="/checkout">Tiếp tục đặt hàng</Link> :
+            <p>Có sản phẩm cần điều chỉnh trước khi đặt hàng.</p>}
         </aside></div>}
     </>}
   </main></div>;

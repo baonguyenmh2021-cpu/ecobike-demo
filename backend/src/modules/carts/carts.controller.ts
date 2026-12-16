@@ -13,12 +13,12 @@ export class CartsController {
   async get(@Headers('cookie') cookie: string | undefined,
     @Res({ passthrough: true }) response: CookieResponse) {
     const identity = await this.carts.identity(cookie, true);
-    if (identity.guest && !cookie?.includes(`ecobike_cart=${identity.token}`)) {
+    if (identity.guest) {
       response.cookie('ecobike_cart', identity.token, {
         httpOnly: true, secure: process.env.NODE_ENV === 'production',
         sameSite: process.env.NODE_ENV === 'production' &&
           process.env.COOKIE_SAME_SITE === 'none' ? 'none' : 'lax',
-        path: '/api/carts', maxAge: 30 * 24 * 60 * 60 * 1000,
+        path: '/api', maxAge: 30 * 24 * 60 * 60 * 1000,
       });
     }
     return this.carts.read(identity);
