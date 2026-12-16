@@ -1,4 +1,5 @@
-﻿import {expect,test} from '@playwright/test';import {Pool} from 'pg';import {randomUUID} from 'node:crypto';
+import {expect,test} from '@playwright/test';import {Pool} from 'pg';import {randomUUID} from 'node:crypto';
+import {auditAccessibility} from './helpers/accessibility';
 test('UC26 warehouse authors technical draft, edits images and submits frozen Owner package without public activation',async({page,request})=>{
  test.setTimeout(90_000);const name=process.env.DB_NAME??'';expect(name).toMatch(/^ecobike_test_codex_[a-z0-9_]+$/);expect(['127.0.0.1','localhost']).toContain(process.env.DB_HOST);expect((await(await request.get('/api/health/database')).json()).database.database).toBe(name);
  const db=new Pool({host:process.env.DB_HOST,port:Number(process.env.DB_PORT??5432),database:name,user:process.env.DB_USER,password:process.env.DB_PASSWORD});
@@ -7,7 +8,25 @@ test('UC26 warehouse authors technical draft, edits images and submits frozen Ow
  async function widths(prefix:string){for(const width of [390,768,1024,1440,1920]){await page.setViewportSize({width,height:1000});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();if([390,1440].includes(width))await page.screenshot({path:`test-results/${prefix}-${width}.png`,fullPage:true})}}
  try{expect((await db.query('SELECT current_database() name')).rows[0].name).toBe(name);
  expect((await page.request.post('/api/auth/login',{data:{identifier:'demo_warehouse',password:'Demo@1234'}})).status()).toBe(200);
- await page.goto('/management/products/new');await expect(page.getByLabel('SKU',{exact:true})).toBeVisible();const sku='UI26-'+randomUUID();await page.getByLabel('SKU',{exact:true}).fill(sku);await page.getByLabel('Tên sản phẩm',{exact:true}).fill('Xe đạp bản nháp kiểm thử');
+ await page.goto('/management/products');
+ await expect(page.getByRole('heading',{name:'Dữ liệu kỹ thuật sản phẩm',exact:true})).toBeVisible();
+ const createLink=page.getByRole('link',{name:'Đề xuất SKU mới',exact:true});
+ const reloadButton=page.getByRole('button',{name:'Tải lại danh sách',exact:true});
+ await expect(createLink).toBeVisible();
+ await expect(reloadButton).toBeVisible();
+ const [linkStyle,buttonBox]=await Promise.all([
+  createLink.evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {bg:s.backgroundColor,color:s.color,textDecorationLine:s.textDecorationLine,height:r.height}}),
+  reloadButton.boundingBox(),
+ ]);
+ expect(linkStyle.bg).toBe('rgb(23, 61, 50)');
+ expect(linkStyle.color).toBe('rgb(255, 255, 255)');
+ expect(linkStyle.textDecorationLine).toBe('none');
+ expect(linkStyle.height).toBeGreaterThanOrEqual(46);
+ expect(Math.abs(linkStyle.height-(buttonBox?.height??0))).toBeLessThanOrEqual(2);
+ await widths('product-draft-list');
+ for(const w of [390,768,1024,1440,1920]){await page.setViewportSize({width:w,height:1000});await auditAccessibility(page,w);}
+ await createLink.click();
+ await expect(page).toHaveURL(/\/management\/products\/new$/);await expect(page.getByLabel('SKU',{exact:true})).toBeVisible();const sku='UI26-'+randomUUID();await page.getByLabel('SKU',{exact:true}).fill(sku);await page.getByLabel('Tên sản phẩm',{exact:true}).fill('Xe đạp bản nháp kiểm thử');
  const category=(await db.query('SELECT id::text id FROM product_categories ORDER BY id LIMIT 1')).rows[0].id,type=(await db.query("SELECT id::text id FROM vehicle_types WHERE code='BICYCLE'")).rows[0].id;
  await page.getByLabel('Danh mục',{exact:true}).selectOption(category);await page.getByLabel('Loại xe kỹ thuật').selectOption(type);await page.getByLabel('Màu sắc').fill('Đen');await page.getByLabel('Mô tả kỹ thuật').fill('Mô tả kỹ thuật được lưu ở PostgreSQL.');
  await page.getByLabel('Vật liệu khung').fill('Thép');await page.getByLabel('Số cấp số').fill('7');await page.getByLabel('Loại phanh').fill('Đĩa');await page.getByLabel('Cỡ khung',{exact:true}).fill('M');await page.getByLabel('Cỡ bánh (inch)').fill('26.00');await widths('product-draft-create');
