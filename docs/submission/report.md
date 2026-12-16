@@ -2,7 +2,7 @@
 
 Hệ thống quản lý cửa hàng xe và phụ kiện, gồm cửa hàng trực tuyến, bán tại quầy và khu vực quản lý. Phạm vi yêu cầu gồm 64 Use Case, 36 nhóm nghiệp vụ và 16 workflow.
 
-Ngày lập: 2026-12-14. Bản chuẩn bị nộp: 2026-12-15.
+Ngày lập: 2026-12-16. Bản chuẩn bị nộp: 2026-12-15.
 
 Bản báo cáo phản ánh source và bằng chứng đã có. Chưa thể tuyên bố hoàn thiện toàn bộ bốn nhóm hoặc nghiệm thu 64/64 UC.
 
@@ -16,7 +16,7 @@ Trạng thái cloud hiện tại: NEON_DEMO_READY_PENDING_CLOUD_SERVICES.
 | Baseline database | 57 bảng; không sửa database development |
 | Database kiểm thử | 60 bảng, cô lập; không suy ra cloud có 60 bảng |
 
-Nhánh nộp: codex/fullstack-integration. SHA code: 490e96daed969cc4959325412030bf71e0c3f037.
+Nhánh nộp: codex/fullstack-integration. SHA code: 9f643f846f287ac8467a5b5545eb56c2353076cb.
 
 [Repository EcoBike](https://github.com/baonguyenmh2021-cpu/ecobike-demo)
 
@@ -101,6 +101,7 @@ Bản candidate bổ sung test từ checkout thật cho cả phụ kiện và xe
 | Bootstrap 1B+2A & READ ONLY live Neon qua TLS verify-full | APPLIED + READ ONLY PASS | neondb 57 bảng, 9 roles, 64 permissions, 29 system_settings, 8 users/7 employees, 6 SKU [DEMO], 0 orders/notifications tại thời điểm sau bootstrap |
 | Hồ sơ khách hàng (bổ sung cập nhật SĐT) & trải nghiệm tài khoản | BE 3/3 + FE 256/256 + Chrome 3/3 PASS | Root build, customer-profile + staff-customers integration, Vitest 39 files (256 tests) và Chrome E2E 5 độ rộng + WCAG AA (b58a460) |
 | Hiển thị nhãn tiếng Việt 64 quyền RBAC (/management/rbac & /rbac-changes) | Build + Vitest 17/17 + Chrome 8/8 PASS | Root build, strict component types, rbac-review/rbac-changes Vitest và Chrome E2E 5 độ rộng + WCAG AA (490e96d) |
+| Bảo vệ lỗi socket PoolClient/TLS keepalive (DatabaseService) | Build + Unit 15/15 + DB Int 5/5 PASS | Root build, database-pool-error + mail-relay + transaction.failure units (15/15) và PostgreSQL cô lập transaction/notification/customer-profile (5/5) trên 9f643f8 |
 
 Các bộ trên có thể chồng lặp; không cộng để tuyên bố tổng số test độc lập. Kết quả trước thay đổi source được ghi rõ phạm vi và cần hồi quy phù hợp sau tích hợp. HTTP200 hoặc build thành công không tự chứng minh nghiệm thu nghiệp vụ.
 

@@ -1,10 +1,10 @@
 {
   "project": "EcoBike",
-  "reportDate": "2026-12-14",
+  "reportDate": "2026-12-16",
   "submissionDate": "2026-12-15",
   "baselineCommit": "efadfade0fa382f014c4ccf59738f6e1a209c514",
   "releaseBranch": "codex/fullstack-integration",
-  "releaseCodeCommit": "490e96daed969cc4959325412030bf71e0c3f037",
+  "releaseCodeCommit": "9f643f846f287ac8467a5b5545eb56c2353076cb",
   "frontendUrl": null,
   "backendUrl": null,
   "deploymentStatus": "NEON_DEMO_READY_PENDING_CLOUD_SERVICES",
@@ -89,6 +89,12 @@
       "result": "Build + Vitest 17/17 + Chrome 8/8 PASS",
       "scope": "Root build, strict component types, rbac-review/rbac-changes Vitest và Chrome E2E 5 độ rộng + WCAG AA (490e96d)",
       "evidence": "frontend/test/components/rbac-review.test.tsx; frontend/test/components/rbac-changes.test.tsx; frontend/test/e2e/rbac-review.spec.ts; frontend/test/e2e/rbac-change.spec.ts"
+    },
+    {
+      "name": "Bảo vệ lỗi socket PoolClient/TLS keepalive (DatabaseService)",
+      "result": "Build + Unit 15/15 + DB Int 5/5 PASS",
+      "scope": "Root build, database-pool-error + mail-relay + transaction.failure units (15/15) và PostgreSQL cô lập transaction/notification/customer-profile (5/5) trên 9f643f8",
+      "evidence": "backend/test/database-pool-error.unit.test.cjs; backend/test/transaction.failure.test.cjs; backend/test/transaction.integration.test.cjs; backend/test/notification-delivery.integration.test.cjs; backend/test/customer-profile.integration.test.cjs"
     }
   ],
   "openGates": [

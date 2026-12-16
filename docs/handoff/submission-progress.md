@@ -1,6 +1,19 @@
-# Checkpoint bản nộp — 14 December 2026
+# Checkpoint bản nộp — 16 December 2026
 
-## Latest: Readable Vietnamese permission labels on `/management/rbac` and `/management/rbac-changes` (`UC61`)
+## Latest: PostgreSQL checked-out client error guard & TLS keepalive (`DatabaseService`)
+
+- Diagnosed why idle local Neon backend daemon (`task-5501`) crashed after `3h7m46s` with `Error: read ECONNRESET` (`Unhandled 'error' event` at `pg` `Client._handleErrorEvent`): `pg-pool` removes `idleListener` while a `PoolClient` is checked out via `pool.connect()` (`acquireClient()`), leaving callers (`NotificationDeliveryService` polling every `10s < 30s idleTimeoutMillis`, plus transactional `TransactionService` callers) without an active `'error'` listener if Neon/NAT resets the socket mid-checkout.
+- Implemented fix on feature branch `codex/nguyen/neon-pool-error-guard` (`9f643f846f287ac8467a5b5545eb56c2353076cb`, integrated `--ff-only` into `codex/fullstack-integration`):
+  - `backend/src/database/database.service.ts`: attaches a sanitized `'error'` listener on every `acquireClient()` checkout (logging only safe uppercase codes matching `/^[A-Z0-9_]{1,40}$/`, zero URLs/SQL/credentials), marks dead checked-out clients so `client.release()` / `client.release(false)` always discards them from the pool, removes the temporary listener in `finally` to avoid listener accumulation, and preserves `pg-pool` double-release protection.
+  - `backend/src/config/database.config.ts`: enables `keepAlive: true`, `keepAliveInitialDelayMillis: 10000`, and `maxLifetimeSeconds: 1800` so long-lived TLS connections rotate cleanly between transactions on both local Neon and Render Free.
+  - Added `backend/test/database-pool-error.unit.test.cjs` (`4/4` tests).
+- Verified on `9f643f846f287ac8467a5b5545eb56c2353076cb`:
+  - Root `npm.cmd run build` (`backend` `nest build` + `frontend` `tsc --noEmit && vite build`) **PASS**.
+  - Pure unit tests (`database-pool-error.unit.test.cjs`, `transaction.failure.test.cjs`, `mail-relay.unit.test.cjs`) **15/15 PASS**.
+  - Isolated local PostgreSQL (`ecobike_test_codex_nguyen_finance_20261202`, workers off): `transaction.integration.test.cjs`, `notification-delivery.integration.test.cjs`, `customer-profile.integration.test.cjs` **5/5 PASS**.
+- Updated `docs/submission/release-manifest.json`, rebuilt/visually inspected `docs/submission/EcoBike-report.pdf` (`report.html`, `report.md`), and restarted the local Neon backend (`127.0.0.1:3000`) alongside Vite (`127.0.0.1:5175`).
+
+## Earlier: Readable Vietnamese permission labels on `/management/rbac` and `/management/rbac-changes` (`UC61`)
 
 - Frontend-only enhancement on feature branch `codex/nguyen/rbac-permission-labels` (`490e96daed969cc4959325412030bf71e0c3f037`, integrated target `codex/fullstack-integration`): preserves all 64 `permissions.code` (`UC01..UC64`), baseline 57 tables, backend API contracts (`permissionIds`, `parentRoleIds`, `expectedRevision`, `Idempotency-Key`, CSRF), and existing RBAC boundaries (Owner is never implicitly granted `UC61`).
 - Added `frontend/src/features/rbac/permission-labels.ts` mapping all 64 `UC01..UC64` permissions (`docs/handoff/uc-tracker.csv`), 30 module keys, and HTTP/semantic action verbs cleanly to Vietnamese with safe fallbacks for unknown codes/modules/actions.
