@@ -16,7 +16,7 @@ Trạng thái cloud hiện tại: NEON_DEMO_READY_PENDING_CLOUD_SERVICES.
 | Baseline database | 57 bảng; không sửa database development |
 | Database kiểm thử | 60 bảng, cô lập; không suy ra cloud có 60 bảng |
 
-Nhánh nộp: codex/fullstack-integration. SHA code: 9f643f846f287ac8467a5b5545eb56c2353076cb.
+Nhánh nộp: codex/fullstack-integration. SHA code: 9dc456b64040f0d86761c265b58c67e4e3e734fd.
 
 [Repository EcoBike](https://github.com/baonguyenmh2021-cpu/ecobike-demo)
 
@@ -102,6 +102,7 @@ Bản candidate bổ sung test từ checkout thật cho cả phụ kiện và xe
 | Hồ sơ khách hàng (bổ sung cập nhật SĐT) & trải nghiệm tài khoản | BE 3/3 + FE 256/256 + Chrome 3/3 PASS | Root build, customer-profile + staff-customers integration, Vitest 39 files (256 tests) và Chrome E2E 5 độ rộng + WCAG AA (b58a460) |
 | Hiển thị nhãn tiếng Việt 64 quyền RBAC (/management/rbac & /rbac-changes) | Build + Vitest 17/17 + Chrome 8/8 PASS | Root build, strict component types, rbac-review/rbac-changes Vitest và Chrome E2E 5 độ rộng + WCAG AA (490e96d) |
 | Bảo vệ lỗi socket PoolClient/TLS keepalive (DatabaseService) | Build + Unit 15/15 + DB Int 5/5 PASS | Root build, database-pool-error + mail-relay + transaction.failure units (15/15) và PostgreSQL cô lập transaction/notification/customer-profile (5/5) trên 9f643f8 |
+| Hiển thị nút tạo SKU mới trên /management/products (UC26) | Build + Types + Vitest 33/33 + Chrome E2E 2/2 PASS | Root build, strict component types, 3 Vitest suites liên quan (33/33) và Chrome E2E product-drafts.spec.ts (2/2, 5 độ rộng + WCAG AA Axe 0 lỗi) trên 9dc456b |
 
 Các bộ trên có thể chồng lặp; không cộng để tuyên bố tổng số test độc lập. Kết quả trước thay đổi source được ghi rõ phạm vi và cần hồi quy phù hợp sau tích hợp. HTTP200 hoặc build thành công không tự chứng minh nghiệm thu nghiệp vụ.
 

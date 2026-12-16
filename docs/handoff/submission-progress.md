@@ -1,6 +1,15 @@
 # Checkpoint bản nộp — 16 December 2026
 
-## Latest: PostgreSQL checked-out client error guard & TLS keepalive (`DatabaseService`)
+## Latest: Product draft CTA button styling (`/management/products`)
+
+- Styled the primary creation link `<Link to="/management/products/new">Đề xuất SKU mới</Link>` in `frontend/src/features/product-drafts/ProductDraftsPage.tsx` with `className="primary-button"` and updated `.draft-actions` rules in `frontend/src/features/product-drafts/product-drafts.css` so `.draft-actions a.primary-button` (`#173d32` fill, white text, `min-height: 46px`), `.draft-actions a:not(.primary-button)`, and `.draft-actions button` align uniformly as accessible buttons while preserving `<Link>` navigation semantics.
+- Extended `frontend/test/e2e/product-drafts.spec.ts` to visit `/management/products`, verify primary-button contrast/alignment and `390/768/1024/1440/1920` scroll width + WCAG AA Axe audit with 0 violations, capture list screenshots (`product-draft-list-390.png`, `product-draft-list-1440.png`), and navigate cleanly to `/management/products/new`.
+- Verified on feature branch `codex/nguyen/product-draft-button-css` (`9dc456b64040f0d86761c265b58c67e4e3e734fd`):
+  - Root `npm.cmd run build` + strict component typecheck (`test:components:types`) **PASS**.
+  - Related Vitest component suites (`staff-experience.test.tsx`, `procurement-experience.test.tsx`, `stock-count-evidence.test.tsx`): **33/33 PASS**.
+  - Isolated local PostgreSQL (`ecobike_test_codex_nguyen_finance_20261202`, workers off) Chrome Playwright E2E `product-drafts.spec.ts`: **2/2 PASS** (`39.7s`); visually inspected `product-draft-list-{390,1440}.png` and `product-draft-create-{390,1440}.png`.
+
+## Earlier: PostgreSQL checked-out client error guard & TLS keepalive (`DatabaseService`)
 
 - Diagnosed why idle local Neon backend daemon (`task-5501`) crashed after `3h7m46s` with `Error: read ECONNRESET` (`Unhandled 'error' event` at `pg` `Client._handleErrorEvent`): `pg-pool` removes `idleListener` while a `PoolClient` is checked out via `pool.connect()` (`acquireClient()`), leaving callers (`NotificationDeliveryService` polling every `10s < 30s idleTimeoutMillis`, plus transactional `TransactionService` callers) without an active `'error'` listener if Neon/NAT resets the socket mid-checkout.
 - Implemented fix on feature branch `codex/nguyen/neon-pool-error-guard` (`9f643f846f287ac8467a5b5545eb56c2353076cb`, integrated `--ff-only` into `codex/fullstack-integration`):

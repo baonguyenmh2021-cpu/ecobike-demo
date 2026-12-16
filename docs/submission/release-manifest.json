@@ -4,7 +4,7 @@
   "submissionDate": "2026-12-15",
   "baselineCommit": "efadfade0fa382f014c4ccf59738f6e1a209c514",
   "releaseBranch": "codex/fullstack-integration",
-  "releaseCodeCommit": "9f643f846f287ac8467a5b5545eb56c2353076cb",
+  "releaseCodeCommit": "9dc456b64040f0d86761c265b58c67e4e3e734fd",
   "frontendUrl": null,
   "backendUrl": null,
   "deploymentStatus": "NEON_DEMO_READY_PENDING_CLOUD_SERVICES",
@@ -95,6 +95,12 @@
       "result": "Build + Unit 15/15 + DB Int 5/5 PASS",
       "scope": "Root build, database-pool-error + mail-relay + transaction.failure units (15/15) và PostgreSQL cô lập transaction/notification/customer-profile (5/5) trên 9f643f8",
       "evidence": "backend/test/database-pool-error.unit.test.cjs; backend/test/transaction.failure.test.cjs; backend/test/transaction.integration.test.cjs; backend/test/notification-delivery.integration.test.cjs; backend/test/customer-profile.integration.test.cjs"
+    },
+    {
+      "name": "Hiển thị nút tạo SKU mới trên /management/products (UC26)",
+      "result": "Build + Types + Vitest 33/33 + Chrome E2E 2/2 PASS",
+      "scope": "Root build, strict component types, 3 Vitest suites liên quan (33/33) và Chrome E2E product-drafts.spec.ts (2/2, 5 độ rộng + WCAG AA Axe 0 lỗi) trên 9dc456b",
+      "evidence": "frontend/src/features/product-drafts/ProductDraftsPage.tsx; frontend/src/features/product-drafts/product-drafts.css; frontend/test/e2e/product-drafts.spec.ts"
     }
   ],
   "openGates": [
