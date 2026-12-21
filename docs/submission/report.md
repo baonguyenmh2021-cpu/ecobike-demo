@@ -16,7 +16,7 @@ Trạng thái cloud hiện tại: NEON_CATALOGUE_PUBLISHED_RENDER_CONNECTION_REQ
 | Baseline database | 57 bảng; không sửa database development |
 | Database kiểm thử | Lượt mới nhất: 57 bảng, local cô lập; bằng chứng cũ ghi riêng phạm vi60 bảng |
 
-Nhánh nộp: codex/fullstack-integration. SHA code: 43d378fde40759c603f999895d272aa0e8ff473e.
+Nhánh nộp: codex/fullstack-integration. SHA code: 03b06f2b583be6a54c7a8f466245aac3eeb99584.
 
 [Repository EcoBike](https://github.com/baonguyenmh2021-cpu/ecobike-demo)
 
@@ -27,7 +27,7 @@ Nhánh nộp: codex/fullstack-integration. SHA code: 43d378fde40759c603f999895d2
 | Nhóm | Chức năng đã có và được kiểm tra ở nhiều phần | Phần còn cần hoàn thiện |
 |---|---|---|
 | 1. Tài khoản | Đăng ký/OTP, login/logout, quên/đổi mật khẩu, phiên, quyền, quản trị và duyệt tài khoản nhân sự. | Quy tắc reset Owner/Admin UC63; nhận thư thật trên cloud; nghiệm thu IAM toàn tuyến. |
-| 2. Bán hàng | Catalog, giỏ, chuyển giỏ rõ lựa chọn, checkout, đơn hàng, xuất/giao, thanh toán và chứng từ. | Cấu hình demo0% thuế/0đ phí đã chốt; còn nghiệm thu chuỗi đến hóa đơn/bảo hành và bằng chứng bên ngoài. |
+| 2. Bán hàng | Catalog, giỏ, chuyển giỏ rõ lựa chọn, checkout, đơn hàng, xuất/giao, thanh toán và chứng từ. | Cấu hình demo đã chốt. Còn bàn giao đơn online nhận tại cửa hàng/thu tiền tại điểm nhận; nghiệm thu chuỗi đến hóa đơn/bảo hành và bằng chứng bên ngoài. |
 | 3. Nhập hàng | Nhà cung cấp, PO, ngân sách, nhận/QC, công nợ, thanh toán, xử lý hàng QC bị loại và đóng PO. | Trả NCC hàng đã ghi nợ/thanh toán, chênh lệch giá và full WF03. |
 | 4. Vận hành | POS, kiểm kê, cảnh báo, đổi trả/sửa chữa, báo cáo, phần quản trị. | Thu chi/chốt kỳ UC43, quản trị bảo hành độc lập, media và đầy đủ workflow còn lại. |
 
@@ -91,6 +91,9 @@ Bản candidate bổ sung test từ checkout thật cho cả phụ kiện và xe
 
 | Bộ kiểm tra | Kết quả | Phạm vi chứng minh |
 |---|---|---|
+| Chặn xác nhận đơn chuyển khoản chưa đối soát, gồm nhận tại cửa hàng | BE22/22 + Chrome12/12 +2/2 PASS | 03b06f2; red200-vs409 được tái hiện rồi sửa; cùng22 test gồm tiền/tồn/giữ/xuất/giao/chứng từ/bảo hành. Năm độ rộng Axe, screenshot390/1440 đã quan sát; chỉ PostgreSQL test57 bảng. |
+| Câu chữ giao diện dễ hiểu, bỏ mã UC khỏi nút và tiêu đề | FE258/258 + Chrome17/17 +7/7 PASS | 688ffca; giữ nguyên ID phân quyền, API và nghiệp vụ; nguồn code đã tích hợp. Bằng chứng UI, không phải nghiệm thu64UC. |
+| Kiểm tra lại Neon và cấu hình triển khai | READ ONLY + guard units9/9 PASS | 22/12/2026: đúng57 bảng/4 views/572 constraints,13 users/9 employees/20 products/0 orders. Project Vercel có nhưng chưa có deployment; Render chưa kết nối. Không mutate cloud hoặc gửi email. |
 | Workflow giữ hàng, hết hạn, hủy đồng thời và báo cáo | 4/4 PASS | Code sửa lỗi hết hạn giữ hàng (candidate 95f4189 & sau tích hợp 554bff0) |
 | Hồi quy Backend liên quan, 12 file | 73/73 PASS | Trước bổ sung transport email HTTPS (candidate trước 95f4189) |
 | Auth, outbox và cấu hình deployment sau transport mới | 22/22 PASS | Bao gồm 7 relay unit; API/PostgreSQL test trên SHA 95f4189, không gửi thư thật |
@@ -117,7 +120,7 @@ Lượt Chrome cũ 6/8 timeout chờ request được giữ nguyên bằng chứ
 |---|---|
 | Vercel frontend | Đã tạo project; chưa có deployment/URL website đã xác minh. |
 | Render Backend | Chưa có API cloud; cần kết nối tài khoản Render cho agent rồi tạo Web Service Free và cấu hình secret riêng. Vercel đã có project công khai nhưng chưa deploy website hoạt động. |
-| Neon PostgreSQL | Đã khởi tạo baseline 57 bảng, 4 views, 572 constraints và bootstrap 1B+2A (9 roles, 64 permissions, 29 settings, 8 tài khoản mật khẩu tạm ngẫu nhiên, 6 SKU [DEMO], 12 xe AVAILABLE, 0 đơn/thanh toán giả tại lúc bootstrap ban đầu) trên ecobike-demo (neondb, Singapore). Ngày2026-12-22 đã nạp thêm12 SKU/24 ảnh gốc theo ngoại lệ demo được người dùng duyệt, 24 serial xe minh họa và80 phụ kiện OPENING. Sau nạp có20 sản phẩm/18 ACTIVE, 0 đơn; không thay lịch sử cũ hoặc giả quyết định UC26/55. |
+| Neon PostgreSQL | Đã khởi tạo baseline 57 bảng, 4 views, 572 constraints và bootstrap 1B+2A (9 roles, 64 permissions, 29 settings, 8 tài khoản mật khẩu tạm ngẫu nhiên, 6 SKU [DEMO], 12 xe AVAILABLE, 0 đơn/thanh toán giả tại lúc bootstrap ban đầu) trên ecobike-demo (neondb, Singapore). Ngày2026-12-22 đã nạp thêm12 SKU/24 ảnh gốc theo ngoại lệ demo được người dùng duyệt, 24 serial xe minh họa và80 phụ kiện OPENING. Sau nạp có20 sản phẩm/18 ACTIVE, 0 đơn tại mốc bootstrap; không thay lịch sử cũ hoặc giả quyết định UC26/55. Sau đó đã ngừng công khai6 mẫu cũ không ảnh; hiện còn12 ACTIVE có ảnh, giữ20 bản ghi và toàn bộ lịch sử, không xóa sản phẩm. |
 | Google mail HTTPS | Chủ Gmail đã authorize/publish /exec và xác minh nhận thư + OTP thật qua thử nghiệm localhost nối Neon; còn gắn EMAIL_RELAY_* lên Render và kiểm tra trên cloud. |
 | Public demo | Người dùng đã chấp thuận công khai riêng project Vercel; quyền trong EcoBike vẫn giữ nguyên. |
 
@@ -149,6 +152,8 @@ Chuẩn bị credentials riêng cho từng vai trò, SKU có tồn hợp lệ v�
 Kịch bản chi tiết nằm trong docs/submission/demo-script.md. Chỉ đánh dấu bước cloud đã chạy sau khi thực hiện và quan sát kết quả. Nếu email/cloud/chính sách chưa sẵn sàng, ghi BLOCKED và trình bày bằng chứng local đúng phạm vi.
 
 • Chưa kết nối Render cho agent và chưa có Backend HTTPS cloud; cần kết nối Render rồi provision Free, health/API, tạo rewrite Vercel và deploy website. Không dùng localhost làm Backend cloud.
+
+• Đơn online nhận tại cửa hàng chưa có bước xác nhận giao cho khách và thu tiền tại điểm nhận hoàn chỉnh. Đã hỏi quyết định về Kho bàn giao sau thanh toán đủ/có bằng chứng; chưa nhận trả lời. Không dùng vận đơn DELIVERY hay sửa trạng thái DB để lách.
 
 • Relay Google Apps Script đã xác minh nhận thư/OTP thật vào Gmail từ localhost nối Neon; còn hoàn tất gắn EMAIL_RELAY_* lên Render và kiểm thử trên cloud.
 

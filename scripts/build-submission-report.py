@@ -101,7 +101,7 @@ link('Bảng theo dõi 64 UC','https://github.com/baonguyenmh2021-cpu/ecobike-de
 page(); heading('1. Phạm vi và hiện trạng bốn nhóm')
 table(['Nhóm','Chức năng đã có và được kiểm tra ở nhiều phần','Phần còn cần hoàn thiện'],[
  ['1. Tài khoản','Đăng ký/OTP, login/logout, quên/đổi mật khẩu, phiên, quyền, quản trị và duyệt tài khoản nhân sự.','Quy tắc reset Owner/Admin UC63; nhận thư thật trên cloud; nghiệm thu IAM toàn tuyến.'],
- ['2. Bán hàng','Catalog, giỏ, chuyển giỏ rõ lựa chọn, checkout, đơn hàng, xuất/giao, thanh toán và chứng từ.','Cấu hình demo0% thuế/0đ phí đã chốt; còn nghiệm thu chuỗi đến hóa đơn/bảo hành và bằng chứng bên ngoài.'],
+ ['2. Bán hàng','Catalog, giỏ, chuyển giỏ rõ lựa chọn, checkout, đơn hàng, xuất/giao, thanh toán và chứng từ.','Cấu hình demo đã chốt. Còn bàn giao đơn online nhận tại cửa hàng/thu tiền tại điểm nhận; nghiệm thu chuỗi đến hóa đơn/bảo hành và bằng chứng bên ngoài.'],
  ['3. Nhập hàng','Nhà cung cấp, PO, ngân sách, nhận/QC, công nợ, thanh toán, xử lý hàng QC bị loại và đóng PO.','Trả NCC hàng đã ghi nợ/thanh toán, chênh lệch giá và full WF03.'],
  ['4. Vận hành','POS, kiểm kê, cảnh báo, đổi trả/sửa chữa, báo cáo, phần quản trị.','Thu chi/chốt kỳ UC43, quản trị bảo hành độc lập, media và đầy đủ workflow còn lại.'],
 ], [58,220,202])
@@ -181,7 +181,12 @@ if catalogue_info.get('applied'):
         f"{catalogue_info['publishedImages']} ảnh gốc theo ngoại lệ demo được người dùng duyệt, "
         f"{catalogue_info['addedSyntheticVehicleUnits']} serial xe minh họa và{catalogue_info['addedSyntheticAccessoryUnits']} phụ kiện OPENING. "
         f"Sau nạp có{catalogue_info['productsAfter']} sản phẩm/{catalogue_info['activeProductsAfter']} ACTIVE, "
-        f"{catalogue_info['ordersAfter']} đơn; không thay lịch sử cũ hoặc giả quyết định UC26/55.")
+        f"{catalogue_info['ordersAfter']} đơn tại mốc bootstrap; không thay lịch sử cũ hoặc giả quyết định UC26/55.")
+retirement = manifest.get('catalogueRetirement') or {}
+if retirement.get('applied'):
+    neon_summary += (f" Sau đó đã ngừng công khai{retirement['unpublished']} mẫu cũ không ảnh; "
+        f"hiện còn{retirement['currentActiveProducts']} ACTIVE có ảnh, giữ{retirement['totalProductRowsRetained']} "
+        f"bản ghi và toàn bộ lịch sử, không xóa sản phẩm.")
 render_summary = (
     manifest['backendUrl']
     or manifest.get('backendStatusText')
