@@ -1,5 +1,7 @@
 # Tiếp nhận ảnh sản phẩm — 22/12/2026
 
+Cập nhật sau review: theo yêu cầu người dùng,5 nhóm sai/mờ đã được thay bằng11 ảnh hãng đúng mẫu ở commit `a40628c`; xem [kết quả thay ảnh](product-media-replacements.md). Bảng dưới giữ làm bằng chứng bộ ảnh gốc; không phải yêu cầu người dùng tự tìm lại5 nhóm đã xử lý.
+
 Nguồn: người dùng gửi `anh-san-pham.zip` (1.529.927 bytes), theo danh sách12 mẫu đã trao đổi. Đây là ảnh người dùng thu thập từ web, không xác nhận là ảnh cửa hàng tự chụp hoặc đã được cấp phép thương mại. ZIP không có `nguon.txt` hay thông tin giá/thông số mới. Không thực thi bất kỳ nội dung nào trong archive.
 
 ## Đã thực hiện

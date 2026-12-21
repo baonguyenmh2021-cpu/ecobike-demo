@@ -1,5 +1,12 @@
 # Checkpoint bản nộp — 16 December 2026
 
+## Latest: requested replacement photos completed, 22 December 2026
+
+- User explicitly asked agent to find/replace the five wrong/blurry groups. Source feature `a40628c` (`codex/nguyen/product-media-replacements`) pushed and fast-forward integrated:11 original manufacturer JPEGs in public assets, with page/image URLs, exact color/model, primary/alt/dimensions/bytes/SHA256 in `docs/ui-ux/product-media-replacements.json`. Pump8056700 black3; Talon2 29/2025 Asphalt Green3; Roam4/2025 Black3; Feliz S2022 wine red1; Klara S2022 dark blue/black1. No AI/upscale/watermark removal. giant.vn TLS expired; used verified Giant Canada source instead of disabling TLS.
+- Preserved original ZIP and all raw files. Corrected local ignored package `test-results/anh-san-pham-da-sua.zip` (4,929,521 bytes),12 folders: five replaced and seven unchanged/pending selection. Includes source notes/manifest/README and `index.html` preview. Preview also at `test-results/product-media-replacements/package/anh-san-pham/index.html`.
+- Validation: all11 files decode, ZIP CRC/entry SHA256 match assets; installed Chrome preview11/11 load, zero page/network errors, no overflow390/768/1024/1440/1920; observed full1440/390 screenshots. Root build PASS (Vite7.95s). Post-integration11/11 public AND built assets hash-match; one primary per group. This checks files/preview, not a new catalogue E2E. See `docs/ui-ux/product-media-replacements.md`.
+- No database or product identity/price/stock changes. Asset status is ASSET_REVIEWED_NOT_ASSIGNED; these photos have not been mapped into catalogue rows. Keep remaining7 folders separate pending exact-variant/provenance review. Next: finish12-SKU specifications/pricing/mapping/publication through agreed owner services/approval, not SQL changes to reference markers or identity of old DEMO SKUs. No VERIFIED promotion or cloud deployment claim.
+
 ## Latest media intake: 22 December 2026
 
 - User supplied `anh-san-pham.zip`; reviewed from integration `f4d9d1e`. Safely extracted to ignored `test-results/product-media-20261222/raw`; all36 JPG/WebP/AVIF files decoded, dimensions/hash recorded and all3 contact sheets actually observed. Twelve SKU folders, one byte-identical duplicate pair in PK001; all3 XD003 images are100px thumbnails. No source URLs provided.
