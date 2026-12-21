@@ -1,5 +1,12 @@
 # Checkpoint bản nộp — 16 December 2026
 
+## Latest storefront addition: Contact and shared footer, 21 December 2026
+
+- User requested a contact/footer design inspired by giantvietnam.vn/lien-he while collecting real product photos. Feature `19a56c6` on `codex/nguyen/store-contact` is pushed and fast-forward integrated. Public `/contact`, header navigation, email CTA, support routes, keyboard FAQ and shared four-column storefront footer; previous Home footer removed. Auth/management/POS remain without the storefront footer.
+- Uses the user's existing system email only. No invented address/hotline/social account, company registration/certification, map, message submission or business policy. Mailto opens the user's email app; no new API, database mutation or external email. Real product photos/media publishing remain separate.
+- Root build PASS (Vite9.40s); final Chrome contact2+auth4:6/6 PASS36.7s, post-integration same6/6 PASS25.0s. Real compiled API and guarded local finance test DB, ordinary workers off. Five widths390/768/1024/1440/1920 with full-page Axe/overflow; observed contact390/1440 screenshots. Initial5/6 monitor failure retained; login probe401 is now explicitly asserted exactly once, not silently ignored. See `docs/ui-ux/contact-and-footer.md`, `logs/store-contact-final-browser.log`, `logs/store-contact-post-browser.log`.
+- Test runner taskkill cleanup did not terminate the child servers as expected on this host; verified exact listening test ports/PIDs via netstat and stopped only those six owned API/Vite processes directly. No user app ports touched. No UC tracker promotion or deployment claim. Continue real SKU image collection/mapping and review publication, followed by intended demo workflow/domain checks.
+
 ## Latest review: 21 December 2026, demo tomorrow
 
 - User asks whether the existing project is sufficient for tomorrow's demo and plans to add real product photos. Review from integration `9d689ff`; original workspace remains on older dirty `codex/nguyen/wf10-acceptance`. Preserve all original changes. Use `.worktrees/submission-release` for the integrated candidate.
