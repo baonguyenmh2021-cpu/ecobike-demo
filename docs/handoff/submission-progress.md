@@ -1,5 +1,13 @@
 # Checkpoint bản nộp — 16 December 2026
 
+## Latest review: 21 December 2026, demo tomorrow
+
+- User asks whether the existing project is sufficient for tomorrow's demo and plans to add real product photos. Review from integration `9d689ff`; original workspace remains on older dirty `codex/nguyen/wf10-acceptance`. Preserve all original changes. Use `.worktrees/submission-release` for the integrated candidate.
+- Fresh Neon TLS READ ONLY checks: exact57 tables/4 views/572 constraints, 13 users/9 employees/8 products/0 orders. Six ACTIVE SKUs and six inventory rows with available stock, but zero products with public image rows. One additional Sales account has expired temporary credentials; other active Sales accounts exist. All eight principal demo role types have ACTIVE accounts. No Neon/dev writes or real emails during this review.
+- Detailed demo checklist and limitations: `docs/testing/demo-readiness-20261221.md`. Existing reference-image form does not publish storefront media. No original photos supplied in this request; do not change baseline schema or development data to manufacture an image demo.
+- Tracker remains28 backend TESTED/30 frontend TESTED, zero fully VERIFIED. All64 Workflow Test cells say TESTED, but composed full acceptance remains separate. Existing64-UC walkthrough is scenario guidance, not a new64/64 acceptance run.
+- Root build rerun PASS (frontend7.27s); four Neon-check/foundation/Vercel units PASS. Current-day real Chrome/API regression17/17 PASS2.2m on guarded local finance DB (all ordinary workers off); log `logs/demo-readiness-20261221-browser.log`. Initial test listener25245 failed EACCES even outside sandbox; switched only test ports to41045/42045, preserving assertions and retry0. Observed account desktop/loading and password-change390 screenshots. This is scoped demo smoke, not full64-UC/16-workflow acceptance; no tracker promotions.
+
 ## Latest: Product draft CTA button styling (`/management/products`)
 
 - Styled the primary creation link `<Link to="/management/products/new">Đề xuất SKU mới</Link>` in `frontend/src/features/product-drafts/ProductDraftsPage.tsx` with `className="primary-button"` and updated `.draft-actions` rules in `frontend/src/features/product-drafts/product-drafts.css` so `.draft-actions a.primary-button` (`#173d32` fill, white text, `min-height: 46px`), `.draft-actions a:not(.primary-button)`, and `.draft-actions button` align uniformly as accessible buttons while preserving `<Link>` navigation semantics.
