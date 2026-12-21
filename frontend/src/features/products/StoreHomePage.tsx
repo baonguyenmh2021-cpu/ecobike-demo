@@ -65,6 +65,5 @@ export default function StoreHomePage() {
         </section>
       </div>
     </main>
-    <footer className="home-footer"><span>ECOBIKE</span><p>Thông tin giá và tồn kho được xác nhận lại khi đặt hàng.</p><Link to="/products">Xem sản phẩm</Link></footer>
   </div>;
 }

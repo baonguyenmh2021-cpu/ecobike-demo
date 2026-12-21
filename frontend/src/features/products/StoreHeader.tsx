@@ -127,6 +127,8 @@ export default function StoreHeader() {
           Bảo hành
         </NavLink>
 
+        <NavLink to="/contact" className={({isActive})=>isActive?'store-nav-link is-active':'store-nav-link'}>Liên hệ</NavLink>
+
         {canOpenWorkspace && (
           <NavLink
             to="/management"

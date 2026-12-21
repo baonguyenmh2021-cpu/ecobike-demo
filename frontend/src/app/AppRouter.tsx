@@ -7,6 +7,8 @@ import ChangePasswordPage from '../features/auth/ChangePasswordPage';
 import ProductListPage from '../features/products/ProductListPage';
 import ProductDetailPage from '../features/products/ProductDetailPage';
 import StoreHomePage from '../features/products/StoreHomePage';
+import ContactPage from '../features/contact/ContactPage';
+import StoreFooter from '../features/contact/StoreFooter';
 import RegisterPage from '../features/auth/RegisterPage';
 import VerifyAccountPage from '../features/auth/VerifyAccountPage';
 import ForgotPasswordPage from '../features/auth/ForgotPasswordPage';
@@ -111,6 +113,7 @@ function ApplicationRoutes() {
     <SessionProvider>
     <Routes>
       <Route path="/" element={<StoreHomePage />} />
+      <Route path="/contact" element={<ContactPage />} />
       <Route path="/system-check" element={<SystemCheckPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
@@ -223,6 +226,7 @@ function ApplicationRoutes() {
       </Route>
       <Route path="*" element={<StoreNotFoundPage />} />
     </Routes>
+    <StoreFooter />
     </SessionProvider>
   </>;
 }
