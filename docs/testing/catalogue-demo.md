@@ -33,7 +33,7 @@ Hai lần browser đầu7/8: lần đầu worker Windows thoát3221226505 trư�
 
 ## Tự xem bản demo
 
-1. Mở `http://127.0.0.1:5175/products` khi daemon local đang chạy từ worktree tích hợp. Trang đầu có12 mẫu mới;6 DEMO cũ vẫn ở trang sau.
+1. Mở `http://127.0.0.1:5175/products` khi daemon local đang chạy từ worktree tích hợp. Hiện chỉ có12 mẫu có ảnh;6 DEMO cũ đã ngừng công khai theo yêu cầu tiếp theo của người dùng. Xem [bằng chứng gỡ sản phẩm không ảnh](unpictured-demo-retirement.md); các số18 ACTIVE ở phần snapshot bootstrap phía trên là trước lần gỡ này.
 2. Tìm `XD001`, `XE002`, `PK001`; xem chi tiết, chọn ảnh và so giá với bảng đã duyệt.
 3. Thêm vào giỏ, kiểm tra ảnh/tên/giá, đổi lượng rồi **Cập nhật**, F5 và mở checkout. Dữ liệu local daemon này nối Neon demo; thao tác đặt hàng của người dùng sẽ tạo đơn demo thật.
 4. Muốn kiểm thử phá lỗi/concurrency dùng database test riêng, không làm fixture trên daemon Neon. Credentials vẫn cấp riêng, không đưa vào GitHub.
