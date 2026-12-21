@@ -1,5 +1,12 @@
 # Checkpoint bản nộp — 16 December 2026
 
+## Latest media intake: 22 December 2026
+
+- User supplied `anh-san-pham.zip`; reviewed from integration `f4d9d1e`. Safely extracted to ignored `test-results/product-media-20261222/raw`; all36 JPG/WebP/AVIF files decoded, dimensions/hash recorded and all3 contact sheets actually observed. Twelve SKU folders, one byte-identical duplicate pair in PK001; all3 XD003 images are100px thumbnails. No source URLs provided.
+- Blocking content mismatches: PK002 is kayak pump imagery (8584855 rather than requested8056700); XE003 includes Honda SH; XE004 includes Vento S; XD004 mixes different bike types. Other folders have mixed colors/variants or missing model provenance. Preserve originals; never silently publish these as approved matching SKU photos.
+- Detailed inventory and requested corrections: `docs/ui-ux/product-image-intake-20261222.md`. No app code/assets were changed, no database writes/seed/activation or real messages. App build/browser results remain those for f4d9d1e/contact; no new test claim for unchanged code.
+- Next step: obtain corrected photos/URLs, then verify one exact model/color per SKU and prepare publication/mapping through an approved workflow. Images have not yet appeared on storefront. Do not update6 DEMO products' identity or bypass UC26/UC55/reference-image boundaries.
+
 ## Latest storefront addition: Contact and shared footer, 21 December 2026
 
 - User requested a contact/footer design inspired by giantvietnam.vn/lien-he while collecting real product photos. Feature `19a56c6` on `codex/nguyen/store-contact` is pushed and fast-forward integrated. Public `/contact`, header navigation, email CTA, support routes, keyboard FAQ and shared four-column storefront footer; previous Home footer removed. Auth/management/POS remain without the storefront footer.
