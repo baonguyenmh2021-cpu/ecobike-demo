@@ -1,5 +1,10 @@
 # Changelog
 
+## 22 December 2026 - approved demo catalogue
+
+- Published12 additional demo SKUs with24 original, model/color-reviewed photos on Neon through the user's explicit BOOTSTRAP/OPENING exception. Exact approved prices/costs, balanced synthetic units/ledger, collision/replay/rollback guards and one honest technical audit preserve all existing history and57 tables.
+- Cart now displays only its published product thumbnail; home/list/detail contain full portrait and square photos without clipping. Real Chrome8/8, guarded importer2/2, backend10/10, cart components21/21 and build/types PASS; full64UC acceptance and cloud website deployment remain separate. See `docs/testing/catalogue-demo.md`.
+
 ## Unreleased — 14 December 2026
 
 - UC10/UC11 recheck live customer/session or exact guest-cart capability and actual expiry across native lock waits and before commit; denied writes preserve cart/stock/order history. Main cart prevents checkout of unsaved edits and uses authoritative reload after uncertain results. Backend50/50, components21/21, Chrome8/8 plus post8/8 PASS. UC10 functional TESTED; full workflow/VERIFIED remains separate.

@@ -1,6 +1,6 @@
 # Four-group closure ledger
 
-User authorized continuous implementation/testing/integration of groups 1-4 on 13 December 2026. This is an acceptance grouping, not module ownership reassignment or a reduced 64-UC scope. Cross-group dependencies must still be tested together. Final personal-mailbox/manual acceptance is separate; real vehicle photographs are expected from the user later.
+User authorized continuous implementation/testing/integration of groups 1-4 on 13 December 2026. This is an acceptance grouping, not module ownership reassignment or a reduced 64-UC scope. Cross-group dependencies must still be tested together. Final personal-mailbox/manual acceptance is separate. The12-model/24-photo demo catalogue is now published through explicitly approved additional BOOTSTRAP/OPENING; normal media-upload acceptance remains separate.
 
 | Group | UC scope (each UC counted once) | Current gate |
 | --- | --- | --- |
@@ -8,6 +8,10 @@ User authorized continuous implementation/testing/integration of groups 1-4 on 1
 | 2 - Sales and fulfilment | UC04, UC05, UC10, UC11, UC12, UC13, UC14, UC16, UC18, UC20, UC22, UC23, UC28, UC32, UC38, UC39, UC42 | IN_PROGRESS |
 | 3 - Procurement and receiving | UC26, UC27, UC29, UC31, UC40, UC41, UC47, UC50, UC55, UC58 | IN_PROGRESS |
 | 4 - POS, aftersales, reports and administration | UC15, UC17, UC19, UC21, UC24, UC25, UC30, UC33, UC34, UC35, UC36, UC37, UC43, UC44, UC45, UC48, UC49, UC51, UC52, UC53, UC54, UC56, UC57, UC59 | IN_PROGRESS |
+
+## Latest catalogue evidence - 22 December 2026
+
+- [43d378f](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/43d378fde40759c603f999895d272aa0e8ff473e): approved demo opening/media applied on Neon without changing old product/financial history. Importer2/2, backend10/10, components21/21, reviewed Chrome8/8; five-width visual/Axe checks. See `docs/testing/catalogue-demo.md`. No group/UC VERIFIED promotion; all four groups remain IN_PROGRESS. Render/Vercel deployment still requires Render connection.
 
 ## Actual evidence in this execution
 

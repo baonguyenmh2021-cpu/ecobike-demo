@@ -2,6 +2,8 @@
 
 Monorepo for the EcoBike retail and store management system. The tested foundation, partial authentication, and public product discovery are implemented; most business use cases are still in development.
 
+Latest demo checkpoint (22 December 2026):12 additional photographed SKUs are published on Neon under an explicitly approved DEMO opening, preserving old products/history and57 tables. [Catalogue data, tests and local walkthrough](docs/testing/catalogue-demo.md). Render/Vercel website deployment is still pending Render connection; this is not64/64 UC acceptance.
+
 ## Requirements
 
 - Node.js 24.15+ and npm 11 (including the component-test toolchain)

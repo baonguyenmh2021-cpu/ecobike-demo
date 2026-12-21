@@ -1,15 +1,15 @@
 {
   "project": "EcoBike",
-  "reportDate": "2026-12-16",
+  "reportDate": "2026-12-22",
   "submissionDate": "2026-12-15",
   "baselineCommit": "efadfade0fa382f014c4ccf59738f6e1a209c514",
   "releaseBranch": "codex/fullstack-integration",
-  "releaseCodeCommit": "9dc456b64040f0d86761c265b58c67e4e3e734fd",
+  "releaseCodeCommit": "43d378fde40759c603f999895d272aa0e8ff473e",
   "frontendUrl": null,
   "backendUrl": null,
-  "deploymentStatus": "NEON_DEMO_READY_PENDING_CLOUD_SERVICES",
+  "deploymentStatus": "NEON_CATALOGUE_PUBLISHED_RENDER_CONNECTION_REQUIRED",
   "databaseBaselineTables": 57,
-  "testDatabaseTables": 60,
+  "testDatabaseTables": 57,
   "neonDatabase": {
     "project": "ecobike-demo",
     "region": "Singapore",
@@ -101,13 +101,19 @@
       "result": "Build + Types + Vitest 33/33 + Chrome E2E 2/2 PASS",
       "scope": "Root build, strict component types, 3 Vitest suites liên quan (33/33) và Chrome E2E product-drafts.spec.ts (2/2, 5 độ rộng + WCAG AA Axe 0 lỗi) trên 9dc456b",
       "evidence": "frontend/src/features/product-drafts/ProductDraftsPage.tsx; frontend/src/features/product-drafts/product-drafts.css; frontend/test/e2e/product-drafts.spec.ts"
+    },
+    {
+      "name": "Catalogue12 mẫu có24 ảnh thật, tồn mở đầu bổ sung đã được người dùng duyệt",
+      "result": "APPLIED + importer2/2 + BE10/10 + FE21/21 + Chrome8/8 PASS",
+      "scope": "43d378f; Neon57 bảng,12 API/24 hash ảnh READ ONLY; mutation/concurrency/rollback chỉ trên PostgreSQL test local57 bảng. Five-width Axe/overflow/contain + screenshot đã quan sát; không phải64UC nghiệm thu. Hai lượt lỗi7/8 được giữ nguyên.",
+      "evidence": "docs/testing/catalogue-demo.md; docs/submission/catalogue-12-application.json"
     }
   ],
   "openGates": [
-    "Render Backend đang chờ người dùng tạo Web Service theo checklist (render.yaml đã đồng bộ codex/fullstack-integration); chưa có URL Backend để sinh rewrite Vercel và deploy website.",
+    "Chưa kết nối Render cho agent và chưa có Backend HTTPS cloud; cần kết nối Render rồi provision Free, health/API, tạo rewrite Vercel và deploy website. Không dùng localhost làm Backend cloud.",
     "Relay Google Apps Script đã xác minh nhận thư/OTP thật vào Gmail từ localhost nối Neon; còn hoàn tất gắn EMAIL_RELAY_* lên Render và kiểm thử trên cloud.",
     "Giữ baseline 57 bảng trên cloud. Ba bảng chi phí chỉ có ở database test, chưa được duyệt áp dụng lên môi trường triển khai.",
-    "Còn nghiệp vụ trả NCC đã ghi nợ/thanh toán, chênh lệch giá nhập, thu chi/chốt kỳ UC43, reset đặc quyền UC63, media/ảnh xe thật từ người dùng và chính sách bảo hành độc lập.",
+    "Còn nghiệp vụ trả NCC đã ghi nợ/thanh toán, chênh lệch giá nhập, thu chi/chốt kỳ UC43, reset đặc quyền UC63, upload/publication media thông thường và quản trị chính sách bảo hành độc lập. Bộ12 mẫu/24 ảnh demo đã được duyệt, nạp Neon và kiểm tra; không còn blocker thiếu ảnh của bộ demo này.",
     "Chưa nghiệm thu đủ 64 UC và 16 workflow (Backend 28 TESTED, Frontend 30 TESTED, 0 VERIFIED); không tuyên bố hoàn thành 100%."
   ],
   "demoPolicy": {
@@ -116,5 +122,39 @@
     "taxRatePercent": 0,
     "deliveryFeeVnd": 0,
     "scope": "Bản nộp minh họa; chưa dùng cho vận hành kinh doanh thật"
+  },
+  "backendStatusText": "Chưa có API cloud; cần kết nối tài khoản Render cho agent rồi tạo Web Service Free và cấu hình secret riêng. Vercel đã có project công khai nhưng chưa deploy website hoạt động.",
+  "catalogueDemo": {
+    "recordDate": "2026-12-22",
+    "database": "neondb",
+    "provider": "Neon",
+    "sslMode": "verify-full",
+    "batchKey": "ecobike-demo-catalogue-20261222-v1",
+    "datasetSha256": "02ecc08abc0d921c0c583572c84051e4a69a3666bd366592538aed2ebcfa9efd",
+    "authority": "USER_APPROVED_DEMO_BOOTSTRAP",
+    "normalUC26UC55Approval": false,
+    "applied": true,
+    "addedProducts": 12,
+    "publishedImages": 24,
+    "addedSyntheticVehicleUnits": 24,
+    "addedSyntheticAccessoryUnits": 80,
+    "openingMovements": 28,
+    "baselineTables": 57,
+    "views": 4,
+    "constraints": 572,
+    "productsAfter": 20,
+    "activeProductsAfter": 18,
+    "ordersAfter": 0,
+    "unaffectedSnapshotSetsCompared": 21,
+    "oldHistoryUnchanged": true,
+    "developmentDatabaseTouched": false,
+    "cloudWebsiteDeployed": false,
+    "evidence": "docs/testing/catalogue-demo.md"
+  },
+  "cataloguePostIntegration": {
+    "result": "4/4 PASS (1.2m)",
+    "evidence": "logs/catalogue-post-browser.log",
+    "codeCommit": "43d378fde40759c603f999895d272aa0e8ff473e",
+    "scope": "Real Chrome/API/isolated finance57-table PostgreSQL; no cloud mutation fixtures"
   }
 }

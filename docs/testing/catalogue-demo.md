@@ -29,7 +29,7 @@ Một lần kiểm tra Chrome READ ONLY khác dùng app thật tại5175→Neon:
 - Chrome `catalogue-demo.spec.ts`: home/listing, đủ12 chi tiết/24 gallery ảnh bằng chuột/phím, giá chính xác, public payload không cost/storage key; hai ca xe/phụ kiện→giỏ→reload→quote→đặt một đơn PLACED/UNPAID, snapshot policy đúng, reservation+1 nhưng tồn vật lý/giá vốn/ledger không đổi. API thật + PostgreSQL test, worker off, email `example.test`; không thanh toán/giao hàng giả.
 - Axe toàn trang và overflow/khung ảnh tại5 độ rộng trên home/listing/3 loại chi tiết/cart/checkout. Đã quan sát screenshot trước và sau sửa: CSS grid ban đầu để ảnh intrinsic cao hơn khung và cắt ảnh dọc/vuông; ảnh nay bị ràng buộc đúng khung `contain`. Không chỉnh byte ảnh để che lỗi layout.
 
-Hai lần browser đầu7/8: lần đầu worker Windows thoát3221226505 trước ca account switch; lần sau ca đó chạy và lộ selector cũ bị trùng link “Giỏ hàng” giữa header/footer mới. Sửa selector vào navigation có tên, giữ toàn bộ assertion/logout/account-isolation và giữ trace/log gốc. Lần reviewed **8/8 PASS (1.6 phút)**, `logs/catalogue-reviewed-browser.log`; post-integration ghi tại checkpoint mới nhất. Không biến7/8 thành PASS hoặc xóa trace lỗi.
+Hai lần browser đầu7/8: lần đầu worker Windows thoát3221226505 trước ca account switch; lần sau ca đó chạy và lộ selector cũ bị trùng link “Giỏ hàng” giữa header/footer mới. Sửa selector vào navigation có tên, giữ toàn bộ assertion/logout/account-isolation và giữ trace/log gốc. Lần reviewed **8/8 PASS (1.6 phút)**, `logs/catalogue-reviewed-browser.log`; post-integration **4/4 PASS (1.2 phút)**, `logs/catalogue-post-browser.log`. Không biến7/8 thành PASS hoặc xóa trace lỗi.
 
 ## Tự xem bản demo
 

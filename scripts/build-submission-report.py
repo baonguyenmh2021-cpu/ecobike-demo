@@ -54,7 +54,7 @@ def page():
     story.append(PageBreak())
     web.append('<div class="break"></div>')
 
-def table(headers, values, widths, small=False):
+def table(headers, values, widths, small=False, compact=False):
     def cell(value, head=False):
         return Paragraph(escape(str(value)),styles['EcoCellHead' if head else 'EcoCell'])
     data = [[cell(value,True) for value in headers]] + [[cell(value) for value in row] for row in values]
@@ -65,7 +65,7 @@ def table(headers, values, widths, small=False):
         ('VALIGN',(0,0),(-1,-1),'TOP'),
         ('GRID',(0,0),(-1,-1),.35,colors.HexColor('#d9d9d9')),
         ('LEFTPADDING',(0,0),(-1,-1),6),('RIGHTPADDING',(0,0),(-1,-1),6),
-        ('TOPPADDING',(0,0),(-1,-1),6),('BOTTOMPADDING',(0,0),(-1,-1),6),
+        ('TOPPADDING',(0,0),(-1,-1),3 if compact else 6),('BOTTOMPADDING',(0,0),(-1,-1),3 if compact else 6),
     ]))
     story.append(item)
     md.extend(['| '+' | '.join(headers)+' |','|'+'---|'*len(headers)])
@@ -84,7 +84,7 @@ story.append(Paragraph('Báo cáo kỹ thuật và trạng thái bản nộp',st
 md.append('# EcoBike — Báo cáo kỹ thuật và trạng thái bản nộp\n')
 web.append('<h1>EcoBike</h1><p class="subtitle">Báo cáo kỹ thuật và trạng thái bản nộp</p>')
 para('Hệ thống quản lý cửa hàng xe và phụ kiện, gồm cửa hàng trực tuyến, bán tại quầy và khu vực quản lý. Phạm vi yêu cầu gồm 64 Use Case, 36 nhóm nghiệp vụ và 16 workflow.')
-para('Ngày lập: '+manifest['reportDate']+'. Bản chuẩn bị nộp: '+manifest['submissionDate']+'.')
+para('Ngày cập nhật: '+manifest['reportDate']+'. Mốc nộp ban đầu: '+manifest['submissionDate']+'.')
 para('Bản báo cáo phản ánh source và bằng chứng đã có. Chưa thể tuyên bố hoàn thiện toàn bộ bốn nhóm hoặc nghiệm thu 64/64 UC.')
 para('Trạng thái cloud hiện tại: ' + manifest['deploymentStatus'] + '.', 'EcoSmall')
 table(['Chỉ tiêu','Trạng thái từ tracker'],[
@@ -92,7 +92,7 @@ table(['Chỉ tiêu','Trạng thái từ tracker'],[
     ['Frontend đã TESTED',f"{fe['TESTED']}/64 UC"],
     ['VERIFIED đầy đủ','0 UC; chưa nghiệm thu toàn bộ workflow'],
     ['Baseline database','57 bảng; không sửa database development'],
-    ['Database kiểm thử','60 bảng, cô lập; không suy ra cloud có 60 bảng'],
+    ['Database kiểm thử',f"Lượt mới nhất: {manifest['testDatabaseTables']} bảng, local cô lập; bằng chứng cũ ghi riêng phạm vi60 bảng"],
 ], [190,290])
 para('Nhánh nộp: '+manifest['releaseBranch']+'. SHA code: '+(manifest['releaseCodeCommit'] or 'Chưa chốt; candidate đang được kiểm tra')+'.','EcoSmall')
 link('Repository EcoBike','https://github.com/baonguyenmh2021-cpu/ecobike-demo')
@@ -149,10 +149,10 @@ para('Bản candidate bổ sung test từ checkout thật cho cả phụ kiện 
 para('Đã tái hiện một ca hủy đơn đồng thời với expiry trả500. Source sửa thứ tự khóa và đóng băng tập order đủ điều kiện trước khi xử lý inventory; test dùng native barrier và không dùng retry để giấu deadlock.')
 
 page(); heading('5. Bằng chứng kiểm thử')
-table(['Bộ kiểm tra','Kết quả','Phạm vi chứng minh'],[[c['name'],c['result'],c['scope']] for c in manifest['checks']], [195,95,190])
+table(['Bộ kiểm tra','Kết quả','Phạm vi chứng minh'],[[c['name'],c['result'],c['scope']] for c in manifest['checks']], [195,95,190], compact=True)
 para('Các bộ trên có thể chồng lặp; không cộng để tuyên bố tổng số test độc lập. Kết quả trước thay đổi source được ghi rõ phạm vi và cần hồi quy phù hợp sau tích hợp. HTTP200 hoặc build thành công không tự chứng minh nghiệm thu nghiệp vụ.')
 para('Browser dùng Chrome, API thật và PostgreSQL test riêng; kiểm tra 390/768/1024/1440/1920px, overflow, bàn phím và Axe. Chỉ tuyên bố quan sát trực quan với screenshot thực sự đã xem. Kiểm tra tự động không tương đương chứng nhận screen-reader/WCAG đầy đủ.')
-para('Lượt Chrome cũ 6/8 timeout chờ request được giữ nguyên bằng chứng; chạy lại tuần tự không đổi source, timeout hoặc assertion đã đạt 8/8. Không biến lượt lỗi thành PASS. Toàn bộ 64 UC/16 workflow và hồi quy cuối toàn dự án vẫn là gate riêng.')
+para('Lượt Chrome cũ 6/8 timeout chờ request được giữ nguyên bằng chứng; chạy lại tuần tự không đổi source, timeout hoặc assertion đã đạt 8/8. Không biến lượt lỗi thành PASS. Toàn bộ 64 UC/16 workflow và hồi quy cuối toàn dự án vẫn là gate riêng.','EcoSmall')
 
 page(); heading('6. Triển khai và email')
 neon_info = manifest.get('neonDatabase') or {}
@@ -162,7 +162,7 @@ if neon_info.get('initialized') and neon_info.get('seeded'):
         f"{neon_info.get('views', 4)} views, {neon_info.get('constraints', 572)} constraints "
         f"và bootstrap {neon_info.get('bootstrapOption', '1B+2A')} "
         "(9 roles, 64 permissions, 29 settings, 8 tài khoản mật khẩu tạm ngẫu nhiên, "
-        "6 SKU [DEMO], 12 xe AVAILABLE, 0 đơn/thanh toán giả) "
+        "6 SKU [DEMO], 12 xe AVAILABLE, 0 đơn/thanh toán giả tại lúc bootstrap ban đầu) "
         f"trên {neon_info.get('project', 'Neon')} ({neon_info.get('database', 'neondb')}, "
         f"{neon_info.get('region', 'Singapore')})."
     )
@@ -175,6 +175,13 @@ elif neon_info.get('initialized'):
     )
 else:
     neon_summary = 'Chưa tạo database demo và chưa khởi tạo baseline.'
+catalogue_info = manifest.get('catalogueDemo') or {}
+if catalogue_info.get('applied'):
+    neon_summary += (f" Ngày{catalogue_info['recordDate']} đã nạp thêm{catalogue_info['addedProducts']} SKU/"
+        f"{catalogue_info['publishedImages']} ảnh gốc theo ngoại lệ demo được người dùng duyệt, "
+        f"{catalogue_info['addedSyntheticVehicleUnits']} serial xe minh họa và{catalogue_info['addedSyntheticAccessoryUnits']} phụ kiện OPENING. "
+        f"Sau nạp có{catalogue_info['productsAfter']} sản phẩm/{catalogue_info['activeProductsAfter']} ACTIVE, "
+        f"{catalogue_info['ordersAfter']} đơn; không thay lịch sử cũ hoặc giả quyết định UC26/55.")
 render_summary = (
     manifest['backendUrl']
     or manifest.get('backendStatusText')
