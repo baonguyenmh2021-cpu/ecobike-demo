@@ -7,6 +7,10 @@
 .cart-items { border-top: 1px solid #d9e0d9; }
 .cart-item { display: flex; justify-content: space-between; gap: 1rem; padding: 1.4rem 0; border-bottom: 1px solid #d9e0d9; }
 .cart-item-name { color: #123e32; font-weight: 700; font-size: 1.12rem; }
+.cart-item-product { display: flex; align-items: flex-start; gap: 1rem; min-width: 0; }
+.cart-item-product > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+.cart-item-art { width: clamp(72px, 10vw, 112px); aspect-ratio: 1; flex-shrink: 0; background: #fff; border: 1px solid #d9e0d9; }
+.cart-item-art img { width: 100%; height: 100%; object-fit: contain; }
 .cart-item p { color: #52675d; margin: .35rem 0; }
 .cart-item-actions { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; justify-content: flex-end; max-width: 290px; }
 .cart-item-actions label { width: 100%; text-align: right; font-size: .78rem; font-weight: 700; }

@@ -8,6 +8,11 @@
 .detail-price{font-size:clamp(1.3rem,2.6vw,2.4rem);overflow-wrap:anywhere}
 .product-copy strong,.home-product-info strong{overflow-wrap:anywhere}
 
+/* Size replaced images against the ratio box, not an intrinsic grid track.
+   Portrait/square originals must remain fully visible in landscape frames. */
+.product-art,.detail-art,.home-product-art{position:relative}
+.product-art img,.detail-art img,.home-product-art img{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+
 /* Header navigation & session-aware account slot */
 .store-header nav {
   display: flex;

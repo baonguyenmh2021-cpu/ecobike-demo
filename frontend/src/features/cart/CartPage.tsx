@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import ProductImage from '../products/ProductImage';
 import { money } from '../products/products.api';
 import StoreHeader from '../products/StoreHeader';
 import { useOptionalSession } from '../auth/session-context';
@@ -75,9 +76,9 @@ function CurrentCart() {
         <p>Chọn sản phẩm trong cửa hàng để bắt đầu.</p><Link to="/products">Xem sản phẩm</Link></div> :
         <div className="cart-layout"><div className="cart-items">
           {cart.items.map((item) => <article className="cart-item" key={item.sku}>
-            <div><Link className="cart-item-name" to={`/products/${encodeURIComponent(item.sku)}`}>
+            <div className="cart-item-product"><div className="cart-item-art"><ProductImage src={item.imageUrl} alt={item.name} compact /></div><div><Link className="cart-item-name" to={`/products/${encodeURIComponent(item.sku)}`}>
               {item.name}</Link><p>Mã: {item.sku}</p><p>Đơn giá hiện tại: {money(item.unitPrice)}</p>
-              {!item.canCheckout && <p role="alert" className="cart-unavailable">Sản phẩm không còn đủ hàng hoặc đã ngừng bán. Hãy giảm số lượng hoặc bỏ khỏi giỏ.</p>}</div>
+              {!item.canCheckout && <p role="alert" className="cart-unavailable">Sản phẩm không còn đủ hàng hoặc đã ngừng bán. Hãy giảm số lượng hoặc bỏ khỏi giỏ.</p>}</div></div>
             <div className="cart-item-actions"><label htmlFor={`cart-quantity-${item.id}`}>Số lượng</label>
               <input id={`cart-quantity-${item.id}`} type="number" min="1" max="100"
                 disabled={locked}

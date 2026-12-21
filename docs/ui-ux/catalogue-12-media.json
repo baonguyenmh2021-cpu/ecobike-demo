@@ -1,0 +1,390 @@
+{
+  "reviewDate": "2026-12-22",
+  "groups": [
+    {
+      "sku": "XD001",
+      "model": "Giant ATX 830 27.5 — 2026",
+      "color": "Ghi xanh",
+      "sourcePage": "https://www.giantvietnam.vn/san-pham/giant-2026-atx-830-27-5/",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/xd001/01-chinh.jpg",
+          "alt": "Giant ATX 830 27.5 — 2026 — Ghi xanh — ảnh chính",
+          "isPrimary": true,
+          "sha256": "b63a08140b283e30340682ea15d534ebb84cdc231fdf3354aa96963fcdb65f0a",
+          "bytes": 213127,
+          "width": 1200,
+          "height": 900,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://www.giantvietnam.vn/wp-content/uploads/2025/08/2026-atx-830-ghi-xanh-2.jpg",
+          "sourcePage": "https://www.giantvietnam.vn/san-pham/giant-2026-atx-830-27-5/"
+        }
+      ]
+    },
+    {
+      "sku": "XD002",
+      "model": "Giant Escape Disc 3 — 2025",
+      "color": "Ultra Navy",
+      "sourcePage": "https://www.giant-bicycles.com/ca/escape-disc-3-2025",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/xd002/01-chinh.jpg",
+          "alt": "Giant Escape Disc 3 — 2025 — Ultra Navy — ảnh chính",
+          "isPrimary": true,
+          "sha256": "152c0fa6993714a02c9ada3e684b29fe384c77dbb9b0ab3b210c38bfc2810da0",
+          "bytes": 402898,
+          "width": 2667,
+          "height": 2000,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://images2.giant-bicycles.com/b_white%2Cc_pad%2Ch_2000%2Cq_80/xvdx0npmp6gvbhzbbq4p/MY25Escape3Disc_ColorAUltraNavy.jpg",
+          "sourcePage": "https://www.giant-bicycles.com/ca/escape-disc-3-2025"
+        },
+        {
+          "path": "/assets/products/xd002/02-goc-truoc.jpg",
+          "alt": "Giant Escape Disc 3 — 2025 — Ultra Navy — ảnh chi tiết",
+          "isPrimary": false,
+          "sha256": "774295c269117472505ae270709c7ac8ff59cfd4c425f200f9422d920d957aba",
+          "bytes": 500890,
+          "width": 2667,
+          "height": 2000,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://images2.giant-bicycles.com/b_white%2Cc_pad%2Ch_2000%2Cq_80/bdu2fdp1dap5spiyj1i3/MY25Escape3Disc_ColorAUltraNavy-Front.jpg",
+          "sourcePage": "https://www.giant-bicycles.com/ca/escape-disc-3-2025"
+        },
+        {
+          "path": "/assets/products/xd002/03-khung.jpg",
+          "alt": "Giant Escape Disc 3 — 2025 — Ultra Navy — ảnh chi tiết",
+          "isPrimary": false,
+          "sha256": "a0182cd2c7c247b75e88e68a535f2241855da80044ff92fe7dd9b9641b3aca05",
+          "bytes": 545196,
+          "width": 2667,
+          "height": 2000,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://images2.giant-bicycles.com/b_white%2Cc_pad%2Ch_2000%2Cq_80/ggyefukxcmetlozskgtd/MY25Escape3Disc_ColorAUltraNavy-D1.jpg",
+          "sourcePage": "https://www.giant-bicycles.com/ca/escape-disc-3-2025"
+        }
+      ]
+    },
+    {
+      "sku": "XD003",
+      "model": "Giant Talon 2 29 — 2025",
+      "color": "Asphalt Green",
+      "sourcePage": "https://www.giant-bicycles.com/us/talon-2-2025",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/xd003/01-chinh.jpg",
+          "isPrimary": true,
+          "alt": "Giant Talon 2 29 đời 2025 màu Asphalt Green, góc ngang",
+          "width": 2667,
+          "height": 2000,
+          "bytes": 390349,
+          "sha256": "d6b5450ce9ba09056b40a2fc7e48aa8018cc1a41d062f216912ab6b1f32ac670",
+          "sourceUrl": "https://images2.giant-bicycles.com/b_white%2Cc_pad%2Ch_2000%2Cq_80/wajuq4zawnoylmfywmcs/MY25Talon292_ColorAAsphaltGreen.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        },
+        {
+          "path": "/assets/products/xd003/02-goc-sau.jpg",
+          "isPrimary": false,
+          "alt": "Giant Talon 2 2025 Asphalt Green, góc sau",
+          "width": 2667,
+          "height": 2000,
+          "bytes": 522258,
+          "sha256": "1ac2f94f7ecbef594503872b48d26443cbce84e5076000340d93f6dd2eb19d25",
+          "sourceUrl": "https://images2.giant-bicycles.com/b_white%2Cc_pad%2Ch_2000%2Cq_80/igussvzity3zjfmvlzsx/MY25Talon292_ColorAAsphaltGreen-Rear.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        },
+        {
+          "path": "/assets/products/xd003/03-ghi-dong.jpg",
+          "isPrimary": false,
+          "alt": "Chi tiết ghi đông Giant Talon 2 2025 Asphalt Green",
+          "width": 2667,
+          "height": 2000,
+          "bytes": 449296,
+          "sha256": "9dc4a191829d549ae82d852081b0b49c4eb9dd20d833f8e2663ad616bd6ef0d1",
+          "sourceUrl": "https://images2.giant-bicycles.com/b_white%2Cc_pad%2Ch_2000%2Cq_80/lcdncsn6dtarxs9bfb5j/MY25Talon292_ColorAAsphaltGreen-D1.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        }
+      ]
+    },
+    {
+      "sku": "XD004",
+      "model": "Giant Roam 4 — 2025",
+      "color": "Black",
+      "sourcePage": "https://www.giant-bicycles.com/ca/roam-4-2025",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/xd004/01-chinh.jpg",
+          "isPrimary": true,
+          "alt": "Giant Roam 4 đời 2025 màu Black, góc ngang",
+          "width": 2667,
+          "height": 2000,
+          "bytes": 399828,
+          "sha256": "a8ba9e552e3c1c7dc31d0dee3bcb574c3e7ce9d7887525adcda018f2ea180cef",
+          "sourceUrl": "https://images2.giant-bicycles.com/b_white%2Cc_pad%2Ch_2000%2Cq_80/txvdaajaiwwwxetk0xac/MY25Roam4_ColorABlack.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        },
+        {
+          "path": "/assets/products/xd004/02-ghi-dong.jpg",
+          "isPrimary": false,
+          "alt": "Ghi đông và phuộc Giant Roam 4 2025 Black",
+          "width": 2667,
+          "height": 2000,
+          "bytes": 390740,
+          "sha256": "fcda76859bba06fc01de4cc15a9e55bf74cbfc232689195d76f4a56839d8383a",
+          "sourceUrl": "https://images2.giant-bicycles.com/b_white%2Cc_pad%2Ch_2000%2Cq_80/lkmrxmn8m05ifkagsqhd/MY25Roam4_ColorABlack-D1.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        },
+        {
+          "path": "/assets/products/xd004/03-truyen-dong.jpg",
+          "isPrimary": false,
+          "alt": "Bộ truyền động Giant Roam 4 2025 Black",
+          "width": 2668,
+          "height": 2000,
+          "bytes": 663350,
+          "sha256": "d7954d10c40085c8e36974436b8678de16d8476a1f03f94dd9df2d8fef1e1550",
+          "sourceUrl": "https://images2.giant-bicycles.com/b_white%2Cc_pad%2Ch_2000%2Cq_80/j23umkwykaeoxby6vwmn/MY25Roam4_ColorABlack-D2.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        }
+      ]
+    },
+    {
+      "sku": "XE001",
+      "model": "VinFast Evo200",
+      "color": "Đen nhám",
+      "sourcePage": "https://vinfastauto.com/vn_vi/bang-mau-xe-may-dien-vinfast-evo200-thoi-thuong",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/xe001/01-chinh.jpg",
+          "alt": "VinFast Evo200 — Đen nhám — ảnh chính",
+          "isPrimary": true,
+          "sha256": "d051e63419cb5b629d32684b63e461ee9c0c58fdf932a9b2ef79b4086e1511c3",
+          "bytes": 169498,
+          "width": 1000,
+          "height": 1176,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://static-cms-prod.vinfastauto.com/bang-mau-vinfast-evo-200-mau-den-nham_1664364340.jpg",
+          "sourcePage": "https://vinfastauto.com/vn_vi/bang-mau-xe-may-dien-vinfast-evo200-thoi-thuong"
+        }
+      ]
+    },
+    {
+      "sku": "XE002",
+      "model": "Yamaha NEO’s — 2026",
+      "color": "Đen – xám",
+      "sourcePage": "https://yamaha-motor.com.vn/xe/neos-2026-bfmg/?color=4",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/xe002/01-chinh.png",
+          "alt": "Yamaha NEO’s — 2026 — Đen – xám — ảnh chính",
+          "isPrimary": true,
+          "sha256": "3ccd61b733aff3102f485daa98b799df4ac1a9022a341dd3166bed6956319561",
+          "bytes": 115599,
+          "width": 1024,
+          "height": 860,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://yamaha-motor.com.vn/wp/wp-content/uploads/2026/06/BFMG_Den-xam_BFMG_Trang-xam-3-1024x860.png",
+          "sourcePage": "https://yamaha-motor.com.vn/xe/neos-2026-bfmg/?color=4"
+        },
+        {
+          "path": "/assets/products/xe002/02-goc-ben.png",
+          "alt": "Yamaha NEO’s — 2026 — Đen – xám — ảnh chi tiết",
+          "isPrimary": false,
+          "sha256": "d0ae7569ecb44ce60759d5e20cda7aa147be78e0a691cd303b926269a32695a9",
+          "bytes": 113084,
+          "width": 1024,
+          "height": 860,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://yamaha-motor.com.vn/wp/wp-content/uploads/2026/06/BFMG_Den-xam_BFMG_Trang-xam-1-1024x860.png",
+          "sourcePage": "https://yamaha-motor.com.vn/xe/neos-2026-bfmg/?color=4"
+        },
+        {
+          "path": "/assets/products/xe002/03-phia-truoc.png",
+          "alt": "Yamaha NEO’s — 2026 — Đen – xám — ảnh chi tiết",
+          "isPrimary": false,
+          "sha256": "bc5ac4d3ebec77df91e0a35911b5dfbd181447b311620dcf1cb91f503f0d88b8",
+          "bytes": 66003,
+          "width": 1024,
+          "height": 860,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://yamaha-motor.com.vn/wp/wp-content/uploads/2026/06/BFMG_Den-xam_BFMG_Trang-xam-2-1024x860.png",
+          "sourcePage": "https://yamaha-motor.com.vn/xe/neos-2026-bfmg/?color=4"
+        }
+      ]
+    },
+    {
+      "sku": "XE003",
+      "model": "VinFast Feliz S — 2022",
+      "color": "Đỏ rượu vang",
+      "sourcePage": "https://vinfastauto.com/vn_vi/bang-mau-xe-may-dien-vinfast-feliz-s",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/xe003/01-chinh.jpg",
+          "isPrimary": true,
+          "alt": "VinFast Feliz S 2022 màu đỏ rượu vang, góc ngang",
+          "width": 1000,
+          "height": 780,
+          "bytes": 265852,
+          "sha256": "f7202993a12d3936317199aa22d76484915b9b843a511bfb41739ea744bd8136",
+          "sourceUrl": "https://static-cms-prod.vinfastauto.com/bang-mau-xe-may-dien-vinfast-feliz-s-voi-mau-do-ruou-vang_1653636579.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        }
+      ]
+    },
+    {
+      "sku": "XE004",
+      "model": "VinFast Klara S — 2022",
+      "color": "Xanh đậm – đen",
+      "sourcePage": "https://vinfastauto.com/vn_vi/hinh-anh-xe-may-dien-vinfast-the-he-moi",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/xe004/01-chinh.jpg",
+          "isPrimary": true,
+          "alt": "VinFast Klara S 2022 xanh đậm – đen, góc nghiêng",
+          "width": 1000,
+          "height": 666,
+          "bytes": 430369,
+          "sha256": "eaefc293196c36b841ef57c96f8cfd5e697dd6e80d95b1a99bbeb503dee14394",
+          "sourceUrl": "https://static-cms-prod.vinfastauto.com/hinh-anh-xe-may-dien-vinfast-the-he-moi-klaras_1668607447.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        }
+      ]
+    },
+    {
+      "sku": "PK001",
+      "model": "Mũ bảo hiểm Rockrider EXPL 100 trắng",
+      "color": "Trắng",
+      "sourcePage": "https://www.decathlon.my/p/mountain-bike-helmet-expl-100-white-rockrider-8578498.html",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/pk001/01-chinh.jpg",
+          "alt": "Mũ bảo hiểm Rockrider EXPL 100 trắng — Trắng — ảnh chính",
+          "isPrimary": true,
+          "sha256": "f21935a7fe65c7a1492eaef24b46eea9296c85577a2faf9bf84ab7f79cc97aee",
+          "bytes": 209804,
+          "width": 2500,
+          "height": 2500,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://contents.mediadecathlon.com/p2443252/k$98b773187cd8233617abd164d6836c27/mountain-bike-helmet-expl-100-white-rockrider-8578498.jpg",
+          "sourcePage": "https://www.decathlon.my/p/mountain-bike-helmet-expl-100-white-rockrider-8578498.html"
+        },
+        {
+          "path": "/assets/products/pk001/02-mat-trong.jpg",
+          "alt": "Mũ bảo hiểm Rockrider EXPL 100 trắng — Trắng — ảnh chi tiết",
+          "isPrimary": false,
+          "sha256": "7f6a10e58851188899b2ecc788fb15aeb3fdac9d62cdb7e887613eb7c3003d8a",
+          "bytes": 287256,
+          "width": 2500,
+          "height": 2500,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://contents.mediadecathlon.com/p2443250/k$e751c0ea3f49827d006f8cf44ee9edd8/mountain-bike-helmet-expl-100-white-rockrider-8578498.jpg",
+          "sourcePage": "https://www.decathlon.my/p/mountain-bike-helmet-expl-100-white-rockrider-8578498.html"
+        },
+        {
+          "path": "/assets/products/pk001/03-phia-tren.jpg",
+          "alt": "Mũ bảo hiểm Rockrider EXPL 100 trắng — Trắng — ảnh chi tiết",
+          "isPrimary": false,
+          "sha256": "1a3c18a91b1e3ada19cbd5801daa47ae062a964b69d19f047b5d2dc2e845836a",
+          "bytes": 148053,
+          "width": 2500,
+          "height": 2500,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://contents.mediadecathlon.com/p2443251/k$676613350e6bc8776431503af731251b/mountain-bike-helmet-expl-100-white-rockrider-8578498.jpg",
+          "sourcePage": "https://www.decathlon.my/p/mountain-bike-helmet-expl-100-white-rockrider-8578498.html"
+        }
+      ]
+    },
+    {
+      "sku": "PK002",
+      "model": "Bơm tay Decathlon 100 — 8056700",
+      "color": "Đen",
+      "sourcePage": "https://www.decathlon.my/p/hand-pump-100-black-decathlon-8056700.html",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/pk002/01-chinh.jpg",
+          "isPrimary": true,
+          "alt": "Bơm tay Decathlon 100 màu đen, mã 8056700",
+          "width": 2400,
+          "height": 2400,
+          "bytes": 74663,
+          "sha256": "ee641d3a16701439cb655a63d50b6f90373b5bd3ecb63d7cce4a723b21398004",
+          "sourceUrl": "https://contents.mediadecathlon.com/p1308532/k$49089d86c986458370bae9b5d1a9598b/hand-pump-100-black-decathlon-8056700.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        },
+        {
+          "path": "/assets/products/pk002/02-dau-van.jpg",
+          "isPrimary": false,
+          "alt": "Chi tiết đầu van bơm Decathlon 100",
+          "width": 2400,
+          "height": 2400,
+          "bytes": 362478,
+          "sha256": "68155809722f56fe828ab1d5822313563dce50cded911981ed10c8d4467b3645",
+          "sourceUrl": "https://contents.mediadecathlon.com/p1308514/k$495f721a2adb0d17b629c47cbd6e7369/hand-pump-100-black-decathlon-8056700.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        },
+        {
+          "path": "/assets/products/pk002/03-huong-dan.jpg",
+          "isPrimary": false,
+          "alt": "Hướng dẫn sử dụng bơm Decathlon 100",
+          "width": 2000,
+          "height": 2000,
+          "bytes": 130159,
+          "sha256": "070055e2cd13b9adf551fb1661ecc5b15f89a5b75f80ba17a30bad74b564e923",
+          "sourceUrl": "https://contents.mediadecathlon.com/p1977294/k$6eb9f09f68fa5d98e096a340539c0fe4/hand-pump-100-black-decathlon-8056700.jpg",
+          "origin": "MANUFACTURER_PAGE"
+        }
+      ]
+    },
+    {
+      "sku": "PK003",
+      "model": "Bình nước Elite Fly Tex 550ml",
+      "color": "Hồng",
+      "sourcePage": "https://www.elite-it.com/en/water-bottles/sport/fly-tex",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/pk003/01-chinh.jpg",
+          "alt": "Bình nước Elite Fly Tex 550ml — Hồng — ảnh chính",
+          "isPrimary": true,
+          "sha256": "d74714bf175d24734b4ef596e92fdf205e023754f0243968b90f2203ae0134f6",
+          "bytes": 202963,
+          "width": 1280,
+          "height": 1280,
+          "origin": "MANUFACTURER_PAGE",
+          "sourceUrl": "https://api.elite-it.com/assets/products/016041114_2025-11-10-103704_deuk.jpg",
+          "sourcePage": "https://www.elite-it.com/en/water-bottles/sport/fly-tex"
+        }
+      ]
+    },
+    {
+      "sku": "PK004",
+      "model": "Má phanh Shimano BP-B05S-RX Resin",
+      "color": "Theo bộ sản phẩm",
+      "sourcePage": "https://bike.shimano.com/en-SG/products/service-and-upgrade-parts/pdp.P-BP-B05S-RX.html",
+      "status": "REVIEWED_FOR_APPROVED_DEMO_BOOTSTRAP",
+      "images": [
+        {
+          "path": "/assets/products/pk004/01-chinh.jpg",
+          "alt": "Má phanh Shimano BP-B05S-RX Resin — Theo bộ sản phẩm — ảnh chính",
+          "isPrimary": true,
+          "sha256": "bbc380ed9da31882304fbde6f8dd18fcf8192fc766642992acc4047984cdb3e2",
+          "bytes": 25142,
+          "width": 554,
+          "height": 554,
+          "origin": "USER_ARCHIVE",
+          "sourceUrl": null,
+          "sourcePage": "https://bike.shimano.com/en-SG/products/service-and-upgrade-parts/pdp.P-BP-B05S-RX.html"
+        }
+      ]
+    }
+  ]
+}
