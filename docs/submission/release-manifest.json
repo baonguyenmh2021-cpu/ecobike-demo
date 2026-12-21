@@ -156,5 +156,17 @@
     "evidence": "logs/catalogue-post-browser.log",
     "codeCommit": "43d378fde40759c603f999895d272aa0e8ff473e",
     "scope": "Real Chrome/API/isolated finance57-table PostgreSQL; no cloud mutation fixtures"
+  },
+  "catalogueRetirement": {
+    "date": "2026-12-22",
+    "codeCommit": "a249d56ea1637ebfb2b90aad3d81f28ca3cc37e3",
+    "operation": "retire-unpictured-demo-20261222-v1",
+    "applied": true,
+    "unpublished": 6,
+    "deleted": 0,
+    "currentActiveProducts": 12,
+    "totalProductRowsRetained": 20,
+    "stockAndHistoryPreserved": true,
+    "evidence": "docs/testing/unpictured-demo-retirement.md"
   }
 }

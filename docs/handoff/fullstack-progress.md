@@ -1,5 +1,12 @@
 # EcoBike Full Stack progress
 
+## Latest - unpictured demo products unpublished, 22 December 2026
+
+- User requested removal of products without photos. Source [a249d56](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/a249d56ea1637ebfb2b90aad3d81f28ca3cc37e3) on `codex/nguyen/catalogue-unpictured-retirement`: exactly six original DEMO-XD/XE/PK SKUs1-6 changed ACTIVE/version1 -> INACTIVE/version2 on Neon; no DELETE, image/stock/serial/ledger/financial changes. Technical NULL-actor audit retains original product snapshots; replay/proof/collision and dependency guards do not fabricate UC26/55 authority.
+- READ ONLY22 protected snapshot sets unchanged except authorized product status/version. Catalogue now12 ACTIVE photographed models/one page/24 images; all6 old detail APIs404. Total20 rows retained (12 ACTIVE,6 INACTIVE,2 drafts). Earlier18 ACTIVE snapshots/PDF refer to the preceding bootstrap, not current publication.
+- Root build PASS (Vite7.27s); guarded local finance PostgreSQL1/1 PASS (image/reserved blockers, audit failure rollback, exact replay/one audit, all other fields/inventory/ledger unchanged); audit units21/21 PASS. Chrome READ ONLY on actual Neon validates12 detail APIs/24 hashes/five widths, no overflow/page/console/network errors; screenshot observed. See `docs/testing/unpictured-demo-retirement.md`. No development mutation or UC/VERIFIED status change. No new test servers started; user local app3000/5175 retained.
+- Feature source committed; push and safe fast-forward integration authorized. Continue from this current12-model catalogue; never reactivate old no-photo DEMOs by replaying initial bootstrap. Render/Vercel public deployment and remaining64UC acceptance are still separate blockers.
+
 ## Latest catalogue checkpoint - 22 December 2026
 
 - Source [43d378f](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/43d378fde40759c603f999895d272aa0e8ff473e), branch `codex/nguyen/catalogue-demo-release`, feature-pushed and fast-forward integrated into `codex/fullstack-integration`. Explicit user approval covers the exact12-SKU demo price/stock/cost table plus additional BOOTSTRAP/OPENING; it does not authorize fake UC26/55 approvals or future production bypasses. Immutable dataset/applied SHA256 and policy are in `docs/testing/catalogue-demo.md` and `docs/submission/catalogue-12-application.json`.
