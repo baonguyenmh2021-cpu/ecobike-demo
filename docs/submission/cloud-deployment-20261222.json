@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-22",
+  "frontendUrl": "https://ecobike-demo-baonguyen.vercel.app",
+  "backendUrl": "https://ecobike-demo.onrender.com",
+  "frontendSourceCommit": "62af4385d6d029d08f7d6427ee95f8d3748c651d",
+  "backendSourceCommit": "fda3557",
+  "vercelDeploymentId": "dpl_5e5s2TftKGZaXFSMkM2AbFmbGtsD",
+  "vercelState": "READY",
+  "vercelProjectId": "prj_qwwsc3FKsnMYjSANAydkNiiCL4tX",
+  "vercelTeamId": "team_blt8sqvJQ9ixAqMCP9WBUGga",
+  "renderServiceId": "srv-dckreqmq1p3s73d45qq0",
+  "renderDeployId": "dep-dckrereq1p3s73d45u10",
+  "backendHealthStatus": 200,
+  "proxyHealthStatus": 200,
+  "database": "neondb",
+  "databaseTables": 57,
+  "databaseProducts": 20,
+  "catalogue": {
+    "realApi": true,
+    "frontend": "https://ecobike-demo-baonguyen.vercel.app",
+    "backend": "https://ecobike-demo.onrender.com",
+    "deploymentId": "dpl_5e5s2TftKGZaXFSMkM2AbFmbGtsD",
+    "database": "neondb",
+    "axeAtFiveWidths": true,
+    "readOnlyBrowser": true,
+    "products": 12,
+    "imageHashesMatched": 24,
+    "viewports": [
+      390,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "errors": []
+  },
+  "anonymousSession": {
+    "origin": "https://ecobike-demo-baonguyen.vercel.app",
+    "readOnly": true,
+    "protectedAccountRedirectsToLogin": true,
+    "refreshSafe": true,
+    "staffApiAnonymousStatus": 401,
+    "meUnauthorizedResponses": 2,
+    "pairedConsole401": 2,
+    "errors": []
+  },
+  "mailQueue": {
+    "database": "neondb",
+    "readOnly": true,
+    "status": [
+      {
+        "channel": "EMAIL",
+        "status": "CANCELLED",
+        "n": 2
+      },
+      {
+        "channel": "EMAIL",
+        "status": "FAILED",
+        "n": 1
+      },
+      {
+        "channel": "EMAIL",
+        "status": "SENT",
+        "n": 6
+      }
+    ],
+    "queue": {
+      "queued": 0,
+      "placeholder_or_missing": 0,
+      "user_named_recipients": 0
+    },
+    "recipientsPrinted": false,
+    "emailsSent": 0
+  },
+  "allFourWorkersInitiallyDisabled": true,
+  "mailCloudArrivalVerified": false,
+  "authenticatedCloudAcceptance": false,
+  "businessCloudWorkflowAcceptance": false,
+  "full64UCVerified": false,
+  "credentialsIncluded": false,
+  "productionDependencyAudit": {
+    "high": 2,
+    "critical": 0,
+    "packages": [
+      "exceljs",
+      "unzipper"
+    ],
+    "reviewPending": true
+  },
+  "rootDocumentNosniffReferrerHeadersObserved": false
+}

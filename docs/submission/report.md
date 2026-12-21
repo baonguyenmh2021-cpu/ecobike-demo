@@ -6,7 +6,7 @@ Ngày cập nhật: 2026-12-22. Mốc nộp ban đầu: 2026-12-15.
 
 Bản báo cáo phản ánh source và bằng chứng đã có. Chưa thể tuyên bố hoàn thiện toàn bộ bốn nhóm hoặc nghiệm thu 64/64 UC.
 
-Trạng thái cloud hiện tại: NEON_CATALOGUE_PUBLISHED_RENDER_CONNECTION_REQUIRED.
+Trạng thái cloud hiện tại: LIVE_PUBLIC_READ_ONLY_CHECKED_WORKERS_PENDING.
 
 | Chỉ tiêu | Trạng thái từ tracker |
 |---|---|
@@ -16,7 +16,7 @@ Trạng thái cloud hiện tại: NEON_CATALOGUE_PUBLISHED_RENDER_CONNECTION_REQ
 | Baseline database | 57 bảng; không sửa database development |
 | Database kiểm thử | Lượt mới nhất: 57 bảng, local cô lập; bằng chứng cũ ghi riêng phạm vi60 bảng |
 
-Nhánh nộp: codex/fullstack-integration. SHA code: 03b06f2b583be6a54c7a8f466245aac3eeb99584.
+Nhánh nộp: codex/fullstack-integration. SHA code: 62af4385d6d029d08f7d6427ee95f8d3748c651d.
 
 [Repository EcoBike](https://github.com/baonguyenmh2021-cpu/ecobike-demo)
 
@@ -91,9 +91,11 @@ Bản candidate bổ sung test từ checkout thật cho cả phụ kiện và xe
 
 | Bộ kiểm tra | Kết quả | Phạm vi chứng minh |
 |---|---|---|
+| Deploy Vercel + Render thực tế, API proxy và baseline Neon | READY + health200/UP +57 bảng | Frontend62af438, Vercel dpl_5e5s2TftKGZaXFSMkM2AbFmbGtsD; Backend Render fda3557. Link public/API/database thật đã mở, anonymous401 và API JSON404 đúng; API private/no-store. Không phải nghiệm thu đăng nhập hay thanh toán đầy đủ. |
+| Chrome trên website công khai, catalogue12 mẫu và ảnh gốc | 12 API +24 hash ảnh +5 widths PASS | GET/HEAD-only trên Vercel/Render/Neon thật; Axe WCAG A/AA, không overflow/console/network errors. Đã quan sát listing390/1440, detail1920 và screenshot báo cáo. Account ẩn danh chuyển login, F5 đúng, staff API401; không test fixture hoặc ghi giao dịch cloud. |
 | Chặn xác nhận đơn chuyển khoản chưa đối soát, gồm nhận tại cửa hàng | BE22/22 + Chrome12/12 +2/2 PASS | 03b06f2; red200-vs409 được tái hiện rồi sửa; cùng22 test gồm tiền/tồn/giữ/xuất/giao/chứng từ/bảo hành. Năm độ rộng Axe, screenshot390/1440 đã quan sát; chỉ PostgreSQL test57 bảng. |
 | Câu chữ giao diện dễ hiểu, bỏ mã UC khỏi nút và tiêu đề | FE258/258 + Chrome17/17 +7/7 PASS | 688ffca; giữ nguyên ID phân quyền, API và nghiệp vụ; nguồn code đã tích hợp. Bằng chứng UI, không phải nghiệm thu64UC. |
-| Kiểm tra lại Neon và cấu hình triển khai | READ ONLY + guard units9/9 PASS | 22/12/2026: đúng57 bảng/4 views/572 constraints,13 users/9 employees/20 products/0 orders. Project Vercel có nhưng chưa có deployment; Render chưa kết nối. Không mutate cloud hoặc gửi email. |
+| Kiểm tra Neon và guard cấu hình trước deploy (lịch sử) | READ ONLY + guard units9/9 PASS | Mốc trước deploy22/12/2026:57 bảng/4 views/572 constraints,13 users/9 employees/20 products/0 orders. Lúc đó chưa có deployment; đã được thay bằng kết quả live ở hai dòng đầu. Không mutate cloud hoặc gửi email. |
 | Workflow giữ hàng, hết hạn, hủy đồng thời và báo cáo | 4/4 PASS | Code sửa lỗi hết hạn giữ hàng (candidate 95f4189 & sau tích hợp 554bff0) |
 | Hồi quy Backend liên quan, 12 file | 73/73 PASS | Trước bổ sung transport email HTTPS (candidate trước 95f4189) |
 | Auth, outbox và cấu hình deployment sau transport mới | 22/22 PASS | Bao gồm 7 relay unit; API/PostgreSQL test trên SHA 95f4189, không gửi thư thật |
@@ -118,10 +120,10 @@ Lượt Chrome cũ 6/8 timeout chờ request được giữ nguyên bằng chứ
 
 | Thành phần | Hiện trạng |
 |---|---|
-| Vercel frontend | Đã tạo project; chưa có deployment/URL website đã xác minh. |
-| Render Backend | Chưa có API cloud; cần kết nối tài khoản Render cho agent rồi tạo Web Service Free và cấu hình secret riêng. Vercel đã có project công khai nhưng chưa deploy website hoạt động. |
+| Vercel frontend | https://ecobike-demo-baonguyen.vercel.app |
+| Render Backend | https://ecobike-demo.onrender.com |
 | Neon PostgreSQL | Đã khởi tạo baseline 57 bảng, 4 views, 572 constraints và bootstrap 1B+2A (9 roles, 64 permissions, 29 settings, 8 tài khoản mật khẩu tạm ngẫu nhiên, 6 SKU [DEMO], 12 xe AVAILABLE, 0 đơn/thanh toán giả tại lúc bootstrap ban đầu) trên ecobike-demo (neondb, Singapore). Ngày2026-12-22 đã nạp thêm12 SKU/24 ảnh gốc theo ngoại lệ demo được người dùng duyệt, 24 serial xe minh họa và80 phụ kiện OPENING. Sau nạp có20 sản phẩm/18 ACTIVE, 0 đơn tại mốc bootstrap; không thay lịch sử cũ hoặc giả quyết định UC26/55. Sau đó đã ngừng công khai6 mẫu cũ không ảnh; hiện còn12 ACTIVE có ảnh, giữ20 bản ghi và toàn bộ lịch sử, không xóa sản phẩm. |
-| Google mail HTTPS | Chủ Gmail đã authorize/publish /exec và xác minh nhận thư + OTP thật qua thử nghiệm localhost nối Neon; còn gắn EMAIL_RELAY_* lên Render và kiểm tra trên cloud. |
+| Google mail HTTPS | Relay đã được cấu hình riêng và chủ tài khoản có bằng chứng nhận thư localhost. Render đã nhập biến nhưng notification worker đang tắt; cần bật có kiểm soát rồi kiểm tra nhận OTP thật trên website. READ ONLY thấy0 email PENDING/RETRY, không gửi thư trong lượt kiểm tra này. |
 | Public demo | Người dùng đã chấp thuận công khai riêng project Vercel; quyền trong EcoBike vẫn giữ nguyên. |
 
 Vercel proxy /api sang Backend trước SPA fallback. Browser dùng cùng origin để giảm phụ thuộc cookie bên thứ ba; API không được cache công khai. Render dùng HOST 0.0.0.0, PORT do dịch vụ cấp, TLS PostgreSQL và origin cụ thể.
@@ -138,7 +140,7 @@ Render Free có thể ngủ sau thời gian không có lưu lượng và chặn 
 
 ## 7. Kịch bản trình bày và giới hạn
 
-Chuẩn bị credentials riêng cho từng vai trò, SKU có tồn hợp lệ và database demo mới. Khởi động service trước buổi trình bày; ghi đúng mã đơn/PO được tạo trong lần demo, không dùng mã cũ từ ảnh.
+Chuẩn bị credentials riêng cho từng vai trò và SKU có tồn hợp lệ trên database demo hiện có; không bootstrap hoặc seed lại. Khởi động service trước buổi trình bày; ghi đúng mã đơn/PO được tạo trong lần demo, không dùng mã cũ từ ảnh.
 
 | Thứ tự | Điểm trình bày |
 |---|---|
@@ -151,11 +153,13 @@ Chuẩn bị credentials riêng cho từng vai trò, SKU có tồn hợp lệ v�
 
 Kịch bản chi tiết nằm trong docs/submission/demo-script.md. Chỉ đánh dấu bước cloud đã chạy sau khi thực hiện và quan sát kết quả. Nếu email/cloud/chính sách chưa sẵn sàng, ghi BLOCKED và trình bày bằng chứng local đúng phạm vi.
 
-• Chưa kết nối Render cho agent và chưa có Backend HTTPS cloud; cần kết nối Render rồi provision Free, health/API, tạo rewrite Vercel và deploy website. Không dùng localhost làm Backend cloud.
+• Website Vercel và Backend Render đã chạy. Còn bật notification/hold worker đúng môi trường, cấu hình frontend origin thật trên Render và kiểm tra đăng nhập/cookie/OTP, workflow có xác thực trên cloud. Không dùng các bài GET/HEAD-only làm bằng chứng đã hoàn thành nghiệp vụ ghi dữ liệu.
 
 • Đơn online nhận tại cửa hàng chưa có bước xác nhận giao cho khách và thu tiền tại điểm nhận hoàn chỉnh. Đã hỏi quyết định về Kho bàn giao sau thanh toán đủ/có bằng chứng; chưa nhận trả lời. Không dùng vận đơn DELIVERY hay sửa trạng thái DB để lách.
 
-• Relay Google Apps Script đã xác minh nhận thư/OTP thật vào Gmail từ localhost nối Neon; còn hoàn tất gắn EMAIL_RELAY_* lên Render và kiểm thử trên cloud.
+• Relay có cấu hình private, nhưng notification worker Render đang tắt. Hàng chờ READ ONLY:0 pending/retry; chưa xác minh thư từ website cloud. SENT/ACK hoặc bằng chứng localhost không thay cho mailbox arrival trên cloud.
+
+• npm audit production báo2 high liên quan ExcelJS/unzipper,0 critical. Source hiện chỉ thấy xuất Workbook, chưa thấy route nhập/giải nén archive; đây chưa phải chứng minh loại trừ đầy đủ. Giữ cảnh báo để review dependency; không npm audit fix --force hoặc hạ ExcelJS tùy tiện. Security acceptance chưa đóng.
 
 • Giữ baseline 57 bảng trên cloud. Ba bảng chi phí chỉ có ở database test, chưa được duyệt áp dụng lên môi trường triển khai.
 
@@ -170,6 +174,16 @@ Kịch bản chi tiết nằm trong docs/submission/demo-script.md. Chỉ đánh
 Ảnh minh họa: assets/cart-recovery-1440.png và assets/cart-recovery-390.png.
 
 UI giữ số lượng người dùng đã nhập, chặn thao tác tiếp và yêu cầu tải lại giỏ để xem dữ liệu đã lưu. Một tab khác có thể đã cập nhật số lượng; không tự gửi lại giá trị cũ để ghi đè.
+
+## 9. Website công khai đã triển khai
+
+[Mở website EcoBike](https://ecobike-demo-baonguyen.vercel.app)
+
+Screenshot Chrome thực tế ngày22/12/2026, màn hình1440px và390px. Ảnh sản phẩm gốc do người dùng cung cấp; giá/tồn/serial được ghi rõ là dữ liệu demo. Đây là kiểm tra public chỉ đọc trên Vercel/Render/Neon, không phải bằng chứng thanh toán hoặc nghiệm thu64UC.
+
+Ảnh website công khai: assets/live-product-1440.png và assets/live-product-390.png.
+
+12 API sản phẩm,24 hash ảnh gốc và5 độ rộng đã kiểm tra. Truy cập tài khoản khi chưa đăng nhập chuyển về login và F5 đúng; staff API trả401. Chưa kiểm tra cookie sau đăng nhập, nhận OTP cloud hoặc workflow giao dịch; worker gửi thư/giữ hàng còn chờ bật có kiểm soát.
 
 ## Phụ lục A. Bảng64 Use Case
 

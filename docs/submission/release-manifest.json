@@ -4,10 +4,10 @@
   "submissionDate": "2026-12-15",
   "baselineCommit": "efadfade0fa382f014c4ccf59738f6e1a209c514",
   "releaseBranch": "codex/fullstack-integration",
-  "releaseCodeCommit": "03b06f2b583be6a54c7a8f466245aac3eeb99584",
-  "frontendUrl": null,
-  "backendUrl": null,
-  "deploymentStatus": "NEON_CATALOGUE_PUBLISHED_RENDER_CONNECTION_REQUIRED",
+  "releaseCodeCommit": "62af4385d6d029d08f7d6427ee95f8d3748c651d",
+  "frontendUrl": "https://ecobike-demo-baonguyen.vercel.app",
+  "backendUrl": "https://ecobike-demo.onrender.com",
+  "deploymentStatus": "LIVE_PUBLIC_READ_ONLY_CHECKED_WORKERS_PENDING",
   "databaseBaselineTables": 57,
   "testDatabaseTables": 57,
   "neonDatabase": {
@@ -28,8 +28,20 @@
   "vercelProjectId": "prj_qwwsc3FKsnMYjSANAydkNiiCL4tX",
   "mailTransport": "apps-script",
   "mailLiveDeliveryVerified": false,
-  "mailStatusText": "Chủ Gmail đã authorize/publish /exec và xác minh nhận thư + OTP thật qua thử nghiệm localhost nối Neon; còn gắn EMAIL_RELAY_* lên Render và kiểm tra trên cloud.",
+  "mailStatusText": "Relay đã được cấu hình riêng và chủ tài khoản có bằng chứng nhận thư localhost. Render đã nhập biến nhưng notification worker đang tắt; cần bật có kiểm soát rồi kiểm tra nhận OTP thật trên website. READ ONLY thấy0 email PENDING/RETRY, không gửi thư trong lượt kiểm tra này.",
   "checks": [
+    {
+      "name": "Deploy Vercel + Render thực tế, API proxy và baseline Neon",
+      "result": "READY + health200/UP +57 bảng",
+      "scope": "Frontend62af438, Vercel dpl_5e5s2TftKGZaXFSMkM2AbFmbGtsD; Backend Render fda3557. Link public/API/database thật đã mở, anonymous401 và API JSON404 đúng; API private/no-store. Không phải nghiệm thu đăng nhập hay thanh toán đầy đủ.",
+      "evidence": "docs/submission/cloud-deployment-20261222.json; docs/testing/live-cloud-smoke.md"
+    },
+    {
+      "name": "Chrome trên website công khai, catalogue12 mẫu và ảnh gốc",
+      "result": "12 API +24 hash ảnh +5 widths PASS",
+      "scope": "GET/HEAD-only trên Vercel/Render/Neon thật; Axe WCAG A/AA, không overflow/console/network errors. Đã quan sát listing390/1440, detail1920 và screenshot báo cáo. Account ẩn danh chuyển login, F5 đúng, staff API401; không test fixture hoặc ghi giao dịch cloud.",
+      "evidence": "docs/testing/live-cloud-smoke.md; test-results/live-demo/browser-result.json; test-results/live-demo/anonymous-session.json"
+    },
     {
       "name": "Chặn xác nhận đơn chuyển khoản chưa đối soát, gồm nhận tại cửa hàng",
       "result": "BE22/22 + Chrome12/12 +2/2 PASS",
@@ -43,9 +55,9 @@
       "evidence": "docs/ui-ux/plain-language-interface.md"
     },
     {
-      "name": "Kiểm tra lại Neon và cấu hình triển khai",
+      "name": "Kiểm tra Neon và guard cấu hình trước deploy (lịch sử)",
       "result": "READ ONLY + guard units9/9 PASS",
-      "scope": "22/12/2026: đúng57 bảng/4 views/572 constraints,13 users/9 employees/20 products/0 orders. Project Vercel có nhưng chưa có deployment; Render chưa kết nối. Không mutate cloud hoặc gửi email.",
+      "scope": "Mốc trước deploy22/12/2026:57 bảng/4 views/572 constraints,13 users/9 employees/20 products/0 orders. Lúc đó chưa có deployment; đã được thay bằng kết quả live ở hai dòng đầu. Không mutate cloud hoặc gửi email.",
       "evidence": "scripts/check-neon-demo.cjs; docs/submission/live-acceptance.md"
     },
     {
@@ -128,9 +140,10 @@
     }
   ],
   "openGates": [
-    "Chưa kết nối Render cho agent và chưa có Backend HTTPS cloud; cần kết nối Render rồi provision Free, health/API, tạo rewrite Vercel và deploy website. Không dùng localhost làm Backend cloud.",
+    "Website Vercel và Backend Render đã chạy. Còn bật notification/hold worker đúng môi trường, cấu hình frontend origin thật trên Render và kiểm tra đăng nhập/cookie/OTP, workflow có xác thực trên cloud. Không dùng các bài GET/HEAD-only làm bằng chứng đã hoàn thành nghiệp vụ ghi dữ liệu.",
     "Đơn online nhận tại cửa hàng chưa có bước xác nhận giao cho khách và thu tiền tại điểm nhận hoàn chỉnh. Đã hỏi quyết định về Kho bàn giao sau thanh toán đủ/có bằng chứng; chưa nhận trả lời. Không dùng vận đơn DELIVERY hay sửa trạng thái DB để lách.",
-    "Relay Google Apps Script đã xác minh nhận thư/OTP thật vào Gmail từ localhost nối Neon; còn hoàn tất gắn EMAIL_RELAY_* lên Render và kiểm thử trên cloud.",
+    "Relay có cấu hình private, nhưng notification worker Render đang tắt. Hàng chờ READ ONLY:0 pending/retry; chưa xác minh thư từ website cloud. SENT/ACK hoặc bằng chứng localhost không thay cho mailbox arrival trên cloud.",
+    "npm audit production báo2 high liên quan ExcelJS/unzipper,0 critical. Source hiện chỉ thấy xuất Workbook, chưa thấy route nhập/giải nén archive; đây chưa phải chứng minh loại trừ đầy đủ. Giữ cảnh báo để review dependency; không npm audit fix --force hoặc hạ ExcelJS tùy tiện. Security acceptance chưa đóng.",
     "Giữ baseline 57 bảng trên cloud. Ba bảng chi phí chỉ có ở database test, chưa được duyệt áp dụng lên môi trường triển khai.",
     "Còn nghiệp vụ trả NCC đã ghi nợ/thanh toán, chênh lệch giá nhập, thu chi/chốt kỳ UC43, reset đặc quyền UC63, upload/publication media thông thường và quản trị chính sách bảo hành độc lập. Bộ12 mẫu/24 ảnh demo đã được duyệt, nạp Neon và kiểm tra; không còn blocker thiếu ảnh của bộ demo này.",
     "Chưa nghiệm thu đủ 64 UC và 16 workflow (Backend 28 TESTED, Frontend 30 TESTED, 0 VERIFIED); không tuyên bố hoàn thành 100%."
@@ -142,7 +155,7 @@
     "deliveryFeeVnd": 0,
     "scope": "Bản nộp minh họa; chưa dùng cho vận hành kinh doanh thật"
   },
-  "backendStatusText": "Chưa có API cloud; cần kết nối tài khoản Render cho agent rồi tạo Web Service Free và cấu hình secret riêng. Vercel đã có project công khai nhưng chưa deploy website hoạt động.",
+  "backendStatusText": "Render ecobike-demo đã build fda3557 và trả health/API/database200; kết nối đúng neondb57 bảng. Frontend Vercel đã READY, proxy API thực. Worker và kiểm tra authenticated/OTP/workflow cloud vẫn chưa hoàn tất.",
   "catalogueDemo": {
     "recordDate": "2026-12-22",
     "database": "neondb",

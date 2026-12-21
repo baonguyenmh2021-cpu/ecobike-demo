@@ -1,11 +1,12 @@
 # Deployment configuration checkpoint
 
 The target topology is a static React build on Vercel, a Render Node web service,
-and a separate Neon demo PostgreSQL database. As checked on22 December2026, Neon
-contains the57-table baseline and reviewed demo data. Vercel project
-`ecobike-demo-baonguyen` exists and is public by explicit user approval, but its
-deployment is still absent. Render account access is not yet connected to this
-agent. No paid service is authorized. Read the latest handoff before provisioning.
+and a separate Neon demo PostgreSQL database. Verified on22 December2026:
+`https://ecobike-demo-baonguyen.vercel.app` is public and proxies to
+`https://ecobike-demo.onrender.com`; database health confirms `neondb`57 tables.
+Vercel deployment62af438 is READY; Render was provisioned manually by the user
+with source fda3557. The agent still has no Render management connection. No paid
+service is authorized. Read the latest handoff before changing deployment.
 
 ## Backend on Render
 
@@ -55,9 +56,12 @@ and separate Neon database. Do not ask for that same authorization again. Never
 run a migration/seed/reset at service start or against `ecobike_db`; Neon already
 has its authorized bootstrap and12 photographed ACTIVE products. Check the static
 build, real health endpoint, exact CORS, cookie/CSRF behavior, HTTPS mail and
-critical workflows against the deployed environment. Render access, actual
-deployment and live acceptance remain BLOCKED, not merely unapproved. Full64UC
-acceptance is a separate gate; a successful deployment does not close it.
+critical workflows against the deployed environment. Public GET/HEAD catalogue,
+images, anonymous authorization and SPA refresh have passed live checks. Full
+authenticated/mail/workflow acceptance remains open; all four workers started
+disabled. Enable notification/hold processing deliberately after reviewing the
+queue and configure the exact confirmed frontend origin. Full64UC acceptance is
+a separate gate; a successful deployment does not close it.
 
 The host binding and `PORT` behavior follow [Render's web service guidance](https://render.com/docs/web-services).
 The explicit origin list follows [NestJS CORS guidance](https://docs.nestjs.com/security/cors).

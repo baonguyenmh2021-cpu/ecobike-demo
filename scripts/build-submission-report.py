@@ -209,7 +209,7 @@ para('Render Free có thể ngủ sau thời gian không có lưu lượng và c
 for label,url in [('Render Free','https://render.com/docs/free'),('Vercel rewrites','https://vercel.com/docs/routing/rewrites'),('Google MailApp quota','https://developers.google.com/apps-script/guides/services/quotas')]:link(label,url)
 
 page(); heading('7. Kịch bản trình bày và giới hạn')
-para('Chuẩn bị credentials riêng cho từng vai trò, SKU có tồn hợp lệ và database demo mới. Khởi động service trước buổi trình bày; ghi đúng mã đơn/PO được tạo trong lần demo, không dùng mã cũ từ ảnh.')
+para('Chuẩn bị credentials riêng cho từng vai trò và SKU có tồn hợp lệ trên database demo hiện có; không bootstrap hoặc seed lại. Khởi động service trước buổi trình bày; ghi đúng mã đơn/PO được tạo trong lần demo, không dùng mã cũ từ ảnh.')
 table(['Thứ tự','Điểm trình bày'],[
  ['1','Catalog → giỏ; thử số lượng hợp lệ/vượt tồn; lưu rõ trước checkout.'],
  ['2','Email được phép → OTP thật → login; chuyển giỏ khách bằng lựa chọn rõ ràng.'],
@@ -225,15 +225,26 @@ page(); heading('8. Minh họa trạng thái giao diện đã kiểm tra')
 para('Ảnh từ kiểm thử cô lập trên bản tích hợp, minh họa mất phản hồi sau khi lưu giỏ. Đây là dữ liệu kiểm thử, không phải chứng từ giao dịch thật hay bằng chứng deploy cloud.')
 assets=OUT/'assets'
 desktop,mobile=assets/'cart-recovery-1440.png',assets/'cart-recovery-390.png'
+def picture(path,width):
+    image=Image(str(path));image.drawHeight=image.imageHeight*width/image.imageWidth;image.drawWidth=width;return image
 if desktop.exists() and mobile.exists():
-    def picture(path,width):
-        image=Image(str(path));image.drawHeight=image.imageHeight*width/image.imageWidth;image.drawWidth=width;return image
     item=Table([[picture(desktop,330),picture(mobile,115)]],colWidths=[350,130])
     item.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0)]));story.append(item)
     web.append('<div class="screens"><img src="assets/cart-recovery-1440.png" alt="Giỏ cần đối chiếu ở1440px"><img src="assets/cart-recovery-390.png" alt="Giỏ cần đối chiếu ở390px"></div>')
     md.append('Ảnh minh họa: assets/cart-recovery-1440.png và assets/cart-recovery-390.png.\n')
 else:para('Ảnh chưa được gắn vào artifact; không suy ra đã có kiểm tra trực quan cho bản báo cáo này.')
 para('UI giữ số lượng người dùng đã nhập, chặn thao tác tiếp và yêu cầu tải lại giỏ để xem dữ liệu đã lưu. Một tab khác có thể đã cập nhật số lượng; không tự gửi lại giá trị cũ để ghi đè.')
+
+live_desktop,live_mobile=assets/'live-product-1440.png',assets/'live-product-390.png'
+if manifest.get('frontendUrl') and live_desktop.exists() and live_mobile.exists():
+    page(); heading('9. Website công khai đã triển khai')
+    link('Mở website EcoBike',manifest['frontendUrl'])
+    para('Screenshot Chrome thực tế ngày22/12/2026, màn hình1440px và390px. Ảnh sản phẩm gốc do người dùng cung cấp; giá/tồn/serial được ghi rõ là dữ liệu demo. Đây là kiểm tra public chỉ đọc trên Vercel/Render/Neon, không phải bằng chứng thanh toán hoặc nghiệm thu64UC.')
+    item=Table([[picture(live_desktop,330),picture(live_mobile,115)]],colWidths=[350,130])
+    item.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0)]));story.append(item)
+    web.append('<div class="screens"><img src="assets/live-product-1440.png" alt="Website công khai ở1440px"><img src="assets/live-product-390.png" alt="Website công khai ở390px"></div>')
+    md.append('Ảnh website công khai: assets/live-product-1440.png và assets/live-product-390.png.\n')
+    para('12 API sản phẩm,24 hash ảnh gốc và5 độ rộng đã kiểm tra. Truy cập tài khoản khi chưa đăng nhập chuyển về login và F5 đúng; staff API trả401. Chưa kiểm tra cookie sau đăng nhập, nhận OTP cloud hoặc workflow giao dịch; worker gửi thư/giữ hàng còn chờ bật có kiểm soát.')
 
 page(); heading('Phụ lục A. Bảng64 Use Case')
 para('Snapshot trực tiếp từ uc-tracker.csv của candidate. Bảng này không thay thế tiêu chí gốc, business rules hoặc chứng cứ từng workflow. Các trạng thái IN_PROGRESS vẫn cần hoàn thiện/đối chiếu; không đổi thành VERIFIED bằng cách xuất báo cáo.','EcoSmall')
