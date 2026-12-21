@@ -1,5 +1,10 @@
 # Checkpoint bản nộp — 16 December 2026
 
+## Latest - Render production build installation, 22 December2026
+
+- Source [9984c48](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/9984c48c499c7ca8a3977cfd13b10bf822c01d85), `codex/nguyen/production-build-tools`, uses explicit `--include=dev --ignore-scripts` in Render build/Vercel install so production env does not omit build tools. Real isolated offline npm fixture and config tests3/3 PASS before and after integration; root build PASS8.28s. No app/data/lockfile change.
+- User has reached Render New Web Service/Free and imported masked variables. A private Git-ignored22-key Render env file was prepared, preserving OTP and disabling all workers; actual Vercel origin remains deferred. Tell user to replace manual Build Command with `npm ci --include=dev --ignore-scripts && npm run build --workspace backend`, keep root blank/start `node backend/dist/main.js`/health `/api/health`, then Deploy. No observed cloud success yet. Existing report is the explicitly documented03b06f2 runtime snapshot; latest build-only checkpoint does not close64UC or pickup handover gates.
+
 ## Latest - release validation and bank gate, 22 December2026
 
 - Source [03b06f2](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/03b06f2b583be6a54c7a8f466245aac3eeb99584), `codex/nguyen/submission-live-readiness`, feature-pushed and fast-forward integrated. Fixed reproduced unpaid PICKUP bank-transfer confirmation; both pickup/delivery now wait for full reconciliation. PAY_AT_PICKUP preparation still does not mean money/customer handover. Backend22/22, Chrome12/12, focused2/2 and post-integration12/12 PASS; build/types/9 cloud-guard units PASS, five-width Axe and observed390/1440. Earlier failures retained, no weakened tests. See `docs/testing/bank-transfer-confirmation.md`.
