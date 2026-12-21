@@ -161,7 +161,7 @@ export default function FinanceReportPage() {
     <main className="management-main">
       <h1>Báo cáo tài chính nội bộ</h1>
       <p>
-        Doanh thu, giá vốn snapshot, chi phí vận hành theo lịch dịch vụ, sổ tiền theo kỳ và
+        Doanh thu, giá vốn số liệu đã chốt, chi phí vận hành theo lịch dịch vụ, sổ tiền theo kỳ và
         công nợ hiện tại được trình bày riêng.
       </p>
 
@@ -223,7 +223,7 @@ export default function FinanceReportPage() {
             channel={data.channel}
           />
           <p>
-            Snapshot: {date.format(new Date(data.at))} · {data.from} đến trước {data.to}
+            Thời điểm tổng hợp: {date.format(new Date(data.at))} · {data.from} đến trước {data.to}
           </p>
 
           <section className="management-section">
@@ -310,7 +310,7 @@ export default function FinanceReportPage() {
           <section className="management-section">
             <h2>Giá vốn theo kỳ</h2>
             <p>
-              Giá vốn là tổng đã lưu khi xuất; giảm trả dùng snapshot đã lưu. Số thiếu giữ
+              Giá vốn là tổng đã lưu khi xuất; giảm trả dùng số liệu đã chốt đã lưu. Số thiếu giữ
               nguyên là chưa xác định.
             </p>
             <div

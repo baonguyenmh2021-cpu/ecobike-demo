@@ -152,7 +152,7 @@ test('UC35 -> UC36 -> UC37 repair tickets, parts issue/return, and progress acro
     await page.getByLabel('Số khung xe cần sửa').fill(frame);
     await page.getByLabel('Báo giá dự kiến ban đầu (VND)').fill('350000');
     await page.getByPlaceholder(/Hỏng bộ điều tốc/i).fill('Cụm tay ga không nhạy, cần vệ sinh và thay giắc');
-    await page.getByRole('button', { name: /Lập phiếu sửa chữa \(UC35\)/i }).click();
+    await page.getByRole('button', { name: /Lập phiếu sửa chữa/i }).click();
 
     await page.getByRole('heading', { name: /Phiếu sửa chữa REP/i }).waitFor();
     await captureWidths(page, 'uc35-repair-quote');
@@ -177,7 +177,7 @@ test('UC35 -> UC36 -> UC37 repair tickets, parts issue/return, and progress acro
     await page.getByPlaceholder(/Đã kiểm tra chạy thử/i).fill('Kiểm tra QC tay ga mượt và an toàn');
     await page.getByPlaceholder(/BAT-OLD-001/i).fill('SW-OLD-01');
     await page.getByPlaceholder(/BAT-NEW-009/i).fill('SW-NEW-02');
-    await page.getByRole('button', { name: /Cập nhật tiến độ sửa chữa \(UC37\)/i }).click();
+    await page.getByRole('button', { name: /Cập nhật tiến độ sửa chữa/i }).click();
     await page.getByText(/Đã ghi mốc tiến độ QC_DONE/i).waitFor();
 
     await page.getByRole('button', { name: /Chuyển trạng thái → READY/i }).click();

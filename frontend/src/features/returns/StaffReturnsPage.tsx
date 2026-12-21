@@ -106,7 +106,7 @@ export default function StaffReturnsPage() {
     <main className="management-main">
       <div className="management-title-row">
         <div>
-          <p className="eyebrow">Hậu mãi / Đổi trả (UC25 · UC51)</p>
+          <p className="eyebrow">Hậu mãi / Đổi trả</p>
           <h1>Quản lý đổi trả & kiểm tra hàng trả</h1>
         </div>
         <div className="returns-actions-row">
@@ -116,7 +116,7 @@ export default function StaffReturnsPage() {
               className="primary-button"
               onClick={() => setShowCreate((prev) => !prev)}
             >
-              {showCreate ? 'Đóng biểu mẫu tại quầy' : 'Lập đổi trả tại quầy (UC25)'}
+              {showCreate ? 'Đóng biểu mẫu tại quầy' : 'Lập đổi trả tại quầy'}
             </button>
           )}
           {data && <span className="management-count">{data.total} phiếu</span>}

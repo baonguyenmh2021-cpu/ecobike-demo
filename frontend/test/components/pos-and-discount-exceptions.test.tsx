@@ -173,11 +173,11 @@ it('UC21 PosPage blocks unapproved excess discount, sends UC56 exception preserv
   expect((screen.getByRole('button', { name: 'Chốt bán hàng & xuất kho' }) as HTMLButtonElement).disabled).toBe(true);
 
   await u.type(screen.getByLabelText('Lý do trình Owner duyệt giảm giá'), 'Khach de xuat giam theo combo');
-  await u.click(screen.getByRole('button', { name: 'Trình Owner duyệt ngoại lệ (UC56)' }));
+  await u.click(screen.getByRole('button', { name: 'Trình Chủ cửa hàng duyệt ngoại lệ' }));
   await screen.findByRole('alert');
   const firstKey = vi.mocked(requestDiscountException).mock.calls[0][2];
 
-  await u.click(screen.getByRole('button', { name: 'Trình Owner duyệt ngoại lệ (UC56)' }));
+  await u.click(screen.getByRole('button', { name: 'Trình Chủ cửa hàng duyệt ngoại lệ' }));
   await waitFor(() => expect(vi.mocked(requestDiscountException).mock.calls.length).toBe(2));
   expect(vi.mocked(requestDiscountException).mock.calls[1][2]).toBe(firstKey);
 

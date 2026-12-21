@@ -209,10 +209,10 @@ it('renders StaffReturnDetailPage for UC51 decision, UC25 QC, and UC22/UC42 sett
     </MemoryRouter>,
   );
 
-  await screen.findByText('Phê duyệt đổi trả thông thường (UC51)');
+  await screen.findByRole('heading', {name:'Phê duyệt đổi trả thông thường'});
   const user = userEvent.setup();
   await user.type(screen.getByLabelText('Lý do quyết định'), 'Đủ điều kiện trả hàng trong hạn');
-  await user.click(screen.getByRole('button', { name: 'Xác nhận quyết định UC51' }));
+  await user.click(screen.getByRole('button', { name: 'Xác nhận quyết định' }));
 
   await waitFor(() =>
     expect(decideReturn).toHaveBeenCalledWith(
@@ -223,10 +223,10 @@ it('renders StaffReturnDetailPage for UC51 decision, UC25 QC, and UC22/UC42 sett
     ),
   );
 
-  await screen.findByText('Kiểm tra QC hàng đổi trả (UC25)');
+  await screen.findByText('Kiểm tra QC hàng đổi trả');
   await user.type(screen.getByLabelText('Ghi chú kết quả kiểm tra QC'), 'Xe đạt chuẩn nhập bán');
   await user.click(screen.getByRole('button', { name: 'Hoàn tất kiểm tra QC' }));
 
-  await screen.findByText(/Tạo yêu cầu hoàn tiền UC42/);
-  expect(screen.getByText('Lập chứng từ điều chỉnh UC22')).toBeTruthy();
+  await screen.findByText(/Tạo yêu cầu hoàn tiền/);
+  expect(screen.getByText('Lập chứng từ điều chỉnh')).toBeTruthy();
 });

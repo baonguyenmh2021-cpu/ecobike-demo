@@ -229,7 +229,7 @@ export default function LoginPage() {
                 </button>
               </form>
               <p className="form-footnote">
-                Phiên đăng nhập được bảo vệ bằng cookie bảo mật.
+                Đăng nhập để theo dõi đơn hàng và quản lý tài khoản.
               </p>
               <p className="form-footnote">
                 Chưa có tài khoản? <Link to="/register">Đăng ký</Link> ·{' '}

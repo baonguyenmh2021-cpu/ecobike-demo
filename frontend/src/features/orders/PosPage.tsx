@@ -75,7 +75,7 @@ export default function PosPage() {
   useEffect(() => {
     if (!canPos) {
       setLoading(false);
-      setError('Tài khoản không có quyền bán hàng tại quầy (UC21).');
+      setError('Tài khoản không có quyền bán hàng tại quầy.');
       return;
     }
     let active = true;
@@ -282,7 +282,7 @@ export default function PosPage() {
       setExceptionReason('');
       const refreshed = await posDraftDetail(activeDraft.id);
       loadDraftIntoEditor(refreshed);
-      setNotice(`Đã gửi yêu cầu duyệt giảm giá #${req.id} tới Owner (UC56).`);
+      setNotice(`Đã gửi yêu cầu duyệt giảm giá #${req.id} tới Chủ cửa hàng.`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Không gửi được yêu cầu duyệt giảm giá.');
     } finally {
@@ -351,7 +351,7 @@ export default function PosPage() {
       <PosDraftExitGuard dirty={draftDirty} pending={busy||exceptionBusy} onSave={persistDraft} localAction={exitAction} onLocalDone={()=>setExitAction(null)}/>
       <h1>Bán hàng tại quầy (POS)</h1>
       <p>
-        Quản lý đơn nháp theo nhân viên (không tự giữ kho), áp dụng khuyến mãi UC23, trình Owner duyệt giảm giá vượt mức UC56 trước khi thu tiền và xuất kho theo số khung.
+        Tạo đơn bán hàng tại quầy, áp dụng ưu đãi và nhận thanh toán.
       </p>
 
       {canPos && (
@@ -412,7 +412,7 @@ export default function PosPage() {
             ) : (
               canInvoice && (
                 <Link to={`/management/invoices/new?orderId=${completedReceipt.orderId}`}>
-                  Lập chứng từ nội bộ (UC22)
+                  Lập chứng từ nội bộ
                 </Link>
               )
             )}
@@ -429,7 +429,7 @@ export default function PosPage() {
                 Hạn mức nhân viên:{' '}
                 {policy.configured
                   ? `${policy.maxAmount ? `tối đa ${formatMoney(policy.maxAmount)}` : ''}${policy.maxAmount && policy.maxPercent ? ' · ' : ''}${policy.maxPercent ? `tối đa ${Number(policy.maxPercent)}%` : ''}`
-                  : 'Mọi giảm giá thủ công đều cần Owner duyệt (UC56).'}
+                  : 'Mọi giảm giá thủ công đều cần Chủ cửa hàng duyệt.'}
               </p>
             )}
 
@@ -528,7 +528,7 @@ export default function PosPage() {
 
               <div className="pos-grid-2">
                 <div className="pos-field">
-                  <label htmlFor="pos-promo-code">Mã khuyến mãi UC23 (tùy chọn)</label>
+                  <label htmlFor="pos-promo-code">Mã khuyến mãi (tùy chọn)</label>
                   <input
                     id="pos-promo-code"
                     maxLength={80}
@@ -625,7 +625,7 @@ export default function PosPage() {
 
                 {activeDraft.requiresApproval && (
                   <div className="pos-warning">
-                    <strong>Yêu cầu duyệt giảm giá vượt mức (UC56)</strong>
+                    <strong>Yêu cầu duyệt giảm giá vượt mức</strong>
                     {activeDraft.latestApproval && activeDraft.latestApproval.quoteMatches ? (
                       <p className="pos-note">
                         Yêu cầu #{activeDraft.latestApproval.id}: trạng thái{' '}
@@ -663,7 +663,7 @@ export default function PosPage() {
                             className="pos-secondary-button"
                             disabled={exceptionBusy || draftDirty || activeDraft.items.length === 0}
                           >
-                            {exceptionBusy ? 'Đang gửi…' : 'Trình Owner duyệt ngoại lệ (UC56)'}
+                            {exceptionBusy ? 'Đang gửi…' : 'Trình Chủ cửa hàng duyệt ngoại lệ'}
                           </button>
                         </form>
                       )}
@@ -757,7 +757,7 @@ export default function PosPage() {
                         checked={issueInvoice}
                         onChange={(e) => setIssueInvoice(e.target.checked)}
                       />
-                      Phát hành luôn chứng từ nội bộ (UC22)
+                      Phát hành luôn chứng từ nội bộ
                     </label>
                   )}
 

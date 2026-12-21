@@ -215,7 +215,7 @@ function OrderDetailPanelContent({
         </Link>
         {['DELIVERED', 'COMPLETED', 'RETURNED'].includes(detail.status) && (
           <Link to={`/returns/new?code=${encodeURIComponent(detail.code)}`}>
-            Yêu cầu đổi trả đơn này (UC15)
+            Yêu cầu đổi trả đơn này
           </Link>
         )}
       </div>

@@ -143,7 +143,7 @@ it('creates a repair ticket from StaffRepairsPage linking warrantyRequestId (UC3
 
   const diagInput = await screen.findByPlaceholderText(/Hỏng bộ điều tốc/i);
   await user.type(diagInput, 'Thay bộ phanh mới theo chính sách bảo hành');
-  await user.click(screen.getByRole('button', { name: /Lập phiếu sửa chữa \(UC35\)/i }));
+  await user.click(screen.getByRole('button', { name: /Lập phiếu sửa chữa/i }));
 
   expect(await screen.findByText('Chi tiết REP055')).toBeTruthy();
   expect(vi.mocked(createRepairTicket)).toHaveBeenCalledTimes(1);
@@ -321,6 +321,6 @@ it('completes paid quote consent, parts issue/return, and UC37 progress logging 
   await user.type(screen.getByPlaceholderText(/Đã kiểm tra|Đã kiểm tra chạy thử/i), 'Đã kiểm tra chạy thử');
   await user.type(screen.getByPlaceholderText(/BAT-OLD-001/i), 'BRK-OLD-1');
   await user.type(screen.getByPlaceholderText(/BAT-NEW-009/i), 'BRK-NEW-2');
-  await user.click(screen.getByRole('button', { name: /Cập nhật tiến độ sửa chữa \(UC37\)/i }));
+  await user.click(screen.getByRole('button', { name: /Cập nhật tiến độ sửa chữa/i }));
   expect(await screen.findByText(/Đã ghi mốc tiến độ QC_DONE vào nhật ký sửa chữa/i)).toBeTruthy();
 });

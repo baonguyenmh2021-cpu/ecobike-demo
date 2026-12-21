@@ -43,7 +43,7 @@ export default function AfterSalesExceptionsPage() {
   useEffect(() => {
     if (!canAccess) {
       setLoading(false);
-      setError('Chỉ Owner có quyền UC57 mới được truy cập danh sách ngoại lệ hậu mãi.');
+      setError('Bạn cần quyền duyệt ngoại lệ hậu mãi để xem danh sách này.');
       return;
     }
     let active = true;
@@ -57,7 +57,7 @@ export default function AfterSalesExceptionsPage() {
       })
       .catch((cause) => {
         if (active) {
-          setError(cause instanceof Error ? cause.message : 'Không tải được danh sách ngoại lệ UC57.');
+          setError(cause instanceof Error ? cause.message : 'Không tải được danh sách ngoại lệ.');
         }
       })
       .finally(() => {
@@ -80,7 +80,7 @@ export default function AfterSalesExceptionsPage() {
     <main className="management-main">
       <div className="management-title-row">
         <div>
-          <p className="eyebrow">Owner · UC57</p>
+          <p className="eyebrow">Chủ cửa hàng</p>
           <h1>Duyệt ngoại lệ đổi trả &amp; bảo hành</h1>
           <p className="warranty-note">
             Owner quyết định ngoại lệ chi phí hoặc thời hạn chính sách; kết luận kiểm tra hàng hóa và kỹ thuật ban đầu được bảo toàn nguyên vẹn.

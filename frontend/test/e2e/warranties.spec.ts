@@ -149,12 +149,12 @@ test('UC18 -> UC17 -> UC33 -> UC34 -> UC57 warranty and exception flow across 5 
     await page.getByPlaceholder(/Đo nội trở cell pin/i).fill('Kiểm tra dây tín hiệu công tắc trầy do cạ gờ');
     await page.getByPlaceholder(/Lỗi cell pin/i).fill('Hạng mục ngoài phạm vi bảo hành tiêu chuẩn');
     await page.getByRole('button', { name: /Lưu kết luận kiểm tra/i }).click();
-    await page.getByText(/Đã lưu đánh giá kỹ thuật UC34/i).waitFor();
+    await page.getByText(/Đã lưu đánh giá kỹ thuật/i).waitFor();
     await captureWidths(page, 'uc34-warranty-staff');
 
     await page.getByPlaceholder(/hết hạn bảo hành pin/i).fill('Đề xuất Owner duyệt hỗ trợ thay dây do khách vừa mua xe');
     await page.getByPlaceholder('VD: 1500000').fill('450000');
-    await page.getByRole('button', { name: /Trình Owner duyệt ngoại lệ/i }).click();
+    await page.getByRole('button', { name: /Trình Chủ cửa hàng duyệt ngoại lệ/i }).click();
     await page.getByText(/Đã trình ngoại lệ #/i).waitFor();
 
     const approvalId = (
@@ -172,7 +172,7 @@ test('UC18 -> UC17 -> UC33 -> UC34 -> UC57 warranty and exception flow across 5 
 
     await page.getByLabel(/Trách nhiệm chi phí/i).selectOption('CUSTOMER_SHARED');
     await page.getByPlaceholder(/căn cứ thương mại/i).fill('Chấp thuận hỗ trợ chia sẻ chi phí thay công tắc');
-    await page.getByRole('button', { name: /Xác nhận quyết định UC57/i }).click();
+    await page.getByRole('button', { name: /Xác nhận quyết định/i }).click();
     await page.getByText(new RegExp(`Đã lưu quyết định ngoại lệ #${approvalId} \\(APPROVED\\)`, 'i')).waitFor();
 
     const checkWr = (

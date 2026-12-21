@@ -61,7 +61,7 @@ export default function RbacChangesPage() {
         setError(
           canRead
             ? 'Bộ lọc yêu cầu không hợp lệ.'
-            : 'Bạn chưa có quyền UC61 để xử lý thay đổi quyền.',
+            : 'Bạn chưa có quyền quản lý phân quyền.',
         );
       }
       return;
@@ -162,7 +162,7 @@ export default function RbacChangesPage() {
     ids
       .map((permId) => {
         const found = pack?.permissionLabels.find((p) => p.id === permId);
-        return found ? formatPermissionLabel(found.code) : `#${permId}`;
+        return found ? formatPermissionLabel(found.code, found.id) : `#${permId}`;
       })
       .join(', ') || 'Không có';
 
@@ -173,14 +173,14 @@ export default function RbacChangesPage() {
   const selectedPermissionsText =
     graph?.permissions
       .filter((p) => permissions.includes(p.id))
-      .map((p) => formatPermissionLabel(p.code))
+      .map((p) => formatPermissionLabel(p.code, p.id))
       .join(', ') || 'Không có';
 
   return (
     <main className="management-main rbac-page">
       <h1>Thay đổi phân quyền</h1>
       <p>
-        Admin trình gói cấu hình. Owner có quyền UC61 duyệt độc lập. Admin áp dụng đúng gói đã
+        Quản trị viên trình gói cấu hình. Chủ cửa hàng được cấp quyền sẽ duyệt độc lập. Quản trị viên áp dụng đúng gói đã
         duyệt và thu hồi các phiên bị ảnh hưởng.
       </p>
 

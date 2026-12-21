@@ -183,7 +183,7 @@ export default function DiscountExceptionDetailPage() {
 
           {detail.canDecide && !detail.quoteChanged && !detail.draft.orderId && (
             <section className="management-section">
-              <h2>Quyết định của Owner (UC56)</h2>
+              <h2>Quyết định của Chủ cửa hàng</h2>
               <form className="management-form" onSubmit={(e) => void submitDecision(e)}>
                 {decideError && (
                   <p role="alert" className="form-error">

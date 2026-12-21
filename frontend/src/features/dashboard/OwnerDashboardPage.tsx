@@ -248,8 +248,7 @@ export default function OwnerDashboardPage() {
     <main className="management-main">
       <h1>Dashboard tổng quan Owner</h1>
       <p>
-        Tổng hợp điều hành chỉ đọc (UC54). Mỗi chỉ số công bố rõ kỳ hoặc thời điểm chốt,
-        nguồn dữ liệu và chỉ liên kết sang màn hình bạn có quyền truy cập.
+        Theo dõi tình hình cửa hàng và các công việc cần xử lý.
       </p>
 
       <section className="management-section" aria-label="Bộ lọc dashboard">
@@ -308,7 +307,7 @@ export default function OwnerDashboardPage() {
       {data && (
         <>
           <div className="dashboard-meta">
-            <span>Snapshot: {timestampFormatter.format(new Date(data.asOf))}</span>
+            <span>Thời điểm tổng hợp: {timestampFormatter.format(new Date(data.asOf))}</span>
             <span>
               Kỳ lọc: {data.from} đến trước {data.to}
             </span>

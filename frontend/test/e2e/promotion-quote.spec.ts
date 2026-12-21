@@ -102,7 +102,7 @@ test('UC23 sales staff previews promotion via management UI and denies unauthori
   ).toBe(200);
 
   await page.goto('/management/promotions/quote');
-  await expect(page.getByRole('heading', { name: 'Kiểm tra mã khuyến mãi (UC23)', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Kiểm tra mã khuyến mãi', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Kiểm tra khuyến mãi', exact: true }).click();
 
   const codeBox = page.getByLabel('Mã khuyến mãi');

@@ -112,12 +112,12 @@ export const RBAC_ACTION_LABELS: Readonly<Record<string, string>> = {
 };
 
 /** Resolve a readable Vietnamese permission title with a safe fallback for unknown codes. */
-export function getPermissionTitle(code: string): string {
+export function getPermissionTitle(code: string, id?: string): string {
   const normalized = code.trim().toUpperCase();
   if (!normalized) {
     return 'Quyền chưa định danh';
   }
-  return UC_PERMISSION_TITLES[normalized] ?? `Quyền chưa định danh (${code.trim()})`;
+  return UC_PERMISSION_TITLES[normalized] ?? `Quyền chưa định danh${id ? ` #${id}` : ''}`;
 }
 
 /** Resolve a readable Vietnamese module name with a safe fallback. */
@@ -138,24 +138,19 @@ export function getActionLabel(action: string): string {
   return RBAC_ACTION_LABELS[normalized] ?? action.trim();
 }
 
-/** Format a permission concisely as "<Vietnamese Title> (UCxx)" for picklists and diffs. */
-export function formatPermissionLabel(code: string): string {
-  const trimmed = code.trim();
-  const normalized = trimmed.toUpperCase();
-  if (!trimmed) {
-    return 'Quyền chưa định danh';
-  }
-  const known = UC_PERMISSION_TITLES[normalized];
-  return known ? `${known} (${trimmed})` : `Quyền chưa định danh (${trimmed})`;
+/** Display task names; permission identifiers remain in API values and search. */
+export function formatPermissionLabel(code: string, id?: string): string {
+  return getPermissionTitle(code, id);
 }
 
-/** Format a full option label with Vietnamese title, code, module, and action. */
+/** Format a full option label with Vietnamese task, group, and action names. */
 export function formatPermissionOption(permission: {
+  id?: string;
   code: string;
   module: string;
   action: string;
 }): string {
-  return `${formatPermissionLabel(permission.code)} · ${getModuleLabel(permission.module)} · ${getActionLabel(permission.action)}`;
+  return `${formatPermissionLabel(permission.code, permission.id)} · ${getModuleLabel(permission.module)} · ${getActionLabel(permission.action)}`;
 }
 
 /** Build the searchable text for filtering permissions by Vietnamese title, code, module, or action. */

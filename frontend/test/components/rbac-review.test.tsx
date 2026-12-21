@@ -11,7 +11,7 @@ function mount(path='/',permissions=['UC61'],sessionScope='FULL'){return render(
 beforeEach(()=>vi.mocked(readRbac).mockReset());
 it('UC61 denied and limited sessions never request the graph',async()=>{mount('/',[]);await screen.findByRole('alert');expect(readRbac).not.toHaveBeenCalled();expect(screen.queryByRole('table')).toBeNull();});
 it('UC61 loading/error can retry without invented roles or stale rows',async()=>{vi.mocked(readRbac).mockRejectedValueOnce(new Error('Mạng chưa sẵn sàng.')).mockResolvedValue(result);mount();expect(screen.getByRole('status')).toBeTruthy();await screen.findByRole('alert');expect(screen.queryByRole('table')).toBeNull();await userEvent.click(screen.getByRole('button',{name:'Tải lại phân quyền'}));await screen.findByRole('table');});
-it('UC61 exact role selection shows direct and inherited sources and filters locally without network writes',async()=>{vi.mocked(readRbac).mockResolvedValue(result);mount();await screen.findByRole('table');expect(screen.getByText('Không — kế thừa')).toBeTruthy();expect(screen.getByText('UC61')).toBeTruthy();await userEvent.type(screen.getByLabelText('Tìm quyền'),'logout');expect(screen.queryByText('UC61')).toBeNull();expect(screen.getByText('UC02')).toBeTruthy();await userEvent.selectOptions(screen.getByLabelText('Vai trò'),'9007199254740993');expect((screen.getByLabelText('Vai trò') as HTMLSelectElement).value).toBe('9007199254740993');expect(screen.getByText('Kỹ thuật — không gán trực tiếp')).toBeTruthy();expect(readRbac).toHaveBeenCalledTimes(1);expect(screen.queryByRole('button',{name:'Lưu quyền'})).toBeNull();});
+it('UC61 exact role selection shows direct and inherited sources and filters locally without network writes',async()=>{vi.mocked(readRbac).mockResolvedValue(result);mount();await screen.findByRole('table');expect(screen.getByText('Không — kế thừa')).toBeTruthy();expect(screen.getByRole('cell',{name:'Phân quyền'})).toBeTruthy();await userEvent.type(screen.getByLabelText('Tìm quyền'),'logout');expect(screen.queryByRole('cell',{name:'Phân quyền'})).toBeNull();expect(screen.getByRole('cell',{name:'Đăng xuất'})).toBeTruthy();await userEvent.selectOptions(screen.getByLabelText('Vai trò'),'9007199254740993');expect((screen.getByLabelText('Vai trò') as HTMLSelectElement).value).toBe('9007199254740993');expect(screen.getByText('Kỹ thuật — không gán trực tiếp')).toBeTruthy();expect(readRbac).toHaveBeenCalledTimes(1);expect(screen.queryByRole('button',{name:'Lưu quyền'})).toBeNull();});
 it('UC61 unknown or repeated parameters are rejected and clear recovers',async()=>{vi.mocked(readRbac).mockResolvedValue(result);mount('/?authorized=true');await screen.findByRole('alert');expect(readRbac).not.toHaveBeenCalled();await userEvent.click(screen.getByRole('button',{name:'Xóa bộ lọc'}));await screen.findByRole('table');});
 it('UC61 empty roles, missing selected role and no matching permissions are explicit',async()=>{vi.mocked(readRbac).mockResolvedValue({...result,roles:[]});mount();await screen.findByText('Chưa có vai trò để tra cứu.');expect(screen.queryByRole('table')).toBeNull();});
 it('UC61 unknown selected role is never replaced with a different role',async()=>{vi.mocked(readRbac).mockResolvedValue(result);mount('/?role=9223372036854775807');await screen.findByRole('alert');expect(screen.queryByRole('table')).toBeNull();await userEvent.selectOptions(screen.getByLabelText('Vai trò'),'10000000000000001');await screen.findByRole('table');await userEvent.type(screen.getByLabelText('Tìm quyền'),'no-matching-permission');expect(screen.getByText('Không có quyền phù hợp.')).toBeTruthy();});
@@ -22,7 +22,7 @@ it('UC61 maps all 64 UC codes, supports Vietnamese search and safely falls back 
     const code = `UC${String(index).padStart(2, '0')}`;
     expect(UC_PERMISSION_TITLES[code]?.length).toBeGreaterThan(0);
   }
-  expect(getPermissionTitle('UC99_UNKNOWN')).toBe('Quyền chưa định danh (UC99_UNKNOWN)');
+  expect(getPermissionTitle('UC99_UNKNOWN')).toBe('Quyền chưa định danh');
 
   const withUnknown: RbacReview = {
     ...result,
@@ -46,13 +46,13 @@ it('UC61 maps all 64 UC codes, supports Vietnamese search and safely falls back 
   mount();
   await screen.findByRole('table');
   expect(screen.getByText('Xác thực & tài khoản')).toBeTruthy();
-  expect(screen.getByText('Quyền chưa định danh (UC99_UNKNOWN)')).toBeTruthy();
-  expect(screen.getByText(/CUSTOM_ACT \(legacy-ext \/ CUSTOM_ACT\)/)).toBeTruthy();
+  expect(screen.getByRole('cell',{name:'Quyền chưa định danh #99'})).toBeTruthy();
+  expect(screen.getByText('CUSTOM_ACT')).toBeTruthy();
 
   const search = screen.getByLabelText('Tìm quyền');
   await userEvent.type(search, 'Đăng xuất');
-  expect(screen.getByText('UC02')).toBeTruthy();
-  expect(screen.queryByText('UC61')).toBeNull();
-  expect(screen.queryByText('UC99_UNKNOWN')).toBeNull();
+  expect(screen.getByRole('cell',{name:'Đăng xuất'})).toBeTruthy();
+  expect(screen.queryByRole('cell',{name:'Phân quyền'})).toBeNull();
+  expect(screen.queryByRole('cell',{name:'Quyền chưa định danh #99'})).toBeNull();
   expect(readRbac).toHaveBeenCalledTimes(1);
 });

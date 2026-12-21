@@ -22,7 +22,7 @@ export default function PromotionQuotePage() {
   useEffect(() => {
     if (!canQuote) {
       setLoadingProducts(false);
-      setError('Tài khoản không có quyền kiểm tra báo giá khuyến mãi (UC23).');
+      setError('Tài khoản không có quyền kiểm tra báo giá khuyến mãi.');
       return;
     }
     let active = true;
@@ -66,7 +66,7 @@ export default function PromotionQuotePage() {
 
   return (
     <main className="management-main promotions-page">
-      <h1>Kiểm tra mã khuyến mãi (UC23)</h1>
+      <h1>Kiểm tra mã khuyến mãi</h1>
       <p>
         Tính báo giá giảm theo sản phẩm, kênh bán và lượt còn lại. Xem trước chỉ đọc, không trừ lượt sử dụng cho tới khi chốt đơn.
       </p>

@@ -24,5 +24,5 @@ export default function ProductDraftProposalForm({draft,onSaved}:{draft:ProductD
  {!newPolicy&&chosen&&<p>Xe/sản phẩm: {chosen.vehicleMonths} tháng · Pin: {chosen.batteryMonths??'không quy định'} · Động cơ: {chosen.motorMonths??'không quy định'} · Điều khoản: {typeof chosen.terms==='string'?chosen.terms:JSON.stringify(chosen.terms)}</p>}
  <label htmlFor="proposal-reason">Lý do đề xuất</label><input id="proposal-reason" required minLength={5} maxLength={1000} disabled={busy} value={reason} onChange={e=>setReason(e.target.value)}/>
  <label htmlFor="proposal-images">Tôi đã kiểm tra các ảnh tham chiếu đúng SKU này</label><input id="proposal-images" type="checkbox" required disabled={busy} checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>
- <button className="primary-button" disabled={busy}>{busy?'Đang trình…':'Trình Chủ cửa hàng qua UC55'}</button></form>}</>;
+ <button className="primary-button" disabled={busy}>{busy?'Đang trình…':'Trình Chủ cửa hàng'}</button></form>}</>;
 }

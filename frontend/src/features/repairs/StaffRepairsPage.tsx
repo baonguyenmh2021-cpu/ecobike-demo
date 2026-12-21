@@ -131,7 +131,7 @@ export default function StaffRepairsPage() {
     <main className="management-main">
       <div className="management-title-row">
         <div>
-          <p className="eyebrow">Kỹ thuật · UC35 / UC36 / UC37</p>
+          <p className="eyebrow">Kỹ thuật</p>
           <h1>Quản lý phiếu sửa chữa &amp; phụ tùng</h1>
         </div>
         <Link className="warranty-secondary-button" to="/management/warranties">
@@ -167,11 +167,11 @@ export default function StaffRepairsPage() {
 
       {data?.capabilities.canManageRepair && (
         <section className="warranty-card" style={{ marginBottom: 18 }}>
-          <p className="eyebrow">UC35 · Lập phiếu sửa chữa mới</p>
+          <p className="eyebrow">Lập phiếu sửa chữa mới</p>
           <h2>Tạo phiếu sửa bảo hành hoặc sửa dịch vụ có phí</h2>
           <form className="management-form" onSubmit={handleCreate}>
             <label>
-              Liên kết yêu cầu bảo hành đã đánh giá UC34 (tùy chọn)
+              Liên kết yêu cầu bảo hành đã đánh giá (tùy chọn)
               <select
                 value={warrantyRequestId}
                 onChange={(e) => {
@@ -193,7 +193,7 @@ export default function StaffRepairsPage() {
                 {options?.assessedClaims.map((claim) => (
                   <option key={claim.id} value={claim.id}>
                     {claim.code} · {claim.frameNumber} · {claim.eligibilityStatus ?? 'CHƯA ĐG'}
-                    {claim.exceptionStatus === 'APPROVED' ? ' (UC57 Đã duyệt ngoại lệ)' : ''}
+                    {claim.exceptionStatus === 'APPROVED' ? ' (Đã duyệt ngoại lệ)' : ''}
                   </option>
                 ))}
               </select>
@@ -214,7 +214,7 @@ export default function StaffRepairsPage() {
                 checked={isWarranty}
                 onChange={(e) => setIsWarranty(e.target.checked)}
               />
-              <span>Sửa chữa diện bảo hành miễn phí (bắt buộc gắn phiếu UC34 ELIGIBLE hoặc UC57 APPROVED)</span>
+              <span>Sửa chữa bảo hành miễn phí (cần kết luận đủ điều kiện hoặc ngoại lệ đã được duyệt)</span>
             </label>
             {!isWarranty && (
               <label>
@@ -249,7 +249,7 @@ export default function StaffRepairsPage() {
               />
             </label>
             <button className="primary-button" type="submit" disabled={creating}>
-              {creating ? 'Đang lập phiếu…' : 'Lập phiếu sửa chữa (UC35)'}
+              {creating ? 'Đang lập phiếu…' : 'Lập phiếu sửa chữa'}
             </button>
           </form>
         </section>

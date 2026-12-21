@@ -121,8 +121,8 @@ test('UC15 -> UC25 -> UC51 -> UC25 QC return flow works end-to-end across 5 view
     await login(page, 'user');
     await page.goto(`/track-order?code=${encodeURIComponent(order.orderCode)}`);
     await page.getByRole('button', { name: 'Tra cứu', exact: true }).click();
-    await expect(page.getByRole('link', { name: 'Yêu cầu đổi trả đơn này (UC15)' })).toBeVisible();
-    await page.getByRole('link', { name: 'Yêu cầu đổi trả đơn này (UC15)' }).click();
+    await expect(page.getByRole('link', { name: 'Yêu cầu đổi trả đơn này' })).toBeVisible();
+    await page.getByRole('link', { name: 'Yêu cầu đổi trả đơn này' }).click();
     await expect(page.getByRole('heading', { name: 'Yêu cầu đổi trả sản phẩm' })).toBeVisible();
     await expect(page.getByText(/Trong hạn chính sách/)).toBeVisible();
 
@@ -145,11 +145,11 @@ test('UC15 -> UC25 -> UC51 -> UC25 QC return flow works end-to-end across 5 view
     // 3. Manager opens detail, checks 5 widths, and approves UC51
     await login(page, 'manager');
     await page.goto(`/management/returns/${returnId}`);
-    await expect(page.getByRole('heading', { name: 'Phê duyệt đổi trả thông thường (UC51)' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Phê duyệt đổi trả thông thường' })).toBeVisible();
     await captureWidths(page, 'uc25-staff-return');
 
     await page.getByLabel('Lý do quyết định').fill('Đúng chính sách, đầy đủ chứng từ và số khung');
-    await page.getByRole('button', { name: 'Xác nhận quyết định UC51', exact: true }).click();
+    await page.getByRole('button', { name: 'Xác nhận quyết định', exact: true }).click();
     await expect(page.getByText(/Đã ghi nhận quyết định Manager: APPROVED/)).toBeVisible();
 
     // 4. Sales/Warehouse opens StaffReturnsPage -> detail, finishes UC25 QC (RESTOCKABLE) and verifies settlement links
@@ -157,11 +157,11 @@ test('UC15 -> UC25 -> UC51 -> UC25 QC return flow works end-to-end across 5 view
     await page.goto('/management/returns');
     await expect(page.getByRole('link', { name: `Xử lý phiếu #${returnId}` })).toBeVisible();
     await page.getByRole('link', { name: `Xử lý phiếu #${returnId}` }).click();
-    await expect(page.getByRole('heading', { name: 'Kiểm tra QC hàng đổi trả (UC25)' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Kiểm tra QC hàng đổi trả' })).toBeVisible();
     await page.getByLabel('Ghi chú kết quả kiểm tra QC').fill('Đã kiểm tra lại xe nguyên vẹn đạt chuẩn');
     await page.getByRole('button', { name: 'Hoàn tất kiểm tra QC', exact: true }).click();
     await expect(page.getByText(/Đã hoàn tất kiểm tra QC đổi trả: COMPLETED/)).toBeVisible();
-    await expect(page.getByRole('link', { name: /Lập chứng từ điều chỉnh UC22/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Lập chứng từ điều chỉnh/ })).toBeVisible();
 
     expect(errors).toEqual([]);
   } finally {

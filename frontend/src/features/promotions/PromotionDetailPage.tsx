@@ -181,7 +181,7 @@ export default function PromotionDetailPage() {
                 <dt>Phạm vi & Công khai</dt>
                 <dd>
                   {scopeLabels[promotion.scopeType] ?? promotion.scopeType} ·{' '}
-                  {promotion.isPublic ? 'Hiển thị công khai UC04' : 'Chỉ dùng nội bộ'}
+                  {promotion.isPublic ? 'Hiển thị công khai' : 'Chỉ dùng nội bộ'}
                 </dd>
               </div>
             </dl>
@@ -219,7 +219,7 @@ export default function PromotionDetailPage() {
                 onSaved={(saved) => {
                   setPromotion(saved);
                   setEditing(false);
-                  setNotice('Đã lưu thay đổi khuyến mãi. Các đơn hàng đã chốt giữ nguyên snapshot.');
+                  setNotice('Đã lưu thay đổi khuyến mãi. Số liệu các đơn đã chốt được giữ nguyên.');
                 }}
               />
             )}

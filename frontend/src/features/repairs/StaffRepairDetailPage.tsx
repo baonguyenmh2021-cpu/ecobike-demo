@@ -311,7 +311,7 @@ export default function StaffRepairDetailPage() {
     <main className="management-main">
       <div className="management-title-row">
         <div>
-          <p className="eyebrow">Kỹ thuật · UC35 / UC36 / UC37</p>
+          <p className="eyebrow">Kỹ thuật</p>
           <h1>{detail ? `Phiếu sửa chữa ${detail.code}` : 'Chi tiết phiếu sửa chữa'}</h1>
         </div>
         <Link className="warranty-secondary-button" to="/management/repairs">
@@ -377,7 +377,7 @@ export default function StaffRepairDetailPage() {
               )}
             </div>
 
-            <h3>Phụ tùng đã xuất / hoàn (UC36)</h3>
+            <h3>Phụ tùng đã xuất / hoàn</h3>
             {detail.partSummary.length === 0 ? (
               <p className="warranty-note">Chưa có phụ tùng nào được xuất cho phiếu này.</p>
             ) : (
@@ -410,7 +410,7 @@ export default function StaffRepairDetailPage() {
               </div>
             )}
 
-            <h3 style={{ marginTop: 18 }}>Tiến độ sửa chữa (UC37 · Bất biến)</h3>
+            <h3 style={{ marginTop: 18 }}>Lịch sử sửa chữa</h3>
             {detail.progress.length === 0 ? (
               <p className="warranty-note">Chưa có bản ghi tiến độ nào.</p>
             ) : (
@@ -440,7 +440,7 @@ export default function StaffRepairDetailPage() {
               detail.capabilities.canManageRepair &&
               !['READY', 'DELIVERED'].includes(detail.status) && (
                 <form className="management-form" onSubmit={handleQuote}>
-                  <h3>1. Cập nhật chẩn đoán &amp; báo giá (UC35)</h3>
+                  <h3>1. Cập nhật chẩn đoán &amp; báo giá</h3>
                   <label>
                     Số tiền báo giá (VND)
                     <input
@@ -468,7 +468,7 @@ export default function StaffRepairDetailPage() {
               detail.capabilities.canManageRepair &&
               detail.status === 'WAITING_APPROVAL' && (
                 <form className="management-form" onSubmit={handleConsent}>
-                  <h3>2. Lưu xác nhận đồng ý báo giá v{detail.quoteVersion} (UC35)</h3>
+                  <h3>2. Lưu xác nhận đồng ý báo giá v{detail.quoteVersion} </h3>
                   <label>
                     Mã / bằng chứng khách hàng đồng ý
                     <input
@@ -496,7 +496,7 @@ export default function StaffRepairDetailPage() {
 
             {detail.capabilities.canManageRepair && nextStatus && (
               <form className="management-form" onSubmit={handleAdvanceStatus}>
-                <h3>Chuyển bước trạng thái tiếp theo (UC35)</h3>
+                <h3>Chuyển bước trạng thái tiếp theo</h3>
                 <p className="warranty-note">
                   Chuyển sang: <strong>{repairStatusLabels[nextStatus] ?? nextStatus} ({nextStatus})</strong>
                 </p>
@@ -517,7 +517,7 @@ export default function StaffRepairDetailPage() {
 
             {detail.capabilities.canManageParts && detail.status === 'IN_PROGRESS' && (
               <form className="management-form" onSubmit={handleIssuePart}>
-                <h3>Xuất phụ tùng sửa chữa (UC36)</h3>
+                <h3>Xuất phụ tùng sửa chữa</h3>
                 <label>
                   Chọn phụ tùng (ACCESSORY)
                   <select
@@ -563,7 +563,7 @@ export default function StaffRepairDetailPage() {
               ['IN_PROGRESS', 'QC_DONE'].includes(detail.status) &&
               hasReturnableParts && (
                 <form className="management-form" onSubmit={handleReturnPart}>
-                  <h3>Hoàn phụ tùng dư về kho (UC36)</h3>
+                  <h3>Hoàn phụ tùng dư về kho</h3>
                   <label>
                     Phụ tùng hoàn về kho
                     <select
@@ -606,7 +606,7 @@ export default function StaffRepairDetailPage() {
 
             {detail.capabilities.canUpdateProgress && detail.status !== 'DELIVERED' && (
               <form className="management-form" onSubmit={handleRecordProgress}>
-                <h3>Ghi nhật ký tiến độ sửa chữa (UC37)</h3>
+                <h3>Ghi nhật ký tiến độ sửa chữa</h3>
                 <label>
                   Trạng thái mốc tiến độ
                   <select
@@ -659,7 +659,7 @@ export default function StaffRepairDetailPage() {
                   />
                 </label>
                 <button className="primary-button" type="submit" disabled={busy}>
-                  {busy ? 'Đang lưu tiến độ…' : 'Cập nhật tiến độ sửa chữa (UC37)'}
+                  {busy ? 'Đang lưu tiến độ…' : 'Cập nhật tiến độ sửa chữa'}
                 </button>
               </form>
             )}

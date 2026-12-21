@@ -187,7 +187,7 @@ export default function RbacReviewPage() {
                       value={searchText}
                       onChange={(e) => setSearchText(e.target.value)}
                       onBlur={() => filter('q', searchText)}
-                      placeholder="Tên tiếng Việt, mã UC, module hoặc hành động"
+                      placeholder="Tìm theo tên chức năng hoặc nhóm"
                     />
                   </label>
                 </div>
@@ -239,7 +239,7 @@ export default function RbacReviewPage() {
                         <thead>
                           <tr>
                             <th>Quyền</th>
-                            <th>Module / Hành động</th>
+                            <th>Nhóm / Thao tác</th>
                             <th>Cấp trực tiếp</th>
                             <th>Nguồn cấp quyền</th>
                           </tr>
@@ -249,17 +249,15 @@ export default function RbacReviewPage() {
                             <tr key={permission.id}>
                               <td data-label="Quyền">
                                 <span className="rbac-permission-name">
-                                  {getPermissionTitle(permission.code)}
+                                  {getPermissionTitle(permission.code, permission.id)}
                                 </span>
-                                <span className="rbac-code">{permission.code}</span>
                               </td>
-                              <td data-label="Module / Hành động">
+                              <td data-label="Nhóm / Thao tác">
                                 <span className="rbac-module-name">
                                   {getModuleLabel(permission.module)}
                                 </span>
                                 <span className="rbac-code">
-                                  {getActionLabel(permission.action)} ({permission.module} /{' '}
-                                  {permission.action})
+                                  {getActionLabel(permission.action)}
                                 </span>
                               </td>
                               <td data-label="Cấp trực tiếp">

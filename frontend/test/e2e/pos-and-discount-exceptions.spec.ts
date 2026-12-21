@@ -124,7 +124,7 @@ test('UC21 -> UC56 -> UC21 POS draft persists across logout, Owner approves exce
     expect(draftId).toBeTruthy();
 
     await page.getByLabel('Lý do trình Owner duyệt giảm giá').fill('Khach hang mua xe va phu kien tai quay');
-    await page.getByRole('button', { name: 'Trình Owner duyệt ngoại lệ (UC56)', exact: true }).click();
+    await page.getByRole('button', { name: 'Trình Chủ cửa hàng duyệt ngoại lệ', exact: true }).click();
     await expect(page.getByText(/Đã gửi yêu cầu duyệt giảm giá #/)).toBeVisible();
     const statusText = await page.getByText(/Đã gửi yêu cầu duyệt giảm giá #/).innerText();
     const excId = statusText.match(/#(\d+)/)?.[1];

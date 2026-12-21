@@ -151,7 +151,7 @@ export default function CustomerReturnPage() {
         <Link className="back-link" to="/track-order">
           ← Tra cứu đơn hàng
         </Link>
-        <p className="eyebrow">Hậu mãi / Đổi trả (UC15)</p>
+        <p className="eyebrow">Hậu mãi / Đổi trả</p>
         <h1>Yêu cầu đổi trả sản phẩm</h1>
         <p>
           Chỉ áp dụng cho đơn đã bàn giao/hoàn tất. Yêu cầu mới chưa làm thay đổi tồn kho hoặc phát sinh hoàn tiền ngay.
@@ -200,7 +200,7 @@ export default function CustomerReturnPage() {
               <span className={`returns-badge ${eligibility.withinReturnWindow ? 'ok' : 'warn'}`}>
                 {eligibility.withinReturnWindow
                   ? `Trong hạn chính sách (${eligibility.returnWindowDays} ngày)`
-                  : `Ngoài hạn ${eligibility.returnWindowDays} ngày (cần xét ngoại lệ UC57)`}
+                  : `Ngoài hạn ${eligibility.returnWindowDays} ngày (cần xét ngoại lệ)`}
               </span>
             </div>
 

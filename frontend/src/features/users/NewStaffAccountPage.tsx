@@ -23,7 +23,7 @@ export default function NewStaffAccountPage({privileged=false}:{privileged?:bool
  }
  const ready=privileged||options?.credentialPolicy.ready&&options.credentialPolicy.encryptionReady,roles=options?.roles.filter(r=>privileged?r.privilegedEligible:r.eligible)??[];
  return <main className="management-main employee-page"><h1>{privileged?'Đề xuất tài khoản Owner/Admin':'Tạo tài khoản nhân sự'}</h1><p>Tài khoản nhân viên nghiệp vụ bắt buộc đổi mật khẩu tạm trước khi làm việc.</p>
- {!allowed?<p role="alert">Bạn cần phiên đầy đủ và quyền UC60 để tạo tài khoản.</p>:<>
+ {!allowed?<p role="alert">Bạn chưa có quyền tạo tài khoản nhân viên.</p>:<>
  {loading&&<p role="status">Đang tải vai trò và chính sách mật khẩu…</p>}{error&&<p role="alert" className="form-error">{error}</p>}
  {!receipt&&<div className="employee-actions"><button className="primary-button" type="button" disabled={busy||loading} onClick={()=>setRefresh(v=>v+1)}>Tải lại vai trò</button></div>}
  {options&&!receipt&&<><p>Owner/Admin phải được Owner duyệt độc lập. Chưa tạo tài khoản hoặc cấp mật khẩu khi chỉ trình đề xuất. <Link to="/management/staff-account-requests">Xem đề xuất đặc quyền</Link></p>

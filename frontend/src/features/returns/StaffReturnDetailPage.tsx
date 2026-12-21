@@ -142,12 +142,12 @@ export default function StaffReturnDetailPage() {
         session.csrfToken,
         escalateKey.current,
       );
-      setNotice(`Đã trình yêu cầu ngoại lệ #${res.approvalId} tới Owner (UC57).`);
+      setNotice(`Đã trình yêu cầu ngoại lệ #${res.approvalId} tới Chủ cửa hàng.`);
       setExceptionReason('');
       escalateKey.current = null;
       await loadDetail();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể trình ngoại lệ UC57.');
+      setError(cause instanceof Error ? cause.message : 'Không thể trình ngoại lệ.');
     } finally {
       setBusy(false);
     }
@@ -299,11 +299,11 @@ export default function StaffReturnDetailPage() {
 
       <div className="returns-grid">
         {canManagerDecide && (
-          <section className="returns-card" aria-label="Duyệt đổi trả thông thường UC51">
-            <h2>Phê duyệt đổi trả thông thường (UC51)</h2>
+          <section className="returns-card" aria-label="Duyệt đổi trả thông thường ">
+            <h2>Phê duyệt đổi trả thông thường</h2>
             {!detail.order.withinReturnWindow && (
               <p className="returns-badge warn">
-                Quá hạn {detail.order.returnWindowDays} ngày: Manager chỉ có thể từ chối hoặc trình Owner duyệt ngoại lệ UC57.
+                Quá hạn {detail.order.returnWindowDays} ngày: Quản lý chỉ có thể từ chối hoặc trình Chủ cửa hàng duyệt ngoại lệ.
               </p>
             )}
             <form className="management-form" onSubmit={(e) => void handleDecision(e)}>
@@ -358,15 +358,15 @@ export default function StaffReturnDetailPage() {
                 className={decision === 'REJECTED' ? 'returns-danger-button' : 'primary-button'}
                 disabled={busy}
               >
-                {busy ? 'Đang lưu…' : 'Xác nhận quyết định UC51'}
+                {busy ? 'Đang lưu…' : 'Xác nhận quyết định'}
               </button>
             </form>
           </section>
         )}
 
         {canReceive && (
-          <section className="returns-card" aria-label="Tiếp nhận hàng đổi trả UC25">
-            <h2>Tiếp nhận hàng trả vào cách ly (UC25)</h2>
+          <section className="returns-card" aria-label="Tiếp nhận hàng đổi trả ">
+            <h2>Tiếp nhận hàng trả vào cách ly</h2>
             <p>
               Hàng nhận lại được chuyển vào kho cách ly (chưa tăng tồn khả dụng) cho tới khi hoàn tất duyệt và QC.
             </p>
@@ -428,10 +428,10 @@ export default function StaffReturnDetailPage() {
         )}
 
         {canQc && (
-          <section className="returns-card" aria-label="Kiểm tra chất lượng hàng đổi trả UC25">
-            <h2>Kiểm tra QC hàng đổi trả (UC25)</h2>
+          <section className="returns-card" aria-label="Kiểm tra chất lượng hàng đổi trả ">
+            <h2>Kiểm tra QC hàng đổi trả</h2>
             <p>
-              Hoàn tất QC sẽ tính chính xác doanh thu giảm, hoàn thuế VAT và cập nhật tồn kho (hoặc giữ cách ly nếu hư hỏng có duyệt ngoại lệ UC57).
+              Hoàn tất QC sẽ tính chính xác doanh thu giảm, hoàn thuế VAT và cập nhật tồn kho (hoặc giữ cách ly nếu hư hỏng có duyệt ngoại lệ).
             </p>
             <form className="management-form" onSubmit={(e) => void handleQc(e)}>
               <label htmlFor="uc25-qc-disposition">Kết luận phân loại QC</label>
@@ -447,7 +447,7 @@ export default function StaffReturnDetailPage() {
               >
                 <option value="RESTOCKABLE">Đạt chuẩn — Nhập lại tồn bán được (AVAILABLE)</option>
                 <option value="UNSELLABLE">
-                  Hư hỏng — Giữ cách ly không bán lại (cần ngoại lệ UC57)
+                  Hư hỏng — Giữ cách ly không bán lại (cần ngoại lệ)
                 </option>
                 <option value="REJECT_RETURN">
                   Không đạt — Từ chối trả hàng, hoàn trả lại hàng cho khách
@@ -475,8 +475,8 @@ export default function StaffReturnDetailPage() {
         )}
 
         {canEscalate && (
-          <section className="returns-card" aria-label="Trình Owner duyệt ngoại lệ UC57">
-            <h2>Trình duyệt ngoại lệ Owner (UC57)</h2>
+          <section className="returns-card" aria-label="Trình Chủ cửa hàng duyệt ngoại lệ ">
+            <h2>Trình duyệt ngoại lệ Chủ cửa hàng</h2>
             <p>
               Dùng khi đơn quá hạn chính sách hoặc hàng đổi trả có hư hỏng cần Owner quyết định ngoại lệ và chịu chi phí.
             </p>
@@ -513,7 +513,7 @@ export default function StaffReturnDetailPage() {
               />
 
               <button type="submit" className="returns-secondary-button" disabled={busy}>
-                {busy ? 'Đang gửi…' : 'Trình Owner duyệt ngoại lệ UC57'}
+                {busy ? 'Đang gửi…' : 'Trình Chủ cửa hàng duyệt ngoại lệ'}
               </button>
             </form>
           </section>
@@ -522,7 +522,7 @@ export default function StaffReturnDetailPage() {
 
       {detail.status === 'COMPLETED' && detail.qcStatus === 'PASSED' && (
         <section className="management-section returns-card">
-          <h2>Đối chiếu tài chính, hoàn tiền (UC42) & điều chỉnh chứng từ (UC22)</h2>
+          <h2>Đối chiếu tài chính, hoàn tiền & điều chỉnh chứng từ</h2>
           <p>
             Tồn kho và hoàn tiền là hai nghiệp vụ độc lập. Thực hiện lập phiếu hoàn tiền và chứng từ điều chỉnh từ đơn hoàn tất bên dưới:
           </p>
@@ -532,7 +532,7 @@ export default function StaffReturnDetailPage() {
                 className="primary-button"
                 to={`/management/refunds/new?paymentId=${encodeURIComponent(firstPayment.id)}&returnRequestId=${encodeURIComponent(detail.id)}&amount=${encodeURIComponent(String(Math.round(totalReturnGross)))}`}
               >
-                Tạo yêu cầu hoàn tiền UC42 ({money(totalReturnGross)})
+                Tạo yêu cầu hoàn tiền ({money(totalReturnGross)})
               </Link>
             )}
             {hasOriginalInvoice && !hasAdjustmentInvoice && detail.capabilities?.canAdjustInvoice && (
@@ -540,7 +540,7 @@ export default function StaffReturnDetailPage() {
                 className="returns-secondary-button"
                 to={`/management/invoices/new?orderId=${encodeURIComponent(detail.order.id)}&invoiceType=ADJUSTMENT&returnRequestId=${encodeURIComponent(detail.id)}`}
               >
-                Lập chứng từ điều chỉnh UC22
+                Lập chứng từ điều chỉnh
               </Link>
             )}
           </div>
@@ -557,7 +557,7 @@ export default function StaffReturnDetailPage() {
           )}
           {detail.refunds.length > 0 && (
             <p>
-              <strong>Khoản hoàn tiền (UC42):</strong>{' '}
+              <strong>Khoản hoàn tiền:</strong>{' '}
               {detail.refunds.map((rf) => (
                 <Link key={rf.id} to={`/management/refunds/${rf.id}`} style={{ marginRight: 12 }}>
                   #{rf.id} ({rf.status}: {money(Number(rf.amount))})

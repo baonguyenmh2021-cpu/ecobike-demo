@@ -143,7 +143,7 @@ export default function CustomerWarrantyRequestPage() {
       <main className="store-main tracking-main">
         <div className="management-title-row">
           <div>
-            <p className="eyebrow">Hậu mãi EcoBike · UC17</p>
+            <p className="eyebrow">Hậu mãi EcoBike</p>
             <h1>Gửi yêu cầu bảo hành</h1>
             <p className="warranty-note">
               Mô tả triệu chứng hư hỏng của xe theo đúng số khung đã mua để kỹ thuật viên tiếp nhận và kiểm tra.

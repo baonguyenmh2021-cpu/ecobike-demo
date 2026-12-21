@@ -166,7 +166,7 @@ export default function PromotionsPage({ create = false }: { create?: boolean })
                   <tr key={r.id}>
                     <td data-label="Mã">
                       <strong>{r.code}</strong>
-                      <small>{r.isPublic ? 'Công khai UC04' : 'Nội bộ'}</small>
+                      <small>{r.isPublic ? 'Công khai' : 'Nội bộ'}</small>
                     </td>
                     <td data-label="Mức giảm">
                       {r.discountType === 'PERCENTAGE'

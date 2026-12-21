@@ -17,7 +17,7 @@ export default function ProfitExport({
       endpointPath="/api/reports/profit/export"
       filePrefix="ecobike-profit"
       requiredPermissions={['UC59', 'UC45']}
-      description="Xuất báo cáo lợi nhuận toàn bộ dòng theo kỳ/kênh đã áp dụng (UC59 + UC45). File đọc snapshot mới tại lúc tải; chi phí vận hành và lợi nhuận hoạt động ghi rõ trạng thái chưa khả dụng."
+      description="Xuất báo cáo lợi nhuận toàn bộ dòng theo kỳ/kênh đã áp dụng. Dữ liệu được cập nhật khi tải file; chi phí và lợi nhuận vận hành chưa xác định sẽ được ghi rõ."
     />
   );
 }

@@ -109,7 +109,7 @@ export default function DiscountExceptionsPage() {
 
   return (
     <main className="management-main pos-page">
-      <h1>Duyệt giảm giá vượt mức (UC56)</h1>
+      <h1>Duyệt giảm giá vượt mức</h1>
       <p>
         Owner xem xét và quyết định ngoại lệ giảm giá trước khi thu tiền tại quầy. Không tự duyệt và chỉ áp dụng một lần theo phiên bản báo giá đã duyệt.
       </p>
@@ -138,7 +138,7 @@ export default function DiscountExceptionsPage() {
         <section className="management-section">
           <h2>Ngưỡng giảm giá nhân viên tại quầy</h2>
           <p className="pos-note">
-            Mức giảm vượt quá hạn mức số tiền hoặc phần trăm cấu hình ở đây phải trình Owner duyệt (UC56).
+            Mức giảm vượt quá hạn mức số tiền hoặc phần trăm cấu hình ở đây phải trình Chủ cửa hàng duyệt.
           </p>
           {policyError && (
             <p role="alert" className="form-error">

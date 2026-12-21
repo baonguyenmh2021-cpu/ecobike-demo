@@ -297,15 +297,15 @@ it('supports UC33 receive, UC34 assess, and escalates to Owner UC57 exception wi
   await user.type(screen.getByPlaceholderText(/Lỗi cell pin/i), 'Ngoài phạm vi bảo hành tiêu chuẩn');
   await user.click(screen.getByRole('button', { name: /Lưu kết luận kiểm tra/i }));
 
-  expect(await screen.findByText(/Đã lưu đánh giá kỹ thuật UC34/i)).toBeTruthy();
+  expect(await screen.findByText(/Đã lưu đánh giá kỹ thuật/i)).toBeTruthy();
 
   await user.type(
     screen.getByPlaceholderText(/hết hạn bảo hành pin/i),
     'Đề xuất hỗ trợ ngoại lệ cho khách thân thiết',
   );
-  await user.click(screen.getByRole('button', { name: /Trình Owner duyệt ngoại lệ/i }));
+  await user.click(screen.getByRole('button', { name: /Trình Chủ cửa hàng duyệt ngoại lệ/i }));
 
-  expect(await screen.findByText(/Đã trình ngoại lệ #501 lên Owner/i)).toBeTruthy();
+  expect(await screen.findByText(/Đã trình ngoại lệ #501 lên Chủ cửa hàng/i)).toBeTruthy();
 });
 
 it('allows Owner UC57 decision while preserving UC34 technical findings verbatim', async () => {
@@ -421,7 +421,7 @@ it('allows Owner UC57 decision while preserving UC34 technical findings verbatim
   await screen.findByText(/Ngoài phạm vi bảo hành tiêu chuẩn/i);
   await user.selectOptions(screen.getByLabelText(/Trách nhiệm chi phí/i), 'CUSTOMER_SHARED');
   await user.type(screen.getByPlaceholderText(/căn cứ thương mại/i), 'Đồng ý hỗ trợ đồng chi trả');
-  await user.click(screen.getByRole('button', { name: /Xác nhận quyết định UC57/i }));
+  await user.click(screen.getByRole('button', { name: /Xác nhận quyết định/i }));
 
   expect(await screen.findByText(/Đã lưu quyết định ngoại lệ #501 \(APPROVED\)/i)).toBeTruthy();
   expect(screen.getByText(/Không đủ điều kiện|Ngoài điều kiện bảo hành/i)).toBeTruthy();

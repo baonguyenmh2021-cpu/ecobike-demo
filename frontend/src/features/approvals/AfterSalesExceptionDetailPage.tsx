@@ -104,7 +104,7 @@ export default function AfterSalesExceptionDetailPage() {
       opRef.current = null;
       await load(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Không thể lưu quyết định ngoại lệ UC57.');
+      setError(cause instanceof Error ? cause.message : 'Không thể lưu quyết định ngoại lệ.');
     } finally {
       setBusy(false);
     }
@@ -114,7 +114,7 @@ export default function AfterSalesExceptionDetailPage() {
     <main className="management-main">
       <div className="management-title-row">
         <div>
-          <p className="eyebrow">Owner · UC57</p>
+          <p className="eyebrow">Chủ cửa hàng</p>
           <h1>{detail ? `Hồ sơ ngoại lệ #${detail.id}` : 'Chi tiết hồ sơ ngoại lệ'}</h1>
         </div>
         <Link className="warranty-secondary-button" to="/management/after-sales-exceptions">
@@ -182,7 +182,7 @@ export default function AfterSalesExceptionDetailPage() {
                   {detail.warrantyRequest.productName} ({detail.warrantyRequest.sku})
                 </p>
                 <p>
-                  <strong>Kết luận kỹ thuật UC34 (được bảo toàn):</strong>{' '}
+                  <strong>Kết luận kỹ thuật ban đầu:</strong>{' '}
                   {detail.warrantyRequest.eligibilityStatus
                     ? eligibilityLabels[detail.warrantyRequest.eligibilityStatus] ?? detail.warrantyRequest.eligibilityStatus
                     : '—'}
@@ -221,10 +221,10 @@ export default function AfterSalesExceptionDetailPage() {
           </article>
 
           <article className="warranty-card">
-            <p className="eyebrow">Quyết định của Owner (UC57)</p>
+            <p className="eyebrow">Quyết định của Chủ cửa hàng</p>
             <h2>Phê duyệt hoặc từ chối ngoại lệ</h2>
             {!canDecide ? (
-              <p className="warranty-note">Chỉ Owner có quyền UC57 mới được phép ra quyết định.</p>
+              <p className="warranty-note">Chỉ Chủ cửa hàng được cấp quyền mới có thể duyệt yêu cầu này.</p>
             ) : detail.status !== 'SUBMITTED' ? (
               <p className="warranty-note">
                 Hồ sơ đã có quyết định cuối ({detail.status}); dữ liệu phê duyệt là bất biến.
@@ -292,7 +292,7 @@ export default function AfterSalesExceptionDetailPage() {
                   />
                 </label>
                 <button className="primary-button" type="submit" disabled={busy}>
-                  {busy ? 'Đang lưu quyết định…' : 'Xác nhận quyết định UC57'}
+                  {busy ? 'Đang lưu quyết định…' : 'Xác nhận quyết định'}
                 </button>
               </form>
             )}

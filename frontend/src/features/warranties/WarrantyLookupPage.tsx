@@ -175,14 +175,14 @@ export default function WarrantyLookupPage() {
       <main className="store-main tracking-main">
         <div className="management-title-row">
           <div>
-            <p className="eyebrow">Hậu mãi EcoBike · UC18</p>
+            <p className="eyebrow">Hậu mãi EcoBike</p>
             <h1>Tra cứu bảo hành theo số khung</h1>
             <p className="warranty-note">
               Kiểm tra thời hạn bảo hành xe, pin, động cơ và điều khoản chính sách áp dụng tại thời điểm mua.
             </p>
           </div>
           <Link className="warranty-secondary-button" to="/warranty/request">
-            Gửi yêu cầu bảo hành (UC17)
+            Gửi yêu cầu bảo hành
           </Link>
         </div>
 
@@ -333,7 +333,7 @@ export default function WarrantyLookupPage() {
                 </>
               ) : (
                 <p className="warranty-note">
-                  Xe này chưa có sổ bảo hành kích hoạt (đơn cũ không có policy snapshot hoặc chưa giao hoàn tất).
+                  Xe này chưa được kích hoạt bảo hành. Vui lòng liên hệ cửa hàng để kiểm tra thông tin mua hàng.
                 </p>
               )}
 

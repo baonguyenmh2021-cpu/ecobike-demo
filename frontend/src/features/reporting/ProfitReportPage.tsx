@@ -131,9 +131,8 @@ export default function ProfitReportPage() {
     <main className="management-main">
       <h1>Báo cáo lợi nhuận</h1>
       <p>
-        Lợi nhuận gộp = doanh thu thuần hàng giao − giá vốn (COGS) snapshot. Xe dùng{' '}
-        <code>actual_cost</code>, phụ kiện dùng giá vốn bình quân đã lưu; trả hàng đảo tương
-        ứng theo snapshot, không đồng nhất với tiền thu/chi.
+        Lợi nhuận gộp là doanh thu thuần trừ giá vốn tại thời điểm bán.
+        Hàng trả được điều chỉnh theo giao dịch gốc; chỉ số này khác với tiền thu, chi.
       </p>
 
       <section className="management-section" aria-label="Bộ lọc lợi nhuận">
@@ -198,7 +197,7 @@ export default function ProfitReportPage() {
           />
 
           <p className="dashboard-note">
-            Snapshot: {timestampFormatter.format(new Date(data.at))} · {data.from} đến
+            Thời điểm tổng hợp: {timestampFormatter.format(new Date(data.at))} · {data.from} đến
             trước {data.to} ({data.channel})
           </p>
 
@@ -263,7 +262,7 @@ export default function ProfitReportPage() {
                 <dd>{formatMoney(data.totals.netRevenue)}</dd>
               </div>
               <div>
-                <dt>Giá vốn ròng (COGS snapshot)</dt>
+                <dt>Giá vốn ròng</dt>
                 <dd>{formatMoney(data.totals.netCogs)}</dd>
               </div>
               <div>

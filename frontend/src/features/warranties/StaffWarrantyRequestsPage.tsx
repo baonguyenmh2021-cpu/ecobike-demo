@@ -115,7 +115,7 @@ export default function StaffWarrantyRequestsPage() {
     <main className="management-main">
       <div className="management-title-row">
         <div>
-          <p className="eyebrow">Hậu mãi · UC33 / UC34</p>
+          <p className="eyebrow">Hậu mãi</p>
           <h1>Tiếp nhận &amp; đánh giá bảo hành</h1>
         </div>
       </div>
@@ -146,7 +146,7 @@ export default function StaffWarrantyRequestsPage() {
 
       {data?.capabilities.canReceive && (
         <section className="warranty-card" style={{ marginBottom: 18 }}>
-          <p className="eyebrow">UC33 · Khách mang xe đến trực tiếp</p>
+          <p className="eyebrow">Khách mang xe đến trực tiếp</p>
           <h2>Tạo yêu cầu bảo hành tại cửa hàng</h2>
           <form className="management-form" onSubmit={handleStaffCreate}>
             <label>
@@ -204,7 +204,7 @@ export default function StaffWarrantyRequestsPage() {
                     <th>Số khung &amp; sản phẩm</th>
                     <th>Chính sách</th>
                     <th>Trạng thái</th>
-                    <th>Kết luận UC34</th>
+                    <th>Kết luận</th>
                     <th>Tiếp nhận</th>
                     <th>Thao tác</th>
                   </tr>

@@ -124,7 +124,7 @@ export default function StaffWarrantyDetailPage() {
         assessOp.current.key,
       );
       setNotice(
-        `Đã lưu đánh giá kỹ thuật UC34 cho ${res.code}: ${eligibilityLabels[res.eligibilityStatus] ?? res.eligibilityStatus}.`,
+        `Đã lưu đánh giá kỹ thuật cho ${res.code}: ${eligibilityLabels[res.eligibilityStatus] ?? res.eligibilityStatus}.`,
       );
       assessOp.current = null;
       await load(true);
@@ -159,7 +159,7 @@ export default function StaffWarrantyDetailPage() {
         excOp.current.key,
       );
       setNotice(
-        `Đã trình ngoại lệ #${res.approvalId} lên Owner (UC57). Kết luận kỹ thuật ban đầu vẫn giữ nguyên.`,
+        `Đã trình ngoại lệ #${res.approvalId} lên Chủ cửa hàng. Kết luận kỹ thuật ban đầu vẫn giữ nguyên.`,
       );
       excOp.current = null;
       await load(true);
@@ -189,7 +189,7 @@ export default function StaffWarrantyDetailPage() {
     <main className="management-main">
       <div className="management-title-row">
         <div>
-          <p className="eyebrow">Hậu mãi · UC33 / UC34</p>
+          <p className="eyebrow">Hậu mãi</p>
           <h1>{detail ? `Yêu cầu bảo hành ${detail.code}` : 'Chi tiết yêu cầu bảo hành'}</h1>
         </div>
         <Link className="warranty-secondary-button" to="/management/warranties">
@@ -242,7 +242,7 @@ export default function StaffWarrantyDetailPage() {
             <div className="warranty-policy-box">
               <p><strong>Mô tả ban đầu:</strong> {detail.description}</p>
               {detail.eligibilityReason && (
-                <p><strong>Kết luận kỹ thuật (UC34):</strong> {detail.eligibilityReason}</p>
+                <p><strong>Kết luận kỹ thuật:</strong> {detail.eligibilityReason}</p>
               )}
               {detail.evidenceUrl && (
                 <p><strong>Minh chứng:</strong> {detail.evidenceUrl}</p>
@@ -270,7 +270,7 @@ export default function StaffWarrantyDetailPage() {
               </div>
             )}
 
-            <h3>Hồ sơ ngoại lệ UC57</h3>
+            <h3>Hồ sơ ngoại lệ</h3>
             {detail.approvals.length === 0 ? (
               <p className="warranty-note">Chưa có đề xuất ngoại lệ nào.</p>
             ) : (
@@ -285,7 +285,7 @@ export default function StaffWarrantyDetailPage() {
                     {detail.capabilities.canDecideException && (
                       <div style={{ marginTop: 6 }}>
                         <Link className="warranty-secondary-button" to={`/management/after-sales-exceptions/${app.id}`}>
-                          Mở màn hình Owner UC57
+                          Mở màn hình Chủ cửa hàng
                         </Link>
                       </div>
                     )}
@@ -315,7 +315,7 @@ export default function StaffWarrantyDetailPage() {
 
             {detail.status === 'SUBMITTED' && detail.capabilities.canReceive && (
               <form className="management-form" onSubmit={handleReceive}>
-                <h3>1. Tiếp nhận xe bảo hành (UC33)</h3>
+                <h3>1. Tiếp nhận xe bảo hành</h3>
                 <label className="warranty-checkbox">
                   <input
                     type="checkbox"
@@ -369,7 +369,7 @@ export default function StaffWarrantyDetailPage() {
 
             {detail.status === 'RECEIVED' && detail.capabilities.canAssess && (
               <form className="management-form" onSubmit={handleAssess}>
-                <h3>2. Kiểm tra điều kiện theo chính sách (UC34)</h3>
+                <h3>2. Kiểm tra điều kiện theo chính sách</h3>
                 <label>
                   Bộ phận hư hỏng cần đối chiếu chính sách
                   <select
@@ -455,9 +455,9 @@ export default function StaffWarrantyDetailPage() {
               (detail.capabilities.canAssess || detail.capabilities.canReceive) &&
               !hasOpenOrApprovedException && (
                 <form className="management-form" onSubmit={handleEscalate}>
-                  <h3>3. Trình duyệt ngoại lệ bảo hành (UC57)</h3>
+                  <h3>3. Trình duyệt ngoại lệ bảo hành</h3>
                   <p className="warranty-note">
-                    Khi cần Owner phê duyệt ngoại lệ chi phí/thời hạn, kết luận kỹ thuật (UC34) vẫn được giữ nguyên sau khi Owner quyết định.
+                    Khi cần Chủ cửa hàng phê duyệt ngoại lệ chi phí/thời hạn, kết luận kỹ thuật vẫn được giữ nguyên sau khi Chủ cửa hàng quyết định.
                   </p>
                   <label>
                     Lý do / căn cứ đề xuất ngoại lệ
@@ -503,20 +503,20 @@ export default function StaffWarrantyDetailPage() {
                     />
                   </label>
                   <button className="primary-button" type="submit" disabled={busy}>
-                    {busy ? 'Đang gửi…' : 'Trình Owner duyệt ngoại lệ (UC57)'}
+                    {busy ? 'Đang gửi…' : 'Trình Chủ cửa hàng duyệt ngoại lệ'}
                   </button>
                 </form>
               )}
 
             {detail.status === 'ASSESSED' && hasOpenOrApprovedException && (
               <p className="warranty-note">
-                Yêu cầu này đã được trình hoặc đã có quyết định ngoại lệ UC57 từ Owner. Bạn có thể chuyển sang lập phiếu sửa chữa bên dưới.
+                Yêu cầu này đã được trình hoặc đã có quyết định ngoại lệ từ Chủ cửa hàng. Bạn có thể chuyển sang lập phiếu sửa chữa bên dưới.
               </p>
             )}
 
             {detail.status === 'ASSESSED' && detail.capabilities.canRepair && (
               <div style={{ marginTop: 18 }}>
-                <h3>Lập phiếu sửa chữa (UC35)</h3>
+                <h3>Lập phiếu sửa chữa</h3>
                 {detail.repairTickets.length > 0 ? (
                   <ul className="warranty-timeline">
                     {detail.repairTickets.map((t) => (
@@ -531,7 +531,7 @@ export default function StaffWarrantyDetailPage() {
                     className="primary-button"
                     to={`/management/repairs?warrantyRequestId=${detail.id}&frame=${encodeURIComponent(detail.vehicle.frame_number)}`}
                   >
-                    Lập phiếu sửa chữa (UC35)
+                    Lập phiếu sửa chữa
                   </Link>
                 )}
               </div>
