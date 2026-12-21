@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
+import { auditAccessibility } from './helpers/accessibility';
 
 test('UC12 checkout bank transfer is reconciled before staff confirms the order', async ({ page, request }) => {
   const dbName = process.env.DB_NAME ?? '';
@@ -48,6 +49,31 @@ test('UC12 checkout bank transfer is reconciled before staff confirms the order'
       WHERE oi.product_id=$1 ORDER BY o.id DESC LIMIT 1`, [product.rows[0].id]);
     expect(order.rowCount).toBe(1);
     const orderId = order.rows[0].id;
+    expect((await pool.query('SELECT fulfillment_method FROM orders WHERE id=$1', [orderId])).rows[0].fulfillment_method)
+      .toBe('PICKUP');
+    expect((await page.request.post('/api/auth/login', {
+      data: { identifier: 'demo_sales', password: 'Demo@1234' },
+    })).ok()).toBeTruthy();
+    await page.goto(`/management/orders/${orderId}`);
+    const denied = page.waitForResponse(response => response.url().endsWith(`/staff/orders/${orderId}/confirm`)
+      && response.request().method() === 'PATCH');
+    await page.getByRole('button', { name: /Xác nhận đơn/ }).click();
+    expect((await denied).status()).toBe(409);
+    await expect(page.getByRole('alert')).toContainText('Phát sinh xung đột dữ liệu.');
+    await expect(page.getByText('Đơn chọn chuyển khoản cần đối soát đủ tiền trước khi xác nhận.')).toBeVisible();
+    expect((await pool.query(`SELECT o.status,o.payment_status,
+      (SELECT count(*)::int FROM payments p WHERE p.order_id=o.id) AS payments,
+      (SELECT count(*)::int FROM audit_logs a WHERE a.entity='orders' AND a.entity_id=o.id
+        AND a.action='ORDER_CONFIRMED') AS confirmations FROM orders o WHERE o.id=$1`, [orderId])).rows[0])
+      .toEqual({ status: 'PLACED', payment_status: 'UNPAID', payments: 0, confirmations: 0 });
+    for (const width of [390, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await auditAccessibility(page, width);
+      if (width === 390 || width === 1440) {
+        await page.screenshot({ path: `test-results/payment-bank-gate-${width}.png`, fullPage: true });
+      }
+    }
     const login = await page.request.post('/api/auth/login', {
       data: { identifier: 'demo_accountant', password: 'Demo@1234' },
     });

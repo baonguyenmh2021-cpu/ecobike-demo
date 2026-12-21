@@ -1,50 +1,61 @@
 # Deployment configuration checkpoint
 
-The target topology is a static React build, a Render Node web service, and a
-Neon PostgreSQL database. This repository prepares configuration only; no cloud
-resource, production database, or paid service has been created.
+The target topology is a static React build on Vercel, a Render Node web service,
+and a separate Neon demo PostgreSQL database. As checked on22 December2026, Neon
+contains the57-table baseline and reviewed demo data. Vercel project
+`ecobike-demo-baonguyen` exists and is public by explicit user approval, but its
+deployment is still absent. Render account access is not yet connected to this
+agent. No paid service is authorized. Read the latest handoff before provisioning.
 
 ## Backend on Render
 
-- Build from repository root: `npm ci && npm run build --workspace backend`.
+- Build from repository root: `npm ci --ignore-scripts && npm run build --workspace backend`.
 - Start from repository root: `node backend/dist/main.js`.
-- Health check path: `/api/health/database`.
+- Render health check path: `/api/health`; also verify `/api/health/database`
+  before publishing the frontend.
 - Set `NODE_ENV=production`, `HOST=0.0.0.0`; use Render's `PORT` value.
 - Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSL=true`
   from the chosen Neon connection details. TLS certificate verification stays
   enabled. Never commit those values or a full connection string.
 - Set `FRONTEND_ORIGINS` to the exact HTTPS origin(s) of the deployed static app.
   Wildcard origins are not used with credentialed requests.
-- Set `COOKIE_SAME_SITE=none` when the frontend and backend are on different
-  sites. This adds a Secure cookie and requires HTTPS. For same-site custom
-  domains, `lax` can be used. Third-party cookie restrictions may affect the
-  different-site setup, so verify login in the target browsers before release.
+- The reviewed demo uses a Vercel `/api/*` rewrite to the real Render HTTPS
+  origin. Browser API requests share the frontend origin; use
+  `COOKIE_SAME_SITE=lax`, Secure/HttpOnly cookies and exact frontend CORS origins.
+  Verify the actual proxy/cookie behavior, including F5 and logout, after deploy.
 - Set a stable server-only `OTP_SECRET` of at least 32 high-entropy characters.
-  Configure SMTP variables and enable `NOTIFICATION_WORKER_ENABLED=true` only
-  after the sender account is available and tested. Keep the key stable while
-  encrypted notices or active challenges exist.
-- Before enabling checkout, approve and set `CHECKOUT_TAX_RATE_PERCENT` and
-  `CHECKOUT_DELIVERY_FEE_VND`, then set `HOLD_SWEEP_ENABLED=true` so expired
-  reservations are released every minute. Production quote/checkout rejects
-  missing fee or tax settings. The zero values in local development are test
-  fixtures, not a production policy.
+  The demo uses `MAIL_TRANSPORT=apps-script` with private `EMAIL_RELAY_URL`,
+  `EMAIL_RELAY_SECRET`, and `EMAIL_RELAY_NAMESPACE`. The relay has been configured
+  privately; localhost delivery evidence is separate from cloud delivery. Enable
+  `NOTIFICATION_WORKER_ENABLED=true` only after reviewing actual outbox recipients
+  and agreeing to a controlled live-mail check. Keep the key stable while encrypted
+  notices or active challenges exist. Do not drain example recipients to real mail.
+- User approved demo-only `CHECKOUT_TAX_RATE_PERCENT=0` and
+  `CHECKOUT_DELIVERY_FEE_VND=0` on14 December2026. These are configured explicitly in
+  `render.yaml`; they are not a real trading tax policy. Enable the hold sweeper
+  deliberately after target/configuration validation. Ordinary test runs keep all
+  workers off; pricing remains opt-in.
 
 ## Static frontend
 
-- Set `VITE_API_BASE_URL` to the public HTTPS backend origin, without `/api`.
-  This value is embedded in the browser bundle; it must never contain secrets.
-- Build from repository root: `npm ci && npm run build --workspace frontend`.
+- Generate `vercel.json` only after obtaining the actual healthy Render origin:
+  `node scripts/configure-vercel.mjs https://ACTUAL-BACKEND.onrender.com`.
+- Leave `VITE_API_BASE_URL` empty for this same-origin rewrite topology. Never
+  put private database or relay settings in frontend build variables.
+- Build from repository root: `npm ci --ignore-scripts && npm run build --workspace frontend`.
 - Publish `frontend/dist` and route unknown paths to `index.html` for React
   Router. No frontend runtime secret is required.
 
 ## Release gate
 
-Before any production deployment, provision a separate reviewed database and
-approve a migration plan for the 57-table baseline. Do not run the development
-seed in production. Check the static build, health endpoint, credentialed CORS,
-cookie behavior, SMTP delivery, and each critical workflow against the intended
-cloud environment. These cloud checks are currently BLOCKED by missing accounts
-and deployment approval.
+The user has already approved a free public demo on the selected Vercel account
+and separate Neon database. Do not ask for that same authorization again. Never
+run a migration/seed/reset at service start or against `ecobike_db`; Neon already
+has its authorized bootstrap and12 photographed ACTIVE products. Check the static
+build, real health endpoint, exact CORS, cookie/CSRF behavior, HTTPS mail and
+critical workflows against the deployed environment. Render access, actual
+deployment and live acceptance remain BLOCKED, not merely unapproved. Full64UC
+acceptance is a separate gate; a successful deployment does not close it.
 
 The host binding and `PORT` behavior follow [Render's web service guidance](https://render.com/docs/web-services).
 The explicit origin list follows [NestJS CORS guidance](https://docs.nestjs.com/security/cors).

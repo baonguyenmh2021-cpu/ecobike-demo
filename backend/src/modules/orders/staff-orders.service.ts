@@ -90,12 +90,15 @@ export class StaffOrdersService {
           throw new ConflictException('Khoản đã thu không khớp tổng đơn.');
         }
       }
-      if (row.payment_status === 'UNPAID' && row.fulfillment_method === 'DELIVERY') {
+      if (row.payment_status === 'UNPAID') {
         const checkout = await client.query<{ preference: string | null }>(`
           SELECT after_json->>'paymentPreference' AS preference FROM audit_logs
           WHERE action='CHECKOUT_PLACED' AND entity='orders' AND entity_id=$1
           ORDER BY id DESC LIMIT 1`, [id]);
-        if (checkout.rows[0]?.preference !== 'COD') {
+        if (checkout.rows[0]?.preference === 'BANK_TRANSFER') {
+          throw new ConflictException('Đơn chuyển khoản chưa được đối soát đủ tiền.');
+        }
+        if (row.fulfillment_method === 'DELIVERY' && checkout.rows[0]?.preference !== 'COD') {
           throw new ConflictException('Đơn giao hàng chưa có thanh toán hoặc cam kết COD.');
         }
       }

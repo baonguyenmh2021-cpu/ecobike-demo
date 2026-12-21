@@ -116,6 +116,7 @@ function StaffOrderDetailContent({ id }: { id: string }) {
           {' '}· {item.sku} · {hold.expired && item.reservationStatus === 'HELD' ? 'Giữ hàng đã hết hạn' : label(item.reservationStatus)}</p>)}</section>
       {detail.status === 'PLACED' && <section className="management-section">
         <h2>Xác nhận</h2><p>Hệ thống kiểm tra quyền, tiền, thông tin nhận và toàn bộ giữ hàng ngay lúc xác nhận.</p>
+        <p>Đơn chọn chuyển khoản cần đối soát đủ tiền trước khi xác nhận.</p>
         <button className="primary-button" disabled={busy || loading || Boolean(error) || hold.expired || !hold.valid} onClick={() => void confirm()}>
           {busy ? 'Đang kiểm tra…' : 'Xác nhận đơn'}</button>
       </section>}
