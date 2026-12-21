@@ -1,5 +1,11 @@
 # Checkpoint bản nộp — 16 December 2026
 
+## Latest - plain-language interface, 22 December 2026
+
+- Source [688ffca](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/688ffca0d9c976c57ae8a6f24461983b58443a5e), `codex/nguyen/plain-language-interface`, pushed and fast-forward integrated. Removed visible UC badges/suffixes from labels and shortened technical introductions. Vietnamese permission titles preserve exact underlying permission IDs/API requests. Necessary approval, money, stock, session and incomplete-report consequences remain. No backend or database change.
+- Root build PASS (Vite5.54s), strict types PASS; full components39 files258/258 PASS227.19s; Chrome17/17 PASS3.9m on guarded local finance PostgreSQL with original five-width Axe/overflow/workflow checks. Observed RBAC390/POS1440/warranty390 screenshots. Initial failed runs retained; no weakened timeout/assertions. See `docs/ui-ux/plain-language-interface.md` and latest fullstack checkpoint. Mobile warranty history layout and full acceptance remain separate.
+- Post-integration Chrome7/7 PASS1.4m, exit0, `logs/plain-ui-post-browser.log`; only owned test servers stopped. Existing local demo3000/5175 and Neon12 photographed ACTIVE products retained. Source and checkpoint delivered through feature and canonical integration. No new cloud deployment or64UC VERIFIED claim; old report PDF remains its explicitly documented source snapshot.
+
 ## Latest - unpictured demo products unpublished, 22 December 2026
 
 - User requested removal of products without photos. Source [a249d56](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/a249d56ea1637ebfb2b90aad3d81f28ca3cc37e3) on `codex/nguyen/catalogue-unpictured-retirement`: exactly six original DEMO-XD/XE/PK SKUs1-6 changed ACTIVE/version1 -> INACTIVE/version2 on Neon; no DELETE, image/stock/serial/ledger/financial changes. Technical NULL-actor audit retains original product snapshots; replay/proof/collision and dependency guards do not fabricate UC26/55 authority.
