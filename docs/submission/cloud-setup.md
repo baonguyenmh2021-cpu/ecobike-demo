@@ -26,6 +26,8 @@ Chỉ gửi thử tới địa chỉ người dùng cho phép. Không bật work
 
 Các biến cần nhập riêng: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `FRONTEND_ORIGINS`, URL/secret relay. Thuế demo0% và phí giao demo0đ đã được người dùng chấp thuận ngày14/12/2026 và ghi trong Blueprint; chưa dùng kinh doanh thật. `DB_SSL=true`, `DB_POOL_MAX=5`, `HOST=0.0.0.0`; giữ PORT do Render cấp. Không tắt kiểm tra chứng chỉ TLS.
 
+Nếu tạo Web Service thủ công, Root Directory để trống; Build Command là `npm ci --include=dev --ignore-scripts && npm run build --workspace backend`, Start Command là `node backend/dist/main.js`, Health Check Path `/api/health`. `--include=dev` giữ Nest CLI/TypeScript cho bước build dù `NODE_ENV=production`. Không chạy `npm ci` trên workspace local đang phục vụ ứng dụng; kiểm tra cài đặt dùng fixture tách riêng.
+
 Không bật worker trước khi dữ liệu đích và email đã được rà soát. Sau kiểm tra, bật có chủ đích notification worker và hold sweep cho riêng database demo. Pricing worker vẫn là opt-in. Kiểm tra `/api/health` và database health trước khi lấy URL Backend làm target cho Vercel.
 
 ## 4. Vercel: frontend và API cùng origin ở trình duyệt

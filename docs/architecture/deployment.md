@@ -9,7 +9,9 @@ agent. No paid service is authorized. Read the latest handoff before provisionin
 
 ## Backend on Render
 
-- Build from repository root: `npm ci --ignore-scripts && npm run build --workspace backend`.
+- Build from repository root: `npm ci --include=dev --ignore-scripts && npm run build --workspace backend`.
+  The build explicitly installs devDependencies for Nest CLI/TypeScript even with
+  `NODE_ENV=production`; dependency lifecycle scripts remain disabled.
 - Start from repository root: `node backend/dist/main.js`.
 - Render health check path: `/api/health`; also verify `/api/health/database`
   before publishing the frontend.
@@ -42,7 +44,7 @@ agent. No paid service is authorized. Read the latest handoff before provisionin
   `node scripts/configure-vercel.mjs https://ACTUAL-BACKEND.onrender.com`.
 - Leave `VITE_API_BASE_URL` empty for this same-origin rewrite topology. Never
   put private database or relay settings in frontend build variables.
-- Build from repository root: `npm ci --ignore-scripts && npm run build --workspace frontend`.
+- Build from repository root: `npm ci --include=dev --ignore-scripts && npm run build --workspace frontend`.
 - Publish `frontend/dist` and route unknown paths to `index.html` for React
   Router. No frontend runtime secret is required.
 

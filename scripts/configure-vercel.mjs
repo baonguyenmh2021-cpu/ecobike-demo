@@ -11,7 +11,7 @@ export function buildVercelConfig(origin) {
   return {
     $schema: 'https://openapi.vercel.sh/vercel.json',
     framework: null,
-    installCommand: 'npm ci --ignore-scripts',
+    installCommand: 'npm ci --include=dev --ignore-scripts',
     buildCommand: 'npm run build --workspace frontend',
     outputDirectory: 'frontend/dist',
     rewrites: [

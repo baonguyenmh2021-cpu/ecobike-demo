@@ -8,7 +8,7 @@ test('Vercel sends API to the reviewed backend before SPA fallback, without cred
   assert.equal(config.rewrites[1].destination, '/index.html');
   assert.equal(config.outputDirectory, 'frontend/dist');
   assert.equal(config.headers[0].headers[0].value, 'private, no-store');
-  assert.equal(config.installCommand, 'npm ci --ignore-scripts');
+  assert.equal(config.installCommand, 'npm ci --include=dev --ignore-scripts');
 });
 test('Vercel config refuses incomplete, credential-bearing and local API destinations', () => {
   for (const origin of ['',undefined,'https://REPLACE.onrender.com','http://api.example.test',
