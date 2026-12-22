@@ -1,6 +1,7 @@
 import {expect,test} from '@playwright/test';
 import {Pool} from 'pg';
 import {randomUUID} from 'node:crypto';
+import {auditAccessibility} from './helpers/accessibility';
 
 test('UC29 to UC31 warehouse reviews low stock, saves exact prices and submits a real approval request',async({page,request})=>{
   test.setTimeout(60_000);
@@ -22,6 +23,28 @@ test('UC29 to UC31 warehouse reviews low stock, saves exact prices and submits a
     product=(await db.query("INSERT INTO products(sku,name,product_kind,category_id,list_price,status) VALUES ($1,'Phụ kiện EcoBike kiểm thử đặt hàng nhập','ACCESSORY',$2,200,'ACTIVE') RETURNING id",[sku,category])).rows[0].id;
     await db.query('INSERT INTO inventories(product_id,quantity_on_hand,min_quantity) VALUES ($1,3,5)',[product]);
     expect((await page.request.post('/api/auth/login',{data:{identifier:'demo_warehouse',password:'Demo@1234'}})).ok()).toBeTruthy();
+    await page.goto('/management/purchase-orders',{waitUntil:'networkidle'});
+    const createAction=page.getByRole('link',{name:'Lập đơn nhập',exact:true});
+    await expect(createAction).toHaveAttribute('href','/management/purchase-orders/new');
+    await expect(createAction).toHaveCSS('background-color','rgb(23, 61, 50)');
+    await expect(createAction).toHaveCSS('color','rgb(255, 255, 255)');
+    for(const width of [390,768,1024,1440,1920]){
+      await page.setViewportSize({width,height:900});
+      await expect(createAction).toBeInViewport();
+      expect((await createAction.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await auditAccessibility(page,width);
+      await page.screenshot({path:`../test-results/purchase-create-action-list-${width}.png`,fullPage:true});
+    }
+    const formOptions=page.waitForResponse(r=>r.request().method()==='GET'&&r.url().endsWith('/api/purchase-orders/options?productQuery=&supplierQuery='));
+    const formAccess=Promise.all(['stock-count-approvals','staff-account-requests','receipt-dispositions'].map(path=>page.waitForResponse(r=>r.request().method()==='GET'&&r.url().endsWith(`/api/${path}/access`))));
+    await createAction.focus();await expect(createAction).toBeFocused();await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/management\/purchase-orders\/new$/);
+    await expect(page.getByRole('heading',{name:'Lập đơn nhập',exact:true})).toBeVisible();
+    const loadedFormResponses=[await formOptions,...await formAccess];
+    for(const response of loadedFormResponses){expect(response.status()).toBe(200);expect(await response.finished()).toBeNull();}
+    await expect(page.getByLabel('Nhà cung cấp',{exact:true})).toBeVisible();
+    await page.waitForLoadState('networkidle');
     await page.goto('/management/inventory/alerts');
     await page.getByLabel('SKU hoặc tên sản phẩm',{exact:true}).fill(sku);
     await page.getByRole('button',{name:'Tìm tồn kho',exact:true}).click();

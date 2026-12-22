@@ -1,4 +1,16 @@
 .purchase-order-page .reconciliation-filters { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: center; }
+.purchase-list-header { align-items: center; flex-wrap: wrap; }
+.purchase-list-header > div { flex: 1 1 420px; min-width: 0; }
+.purchase-list-page .purchase-create-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 20px; flex-shrink: 0; border: 1px solid #173d32; border-radius: 5px; background: #173d32; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.purchase-list-page .purchase-create-button:hover { background: #265646; }
+.purchase-list-empty { padding: 20px 0; }
+.purchase-list-empty h3 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 600; }
+.purchase-list-empty p { margin: 0; color: #526457; }
+.purchase-list-page .reconciliation-filters { align-items: center; }
+.purchase-list-page .reconciliation-filters button { min-height: 44px; padding: 8px 16px; border: 1px solid #c9d4c8; border-radius: 4px; background: #fff; font-weight: 600; }
+@media (max-width: 620px) {
+  .purchase-list-page .purchase-create-button { width: 100%; margin-top: 20px; }
+}
 .purchase-draft-cancel { margin-top: 24px; padding-top: 16px; border-top: 1px solid #c9d4c8; }
 .purchase-draft-cancel summary { cursor: pointer; font-weight: 600; }
 .purchase-draft-cancel summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
