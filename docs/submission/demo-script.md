@@ -2,7 +2,9 @@
 
 Thực hiện trên database demo riêng đã khởi tạo; dùng dữ liệu minh họa được ghi rõ. Các tài khoản bên dưới là vai trò cần chuẩn bị, không phải khẳng định đã được tạo trên cloud. Credentials cấp riêng. Không dùng dữ liệu cá nhân thật hoặc tiền/chứng từ giả làm bằng chứng nghiệp vụ thực tế.
 
-Cập nhật22/12/2026: Neon đã có12 mẫu ACTIVE kèm24 ảnh thật và tài khoản cấp riêng, nhưng website cloud chưa deploy. Đơn online PICKUP hiện dừng ở chuẩn bị/xuất; bước bàn giao cho khách và thu tiền tại điểm nhận chưa hoàn chỉnh. Phải ghi BLOCKED ở bước này, không đổi thẳng trạng thái DB hoặc dùng vận đơn DELIVERY cho đơn PICKUP. Nhánh DELIVERY có luồng vận chuyển riêng; POS là một kịch bản bán tại quầy riêng, không thay thế nghiệm thu PICKUP online.
+Cập nhật22/12/2026: website đã được triển khai tại https://ecobike-demo-baonguyen.vercel.app, Backend Render nối Neon57 bảng; public catalogue12 mẫu/24 ảnh có bằng chứng GET/HEAD/Chrome riêng. Kiểm thử có đăng nhập và nghiệp vụ cloud cần kết quả từng ca, không suy từ deployment. Đơn online PICKUP hiện dừng ở chuẩn bị/xuất; bước bàn giao cho khách và thu tiền tại điểm nhận chưa hoàn chỉnh. Phải ghi BLOCKED ở bước này, không đổi thẳng trạng thái DB hoặc dùng vận đơn DELIVERY cho đơn PICKUP. Nhánh DELIVERY có luồng vận chuyển riêng; POS là một kịch bản bán tại quầy riêng, không thay thế nghiệm thu PICKUP online.
+
+Nhóm4 người/4 máy dùng [kế hoạch nghiệm thu theo chặng](../testing/manual-acceptance-plan-4people.md):25 cụm, đủ64 UC/16 workflow, vai trò/nguồn dữ liệu/bàn giao và mẫu ghi kết quả. Dự trù14–20 giờ nhóm cho vòng rà soát/kiểm lại theo giả định trong kế hoạch, chưa gồm thời gian lập trình sửa lỗi hoặc chờ blocker; không phải cam kết hoàn tất dự án trong2–3 ngày.
 
 | Bước | Vai trò / đường dẫn | Thao tác | Kết quả cần quan sát |
 |---|---|---|---|
