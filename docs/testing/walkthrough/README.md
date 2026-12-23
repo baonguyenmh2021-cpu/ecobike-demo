@@ -6,6 +6,10 @@ Bộ tài liệu này tổng hợp toàn bộ **4 chặng thao tác trực tiế
 
 ## Tài liệu trong gói
 
+### Kịch bản trình bày ngắn
+
+- **[Demo nhanh EcoBike — Hành trình mua xe và hậu mãi (10–15 phút)](./demo-10-15-minutes.md)** — lịch bấm giờ, vai trò, nút bấm, lời dẫn, dữ liệu cần chuẩn bị và phương án khi thiếu hồ sơ bảo hành. Phân biệt đơn mới với đơn hoàn tất chuẩn bị trước; chưa phải biên bản chạy thử online.
+
 ### 1. Xem trực tiếp trên GitHub (Markdown + ảnh `./assets/`)
 
 - **[Chặng 1 — Tài khoản, Khách hàng, Sản phẩm/Giỏ & Quản trị (`15 UC` · `36 ảnh`)](./stage-1.md)**

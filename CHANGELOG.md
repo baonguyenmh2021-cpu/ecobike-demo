@@ -1,5 +1,9 @@
 # Changelog
 
+## 23 December 2026 - quick presentation script
+
+- Added a10–15 minute Vietnamese demo script for product discovery, checkout/QR, private order history, Accountant review and Sales intake; optional warranty uses a clearly identified pre-existing eligible sale. Includes role/window setup, presenter lines, preparation sheet and fallbacks. Documentation only; live timed rehearsal and real settlement are not claimed.
+
 ## 23 December 2026 - Stage 5 QR walkthrough
 
 - Added a standalone Vietnamese QR-payment walkthrough with seven observed Chrome screenshots: customer checkout/mobile/private detail, accountant pending/recorded payment and POS. Includes role-specific buttons, static-QR sharing instructions, no-order troubleshooting and a twelve-case online checklist starting NOT_RUN. Existing four-stage Word/PDF remain separate; no UC/WF acceptance promotion.
