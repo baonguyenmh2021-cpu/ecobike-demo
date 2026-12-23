@@ -18,16 +18,54 @@
   "backend": {
     "url": "https://ecobike-demo.onrender.com",
     "serviceId": "srv-dckreqmq1p3s73d45qq0",
-    "state": "OLD_API_OBSERVED_AWAITING_RENDER",
+    "state": "UP_NEW_CATALOGUE_API_OBSERVED",
     "httpStatus": 200,
-    "availableFieldObserved": false,
-    "userReported": "Deployment started; awaiting Live"
+    "availableFieldObserved": true,
+    "userReported": "User started Manual Deploy; new API subsequently observed",
+    "cacheControl": "no-store",
+    "dashboardCommitVerified": false
   },
   "onlineReadOnly": true,
   "cloudFixtureWrites": false,
   "schemaChanges": false,
   "scope": "Read-only catalogue rollout; not complete UC/workflow or payment/delivery acceptance.",
-  "lastPublicReadAt": "2026-12-23T10:51:54.972Z",
-  "onlineQuantityBrowserAcceptance": "BLOCKED_BACKEND_OLD_API",
-  "onlineBrowserRunner": "Local ignored test-results/catalog-stock-online-smoke.cjs; GET/HEAD only, no fixture writes"
+  "lastPublicReadAt": "2026-12-23T11:09:22.420Z",
+  "onlineQuantityBrowserAcceptance": "PASS_READ_ONLY_ANONYMOUS_CATALOGUE",
+  "onlineBrowserRunner": "Local ignored test-results/catalog-stock-online-smoke.cjs; GET/HEAD only, no fixture writes",
+  "browser": {
+    "checkedAt": "2026-12-23T11:09:22.420Z",
+    "origin": "https://ecobike-demo-baonguyen.vercel.app",
+    "readOnly": true,
+    "sku": "XE004",
+    "availableQuantity": 2,
+    "stockStatus": "LOW_STOCK",
+    "widths": [
+      390,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "axeReports": 15,
+    "errors": []
+  },
+  "observedScreenshots": [
+    "list-390.png",
+    "detail-390.png",
+    "list-1440.png",
+    "detail-1440.png"
+  ],
+  "publishedScreenshots": [
+    {
+      "file": "docs/testing/assets/catalog-stock-online/list-390.png",
+      "sha256": "7b750f9a02b4ecc02a1afe000579b27afc1e7c1ac5f056760ea133a2f4d8bbbe",
+      "bytes": 198917
+    },
+    {
+      "file": "docs/testing/assets/catalog-stock-online/detail-1440.png",
+      "sha256": "9b9a71778e8d96d2fc329b8fa9fb041e94cd0a3e63c21c0a9783f21d874838ce",
+      "bytes": 695435
+    }
+  ],
+  "localMemberAcceptance": "Passed on isolated local test DB; no online customer login or cloud fixture writes"
 }

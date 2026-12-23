@@ -17,6 +17,12 @@ Run the root build before compiled Backend tests, then serial Node tests with th
 
 ## Evidence and limits
 
+Online rollout was subsequently verified at11:09UTC on23 December2026: Vercel exact source `ce5a37f`, deployment `dpl_BR4qSQh4iPyGSEjuc3Ze3w6BRzWq` READY/production; Render now returns the new quantity fields and `Cache-Control: no-store`. Real public Chrome home/list/detail ×five widths generated15 full-page Axe reports with zero violations, no page/SKU overflow or unexpected console/network errors. All requests were GET/HEAD; no cloud fixtures, orders or inventory writes. Actual `XE004` available quantity2 matched the customer label. Four original captures were opened/observed; two are published with hashes in [rollout evidence](../submission/catalog-stock-rollout-20261223.json). This closes the earlier old-Backend rollout blocker. The exact Render dashboard commit was not independently read; online signed-in customer acceptance remains distinct from the local two-context test.
+
+![Live public quantity on mobile](assets/catalog-stock-online/list-390.png)
+
+![Live public product detail](assets/catalog-stock-online/detail-1440.png)
+
 Final targeted results: root build PASS; final CSS frontend rebuild PASS; Backend/API regression6/6 PASS; components14/14 PASS; full component and targeted E2E TypeScript PASS; final real Chrome scenario1/1 PASS (1.5m, case1.3m). All30 full-page Axe reports across2 contexts ×3 pages ×5 widths have zero violations; page/SKU overflow and zero-unexpected-console/network assertions pass. Fourteen final PNGs were generated and six representative final captures were opened/observed across all five widths. This is automated accessibility plus visual inspection, not formal screen-reader certification.
 
 Three unchanged original captures and their hashes are published in [the evidence manifest](assets/catalog-stock/evidence.json). They show isolated projection fixtures, not live inventory or customer transactions:
