@@ -83,12 +83,15 @@ loads `/assets/index-BqUvvrSA.js`, containing the new receiving instructions
 and missing-image fallback. Both direct Render and proxied health return200.
 GET-only receipts are in ignored `test-results/live-demo/bank-transfer-release-*.json`.
 
-Backend Render management is not connected to this agent. The direct
-nonexistent-order tracking probe still returns403 without the newly added
-private/no-store header, so deployment of the Backend projection is **not
-confirmed**; source availability on GitHub is not runtime deployment proof.
-Checkout success/POS instructions are in the delivered frontend; private order
-detail needs the updated Backend projection. User can deploy the latest
-`codex/fullstack-integration` commit via the existing Render service's Manual
-Deploy, then verify the real authorized order response. No real bank transfer,
-mailbox delivery, authenticated cloud journey or QR-image scan is claimed.
+Backend Render management is not connected to this agent. Initially, the
+direct nonexistent-order tracking probe returned403 without the newly added
+private/no-store header, so Backend deployment was unconfirmed.
+
+After the user clicked Manual Deploy, GET-only verification at
+2026-12-23T01:39:27.541Z observed direct Render tracking403 with
+`Cache-Control: private, no-store`, while direct/proxied health remained200.
+The new Backend route behavior is now observed and the deployment blocker is
+cleared. Exact Render runtime SHA and an authenticated cloud order projection
+were not inspected; source availability/header proof alone does not establish
+full workflow acceptance. No real bank transfer, mailbox delivery,
+authenticated cloud journey or original QR-image scan is claimed.
