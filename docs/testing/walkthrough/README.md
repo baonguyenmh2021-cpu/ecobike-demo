@@ -8,7 +8,8 @@ Bộ tài liệu này tổng hợp toàn bộ **4 chặng thao tác trực tiế
 
 ### Kịch bản trình bày ngắn
 
-- **[Demo nhanh EcoBike — Hành trình mua xe và hậu mãi (10–15 phút)](./demo-10-15-minutes.md)** — lịch bấm giờ, vai trò, nút bấm, lời dẫn, dữ liệu cần chuẩn bị và phương án khi thiếu hồ sơ bảo hành. Phân biệt đơn mới với đơn hoàn tất chuẩn bị trước; chưa phải biên bản chạy thử online.
+- **[Kịch bản đã chốt: Demo đặt hàng EcoBike — Khách vãng lai và khách có tài khoản (10–15 phút)](./demo-two-customer-flows.md)** — ba phiên trình duyệt độc lập, hai đơn mới, OTP tra cứu khách vãng lai, lịch sử khách đăng nhập và Bán hàng mở cả hai đơn; có ảnh từng bước. Phần đặt hàng/tiếp nhận của WF01, dừng trước thu tiền và xuất kho; phân biệt OTP outbox test với thư Gmail thật.
+- [Phương án trước: mua xe và hậu mãi](./demo-10-15-minutes.md) được giữ tham khảo; bản hai luồng phía trên là kịch bản người dùng chọn sau cùng.
 
 ### 1. Xem trực tiếp trên GitHub (Markdown + ảnh `./assets/`)
 

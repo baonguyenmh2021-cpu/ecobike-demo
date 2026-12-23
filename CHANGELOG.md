@@ -1,5 +1,10 @@
 # Changelog
 
+## 23 December 2026 - two customer ordering demonstration
+
+- Added the selected guest-versus-account ordering script with same-run Chrome screenshots, role-specific steps and presenter lines for a10–15 minute presentation. Three isolated browser contexts create two unpaid orders, verify the guest's order-specific email challenge, show the account's own history and let Sales inspect both. Scope ends before money/stock issue/delivery; local encrypted-outbox OTP is distinct from actual Gmail delivery.
+- Added a guarded real-API/PostgreSQL browser scenario with financial/stock/ownership assertions and five-width Axe/overflow checks. The previous warranty/accountant demo proposal is clearly marked as historical; original stage documents remain unchanged.
+
 ## 23 December 2026 - quick presentation script
 
 - Added a10–15 minute Vietnamese demo script for product discovery, checkout/QR, private order history, Accountant review and Sales intake; optional warranty uses a clearly identified pre-existing eligible sale. Includes role/window setup, presenter lines, preparation sheet and fallbacks. Documentation only; live timed rehearsal and real settlement are not claimed.

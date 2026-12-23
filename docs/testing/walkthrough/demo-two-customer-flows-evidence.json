@@ -1,0 +1,276 @@
+{
+  "title": "Guest and signed-in customer ordering demo",
+  "date": "2026-12-23",
+  "sourceBaseCommit": "f96114f6eadb9e05b7593b386f4e1814992dfdd0",
+  "environment": {
+    "browser": "installed Chrome, three isolated browser contexts",
+    "api": "real local compiled Backend",
+    "database": "ecobike_test_codex_nguyen_finance_20261202",
+    "fixture": "one locally isolated sample of the approved Giant ATX830 photo/model/price, three opening units with balanced ledger",
+    "databaseGuard": "local host, ecobike_test_codex_* name, API health database and SELECT current_database() before fixture writes",
+    "workers": "all disabled",
+    "cloudWrites": false,
+    "developmentDatabaseWrites": false,
+    "schemaChanges": false
+  },
+  "run": {
+    "capturedAtUtc": "2026-12-23T08:47:07.492Z",
+    "database": "ecobike_test_codex_nguyen_finance_20261202",
+    "browserContexts": 3,
+    "sku": "DEMO_b95571c071_XD001",
+    "customerUsername": "buyer_b95571c071",
+    "guestOrder": "ORD4814",
+    "memberOrder": "ORD4815",
+    "total": "14450000.00",
+    "states": [
+      {
+        "id": "4814",
+        "code": "ORD4814",
+        "status": "PLACED",
+        "payment_status": "UNPAID",
+        "total_amount": "14450000.00",
+        "payments": 0,
+        "confirmations": 0
+      },
+      {
+        "id": "4815",
+        "code": "ORD4815",
+        "status": "PLACED",
+        "payment_status": "UNPAID",
+        "total_amount": "14450000.00",
+        "payments": 0,
+        "confirmations": 0
+      }
+    ],
+    "inventory": {
+      "quantity_on_hand": 3,
+      "reserved_quantity": 2,
+      "quarantine_quantity": 0,
+      "nonopeningmovements": 0
+    },
+    "photographs": [
+      "01-guest-catalogue.png",
+      "02-guest-product.png",
+      "03-guest-cart.png",
+      "03-guest-checkout.png",
+      "03-guest-qr.png",
+      "04-guest-email-challenge.png",
+      "05-guest-verified-order.png",
+      "05-guest-verified-order-390.png",
+      "06-customer-login.png",
+      "07-member-cart.png",
+      "07-member-checkout.png",
+      "07-member-qr.png",
+      "08-member-history.png",
+      "09-member-order.png",
+      "09-member-order-390.png",
+      "10-sales-both-orders.png",
+      "10-sales-both-orders-390.png",
+      "11-sales-guest-order.png",
+      "12-sales-member-order.png"
+    ],
+    "screenshotOtpOrPassword": false,
+    "emailDelivery": "local encrypted outbox only; no external email sent",
+    "realBankTransfer": false,
+    "finalStatus": "PLACED / UNPAID",
+    "expectedHttp": "two UI401 initial session checks; one UI403 before guest verification; two API403 ownership assertions",
+    "unexpectedErrors": [],
+    "responsiveWidths": [
+      390,
+      768,
+      1024,
+      1440,
+      1920
+    ]
+  },
+  "validation": {
+    "rootBuild": "PASS; Vite5.93s; existing chunk warning retained",
+    "strictNewE2eTypes": "PASS",
+    "browser": "1 composed scenario PASS; two UI checkouts + guest email challenge + account login/history + Sales reads",
+    "spec": "frontend/test/e2e/demo-two-customer-flows.spec.ts",
+    "log": "logs/bank-transfer-demo-two-customers-pass-browser.log",
+    "logSha256": "7547d32a1bd31f3bc8ff99dcf2eddd0ab7a72fe9cea022ee06f77dd7240a3ca6",
+    "responsive": "guest verified detail, account detail and Sales list: five-width full-page Axe and overflow checks",
+    "preservedFailures": [
+      {
+        "log": "logs/bank-transfer-demo-two-customers-browser.log",
+        "reason": "Unfiltered shared test list included future-dated reporting fixtures; new orders were not on first page. Fixed actual UI flow to filter PLACED, without changing rows or assertions.",
+        "trace": "test-results/demo-two-customers-initial-failure-trace.zip"
+      },
+      {
+        "log": "logs/bank-transfer-demo-two-customers-reviewed-browser.log",
+        "reason": "Exact label selector did not resolve the nested status select and reached the original240s timeout. Fixed selector to actual combobox role; also synchronized explicit login destination and initial list response. Initial session401 checks are asserted separately."
+      },
+      {
+        "log": "logs/bank-transfer-demo-two-customers-selector-failure-browser.log",
+        "reason": "Same stale label selector diagnosed from live trace; stopped only the verified agent-owned Playwright worker to correct the selector. This interrupted attempt is not counted as PASS."
+      },
+      {
+        "log": "logs/bank-transfer-demo-two-customers-history-navigation-failure-browser.log",
+        "reason": "All business assertions reached, but navigating away from the login landing page aborted its in-flight customer-history read. Added explicit history landing response/empty-state synchronization; retained zero-unexpected-network-errors assertion.",
+        "trace": "test-results/demo-two-customers-history-navigation-failure-trace.zip"
+      }
+    ]
+  },
+  "limits": [
+    "Local outbox OTP proves software challenge, not Gmail delivery",
+    "Online manual rehearsal and Gmail delivery remain NOT_RUN",
+    "No received money, order confirmation, stock issue, shipment or invoice recorded",
+    "WF01 ordering/intake subset only; not full WF01/64UC VERIFIED",
+    "Original stage1-5 DOCX/PDF unchanged"
+  ],
+  "images": [
+    {
+      "file": "assets/demo-two-customers/01-guest-catalogue.png",
+      "sha256": "ccfa2e074632d2d32173d0029e1070186ea15a6dca3921a4e0bf9c21e9684b23",
+      "bytes": 156653,
+      "width": 1440,
+      "height": 1549,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/02-guest-product.png",
+      "sha256": "49b7974e1ebd0149aefa5739d0847e3c5b62d60ec4b623769cd2696bee4abe30",
+      "bytes": 358309,
+      "width": 1440,
+      "height": 1955,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/03-guest-cart.png",
+      "sha256": "2e5b64baeb7e0fa09bd580d229f0e17fee1dfac4a4c2b3e4ce26e0696191606a",
+      "bytes": 87320,
+      "width": 1440,
+      "height": 1360,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/03-guest-checkout.png",
+      "sha256": "2b9bb0d6d182d4ccb3f8b63e9d3f2577e2b09dec492c05dcd5b6cb57b7f148d1",
+      "bytes": 96451,
+      "width": 1440,
+      "height": 1402,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/03-guest-qr.png",
+      "sha256": "959d16c39ed68aa31ff54f7e2f4e5a923b4742d1d32dc8577ac5f000905f49fb",
+      "bytes": 142967,
+      "width": 1440,
+      "height": 1546,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/04-guest-email-challenge.png",
+      "sha256": "87c7663aaa1f7667ea992a6e2b59cddb23c51111ada87bcbe6a4832de33402f9",
+      "bytes": 68771,
+      "width": 1440,
+      "height": 1360,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/05-guest-verified-order.png",
+      "sha256": "2c5245b81e51f282d1e4bd2b4bbcba7d3b169a89f2f1919aba96bcce36a0cb6e",
+      "bytes": 204279,
+      "width": 1440,
+      "height": 2998,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/06-customer-login.png",
+      "sha256": "63adab305058b4ed499a22670630f94e557709b95dcb3544ee8da32487649f38",
+      "bytes": 46005,
+      "width": 1440,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/07-member-cart.png",
+      "sha256": "e835e7afae16776f2be11c90d9afdfdc12f0dd8b42412c969d5f262cd31134d3",
+      "bytes": 87250,
+      "width": 1440,
+      "height": 1360,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/07-member-checkout.png",
+      "sha256": "f3bd888c84208bd39f414e8513193f15440544e36dc907cfa7d7aa0c5df164af",
+      "bytes": 96916,
+      "width": 1440,
+      "height": 1402,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/07-member-qr.png",
+      "sha256": "9b08984c4d088619889387feb087d0ef84dd09c9a771c385dc38f4f2495b29c3",
+      "bytes": 143257,
+      "width": 1440,
+      "height": 1546,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/08-member-history.png",
+      "sha256": "3d7e04ca97f0513abf0cb5ed179fdac0a6dcc7519edfd772fef1d688e2d9f3d2",
+      "bytes": 75446,
+      "width": 1440,
+      "height": 1360,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/09-member-order.png",
+      "sha256": "10de7ae983b98eea6f5ab50cf1f87586fa739933f911895fe066faaa509049bb",
+      "bytes": 210446,
+      "width": 1440,
+      "height": 2712,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/10-sales-both-orders.png",
+      "sha256": "1d89afc50c9e39f3def42fdc32ea1847c5753bf5df3245923704abfb5a376ef8",
+      "bytes": 136409,
+      "width": 1440,
+      "height": 2091,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/11-sales-guest-order.png",
+      "sha256": "689299e9fe07ffe13f4f8f35b93565090e342c9089b6fe0cf9598658f55c7e9e",
+      "bytes": 90379,
+      "width": 1440,
+      "height": 1404,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/12-sales-member-order.png",
+      "sha256": "6798b7e70bd69ba57eafb4c74fb39dc59f6062b37ad70886e363fe07f914693c",
+      "bytes": 90858,
+      "width": 1440,
+      "height": 1404,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/05-guest-verified-order-390.png",
+      "sha256": "d4e09c8aab5669d9136d3b6cd5b6002f606539af2d5fbb9a56cc56e4617f3c4d",
+      "bytes": 182886,
+      "width": 390,
+      "height": 4168,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/09-member-order-390.png",
+      "sha256": "e6291d3a1b9afb51df8a0c659454b2013db7bbd5d189768038906a9c9ade2317",
+      "bytes": 186766,
+      "width": 390,
+      "height": 4079,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-two-customers/10-sales-both-orders-390.png",
+      "sha256": "73741db1111268fb482f13d162cf880c6c3f6e0f0259b7cc82e8ea1b7783b7cb",
+      "bytes": 171236,
+      "width": 390,
+      "height": 4984,
+      "visuallyObserved": true
+    }
+  ]
+}
