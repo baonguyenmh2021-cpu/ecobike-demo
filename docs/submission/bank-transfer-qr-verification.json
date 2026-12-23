@@ -22,5 +22,17 @@
     "code": "BIDV",
     "bin": "970418",
     "matched": true
+  },
+  "production": {
+    "deploymentId": "dpl_FRu5VdCEoFUAVxr8FfbKRhiqhmTE",
+    "sourceSha": "c573e1a619749f5bba0edda45b2cca87d9d6f6fd",
+    "verifiedAt": "2026-12-23T01:57:49.355Z",
+    "url": "https://ecobike-demo-baonguyen.vercel.app/assets/bidv-qr-c2_SkE_o.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytesMatchApproved": true,
+    "decodedDownloadedImage": true,
+    "apiHealthStatus": 200,
+    "cloudMutations": 0
   }
 }

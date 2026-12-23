@@ -42,6 +42,27 @@ checkout1440 and customer-detail390 screenshots into the same approved payload.
 Logs: `logs/bank-qr-image-build.log`, `bank-qr-image-components.log`,
 `bank-transfer-image-reviewed-browser.log`. No cloud data writes or money moved.
 
+Image source: [c573e1a](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/c573e1a619749f5bba0edda45b2cca87d9d6f6fd),
+pushed on the existing feature branch and fast-forward integrated/pushed.
+Post-integration root build PASS7.97s and focused real Chrome checkout/private
+detail/download/expiry journey1/1 PASS22.5s, all five widths;
+`logs/bank-qr-image-post-build.log`,
+`logs/bank-transfer-image-post-focused-browser.log`. Original received image
+and current screenshots were observed; all five checkout viewport screenshots
+were visually reviewed. Source does not change Backend or database state.
+
+Public image deployment: intended Vercel production
+`dpl_FRu5VdCEoFUAVxr8FfbKRhiqhmTE` READY on c573e1a, canonical alias
+https://ecobike-demo-baonguyen.vercel.app. At2026-12-23T01:57:49.355Z, actual
+entry `/assets/index-DNM9ksuE.js` references the reviewed QR asset. Public
+`/assets/bidv-qr-c2_SkE_o.png` returns200/image/png/209374 bytes with the same
+approved SHA256. The downloaded public PNG also passes the independent OpenCV
+account/static-payload/CRC check; proxied API health200. GET-only receipt and
+download are ignored under `test-results/live-demo/bank-qr-image-release-*.json`
+and `bank-qr-public-original.png`. Original-image delivery blocker is resolved;
+actual bank-app/name lookup/settlement and authenticated cloud workflow
+acceptance are not inferred from static image delivery.
+
 ## Validation evidence - initial text-only release
 
 - Root `npm.cmd run build` PASS; log
