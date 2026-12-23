@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { Pool } from 'pg';
 import { auditAccessibility } from './helpers/accessibility';
 
@@ -49,18 +49,20 @@ test('customer gets exact bank instructions after real checkout and in the priva
     await expect(instructions).toBeVisible();
     await expect(instructions.getByText('22.000.000 ₫',{exact:true})).toBeVisible();
     await expect(instructions.getByText(`ECO ${placed.code}`,{exact:true})).toBeVisible();
-    const imageProvided=existsSync('src/assets/payments/bidv-qr.jpg');
-    await expect(instructions.getByRole('img')).toHaveCount(imageProvided?1:0);
-    if(imageProvided){
-      await expect(instructions.getByRole('img')).toBeVisible();
-      expect(await instructions.getByRole('img').evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
-      const downloaded=page.waitForEvent('download');
-      await instructions.getByRole('link',{name:'Tải ảnh QR'}).click();
-      expect((await downloaded).suggestedFilename()).toBe('ecobike-bidv-qr-co-dinh.jpg');
-    }else{
-      await expect(instructions.getByText(/Ảnh QR chưa sẵn sàng/)).toBeVisible();
-      await expect(instructions.getByRole('link',{name:'Tải ảnh QR'})).toHaveCount(0);
-    }
+    const original=readFileSync('src/assets/payments/bidv-qr.png');
+    const originalHash=createHash('sha256').update(original).digest('hex');
+    expect(originalHash).toBe('d5b35c763c2df6003aa2b00282fd41cb4d709996c2f055f235a8fd4052293f66');
+    await expect(instructions.getByRole('img')).toBeVisible();
+    await expect.poll(()=>instructions.getByRole('img').evaluate((el:HTMLImageElement)=>
+      el.complete&&el.naturalWidth===701&&el.naturalHeight===860)).toBe(true);
+    await expect(instructions.getByText(/Ảnh QR chưa sẵn sàng/)).toHaveCount(0);
+    const downloaded=page.waitForEvent('download');
+    await instructions.getByRole('link',{name:'Tải ảnh QR'}).click();
+    const download=await downloaded;
+    expect(download.suggestedFilename()).toBe('ecobike-bidv-qr-co-dinh.png');
+    const downloadedPath=test.info().outputPath('downloaded-bank-qr.png');
+    await download.saveAs(downloadedPath);
+    expect(createHash('sha256').update(readFileSync(downloadedPath)).digest('hex')).toBe(originalHash);
     await instructions.getByRole('button',{name:'Sao chép nội dung',exact:true}).focus();
     await page.keyboard.press('Enter');
     expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(`ECO ${placed.code}`);
@@ -76,6 +78,8 @@ test('customer gets exact bank instructions after real checkout and in the priva
     await page.goto(`/account/orders/${placed.code}`);
     await expect(page.getByRole('heading',{name:'Thông tin đơn hàng',exact:true})).toBeVisible();
     await expect(instructions).toBeVisible();
+    await expect(instructions.getByRole('img')).toBeVisible();
+    await expect(instructions.getByRole('link',{name:'Tải ảnh QR'})).toBeVisible();
     for(const width of [390,768,1024,1440,1920]){
       await page.setViewportSize({width,height:1000});
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

@@ -29,13 +29,22 @@ ngày 23/12/2026. Đây là thông tin nhận tiền công khai, không phải t
 
 ## Ảnh gốc và thao tác
 
-- Ảnh nguyên bản được đặt ở `frontend/src/assets/payments/bidv-qr.jpg` sau khi
-  nhận tệp gốc và kiểm tra. Vite đóng gói thành URL cùng origin có hash.
+- Ảnh người dùng được lưu PNG lossless701x860 từ clipboard, giữ nguyên hình,
+  tại `frontend/src/assets/payments/bidv-qr.png`; không cắt/vẽ lại QR. Vite đóng
+  gói thành URL cùng origin có hash. Bộ chọn hỗ trợ JPG hoặc PNG và chỉ chọn
+  khi có đúng một ảnh nhận tiền; nhiều ảnh thì giữ fallback để tránh chọn nhầm.
+- OpenCV giải mã khớp tài khoản người dùng đã duyệt, BIDV BIN970418 theo danh mục
+  https://api.vietqr.io/v2/banks, QR cố định, VND, CRC hợp lệ, không chứa số tiền
+  hoặc nội dung chuyển khoản. Xem `docs/submission/bank-transfer-qr-verification.json`
+  và chạy `python scripts/verify-bank-qr.py` với OpenCV có sẵn trên máy. Đây là
+  kiểm tra dữ liệu QR; không phải tra cứu chủ tài khoản qua ngân hàng hay chuyển tiền.
 - Không có ảnh thì không tạo ảnh giả, request 404 hoặc link download hỏng: vẫn
   hiển thị thông tin tài khoản và ghi rõ ảnh chưa sẵn sàng. Lỗi tải ảnh cũng
   bỏ link download và giữ thông tin văn bản có thể chọn/sao chép.
 - Nút tải chỉ tải **ảnh QR cố định gốc**, không chèn số tiền/nội dung theo đơn
-  vào payload QR. Caption và nội dung copy nhắc khách nhập hai trường này riêng.
+  vào payload QR. Giữ đúng đuôi PNG/JPG. Browser kiểm tra bytes tải xuống trùng
+  SHA256 của ảnh được duyệt. Caption và nội dung copy nhắc khách nhập số tiền
+  và nội dung riêng; memo theo đơn không thay thế mã giao dịch trên sao kê.
 - Copy nội dung hoặc toàn bộ hướng dẫn dùng Clipboard API và có thông báo lỗi
   nếu trình duyệt từ chối. Khách vẫn chọn/sao chép văn bản bằng tay được.
 - Không gửi email/tin nhắn tự động, không yêu cầu khách bấm "đã trả tiền".

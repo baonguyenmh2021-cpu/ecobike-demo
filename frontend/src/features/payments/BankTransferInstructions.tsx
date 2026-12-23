@@ -16,6 +16,7 @@ export default function BankTransferInstructions({ amountDue, reference, disable
   const amount = cents === null ? '' : (cents / 100n).toString();
   const { bankName, accountName, accountNumber, qrImageUrl } = bankTransferConfig;
   const imageAvailable = Boolean(qrImageUrl) && !imageFailed;
+  const downloadName = `ecobike-bidv-qr-co-dinh${qrImageUrl && /\.png(?:$|[?#])/.test(qrImageUrl) ? '.png' : '.jpg'}`;
 
   async function copy(text: string) {
     setNotice('');
@@ -55,7 +56,7 @@ export default function BankTransferInstructions({ amountDue, reference, disable
             <img src={qrImageUrl!} alt={`QR nhận tiền ${bankName}, ${accountName}, tài khoản ${accountNumber}`}
               width={280} height={344} onError={() => setImageFailed(true)} />
             <figcaption>QR cố định: nhập số tiền và nội dung chuyển khoản được ghi bên cạnh.</figcaption>
-            <a href={qrImageUrl!} download="ecobike-bidv-qr-co-dinh.jpg">Tải ảnh QR</a>
+            <a href={qrImageUrl!} download={downloadName}>Tải ảnh QR</a>
           </figure>}
         </div>
         {!imageAvailable && <p className="bank-transfer-note">Ảnh QR chưa sẵn sàng. Bạn có thể dùng thông tin tài khoản bên trên và kiểm tra người nhận trong ứng dụng ngân hàng.</p>}

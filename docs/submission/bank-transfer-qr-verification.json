@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-23T01:48:24.488619+00:00",
+  "image": "frontend/src/assets/payments/bidv-qr.png",
+  "sha256": "d5b35c763c2df6003aa2b00282fd41cb4d709996c2f055f235a8fd4052293f66",
+  "width": 701,
+  "height": 860,
+  "bytes": 209374,
+  "decoder": "OpenCV 5.0.0",
+  "decoded": true,
+  "bankBin": "970418",
+  "receivingAccountMatchesApproved": true,
+  "fixedQr": true,
+  "currency": "VND",
+  "embeddedAmount": false,
+  "embeddedMemo": false,
+  "crcValid": true,
+  "nameSource": "user-supplied image; no bank account-name API lookup",
+  "paymentInitiated": false,
+  "provenance": "User-supplied image recovered from clipboard as lossless PNG; no crop or QR regeneration",
+  "bankDirectory": {
+    "source": "https://api.vietqr.io/v2/banks",
+    "code": "BIDV",
+    "bin": "970418",
+    "matched": true
+  }
+}

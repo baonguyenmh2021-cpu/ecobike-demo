@@ -1,7 +1,7 @@
 # Manual bank-transfer guidance, 23 December 2026
 
 Feature branch: `codex/nguyen/bank-transfer-qr`.
-Source: [7228dd6](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/7228dd66b96b821a8398aeb179e485fb0fd9f12b).
+Initial text release: [7228dd6](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/7228dd66b96b821a8398aeb179e485fb0fd9f12b).
 
 The former checkout success message told customers to contact the store for
 bank details. A shared, responsive instruction section now shows the public,
@@ -12,21 +12,37 @@ details. Clipboard errors keep selectable text available. The original QR,
 when supplied as an asset, has a download link and a fixed-QR explanation.
 Nothing marks an order as paid when viewing/copying/downloading instructions.
 
-## Original image gate
+## Original image gate - resolved
 
-The user attached a BIDV/VietQR picture in chat. Its original binary is **not
-available in the workspace at this checkpoint**. The agent requested the file
-at `D:\TKWeb\EcoBike Manager\bidv-qr.jpg` or as an attached file. There is no
-generated/reconstructed QR, placeholder image or broken request. The current
-screen honestly shows the receiving text and an image-unavailable message.
-Do not describe this checkpoint as completed QR image/scan acceptance.
+Initially the picture was visible in chat but no original file existed in the
+workspace. After the user sent the image again, the exact matching701x860 image
+was recovered from the clipboard and saved as lossless PNG without cropping or
+regenerating its QR: `frontend/src/assets/payments/bidv-qr.png`.
 
-Next: receive the original, inspect/decode it and compare its receiving account
-with the user-approved details, copy the unmodified image into
-`frontend/src/assets/payments/bidv-qr.jpg`, run the real-image browser/download
-checks and observe new screenshots before publishing the QR image.
+SHA256 `d5b35c763c2df6003aa2b00282fd41cb4d709996c2f055f235a8fd4052293f66`,
+209374 bytes. OpenCV5.0.0 decodes the approved receiving account, fixed QR,
+VND/no amount/no memo and a valid CRC. The public VietQR bank directory confirms
+BIDV/BIN970418. Name is read from the user-supplied image, not a bank-name lookup.
+See `docs/submission/bank-transfer-qr-verification.json` and the read-only
+`scripts/verify-bank-qr.py`; the application does not require OpenCV.
 
-## Validation evidence
+The shared component now supports the original PNG and preserves its download
+extension. Missing/broken and ambiguous JPG+PNG configurations retain the text
+fallback. The real browser test now **requires the reviewed PNG**, checks its
+dimensions and downloaded bytes against the approved hash; it no longer treats
+the missing-image browser branch as successful image delivery. Component tests
+retain the missing/broken-image and clipboard-failure coverage.
+
+Image follow-up verification: root build PASS12.28s, components25/25 PASS,
+strict component/affected E2E types PASS. Actual Chrome5/5 PASS, real API and
+guarded local57-table PostgreSQL; unchanged payment/POS/invoice/OTP/denial
+assertions, five-width full-page Axe/overflow. Observed actual QR screenshots
+at checkout1440, customer detail390 and POS1440. OpenCV also decodes the actual
+checkout1440 and customer-detail390 screenshots into the same approved payload.
+Logs: `logs/bank-qr-image-build.log`, `bank-qr-image-components.log`,
+`bank-transfer-image-reviewed-browser.log`. No cloud data writes or money moved.
+
+## Validation evidence - initial text-only release
 
 - Root `npm.cmd run build` PASS; log
   `logs/bank-transfer-reviewed-build.log`. Existing Vite >500 kB chunk warning
@@ -75,7 +91,7 @@ claim follows from this scoped change. See `docs/api/bank-transfer-instructions.
   ports49045/50045 closed on completion.
 - Source pushed on both feature and canonical integration; no main merge.
 
-## Public delivery
+## Public delivery - initial text-only release
 
 Vercel production `dpl_B3RvHQ4ZMfGfUHbkvGbigEtFyGMu` READY on source7228dd6;
 canonical alias https://ecobike-demo-baonguyen.vercel.app. Actual public HTML

@@ -53,6 +53,14 @@ describe('Manual bank-transfer instructions', () => {
     expect(screen.getByText(/Ảnh QR chưa sẵn sàng/)).toBeTruthy();
   });
 
+  it('downloads the supplied lossless PNG with its original format', () => {
+    bankTransferConfig.qrImageUrl = '/assets/bidv-qr-reviewed.png';
+    render(<BankTransferInstructions amountDue="22000000.00" reference="ECO ORD123" />);
+    expect(screen.getByRole('img').getAttribute('src')).toBe('/assets/bidv-qr-reviewed.png');
+    expect(screen.getByRole('link', { name: 'Tải ảnh QR' }).getAttribute('download'))
+      .toBe('ecobike-bidv-qr-co-dinh.png');
+  });
+
   it('removes the download after an image error and gives a copy fallback', async () => {
     const user = userEvent.setup();
     vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Permission denied'));

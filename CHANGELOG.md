@@ -2,7 +2,8 @@
 
 ## 23 December 2026 - manual bank-transfer instructions
 
-- Added user-approved public BIDV receiving details, exact outstanding amount, source-bound memo and clipboard actions after checkout, on private order detail and in saved POS bank-transfer drafts. Original QR image/download support is prepared; the original image file is still required and the UI explicitly handles its absence. Viewing/copying instructions never posts money, changes order status or issues stock.
+- Completed the original QR image: lossless701x860 PNG recovered from the user-supplied clipboard image, decoded/receiving-account/CRC verified without regenerating the QR. Display/download uses the reviewed exact bytes and correct PNG filename. Root build, components25/25, strict types and real Chrome5/5 with five-width Axe/observed QR screenshots PASS; both rendered desktop/mobile QR screenshots decode correctly. No automatic payment confirmation or cloud data mutation.
+- Added user-approved public BIDV receiving details, exact outstanding amount, source-bound memo and clipboard actions after checkout, on private order detail and in saved POS bank-transfer drafts. The initial text-only release handled the missing original image explicitly; that image gate is now resolved above. Viewing/copying instructions never posts money, changes order status or issues stock.
 - Tracking now provides a private/no-store, ownership-protected additive payment-instruction projection that excludes expired/final/non-transfer/paid orders. Guarded PostgreSQL6/6, components24/24, strict types, root build and real Chrome5/5 with five-width Axe/screenshots PASS. Original QR scan/image and full UC/workflow acceptance remain pending. See `docs/ui-ux/bank-transfer-guidance.md`.
 
 ## 22 December 2026 - approved demo catalogue

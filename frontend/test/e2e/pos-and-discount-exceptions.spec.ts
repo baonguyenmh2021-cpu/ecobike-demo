@@ -155,6 +155,8 @@ test('UC21 -> UC56 -> UC21 POS draft persists across logout, Owner approves exce
     const bankInstructions=page.getByRole('region',{name:'Hướng dẫn chuyển khoản'});
     await expect(bankInstructions.getByText(`ECO POS ${draftId}`,{exact:true})).toBeVisible();
     await expect(bankInstructions.getByText('9.500.000 ₫',{exact:true})).toBeVisible();
+    await expect(bankInstructions.getByRole('img')).toBeVisible();
+    await expect(bankInstructions.getByRole('link',{name:'Tải ảnh QR'})).toHaveAttribute('download','ecobike-bidv-qr-co-dinh.png');
     await captureWidths(page,'pos-bank-transfer');
     await page.getByLabel('Hình thức thanh toán').selectOption('CASH');
     await expect(bankInstructions).toHaveCount(0);
