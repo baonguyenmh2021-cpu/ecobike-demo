@@ -1,0 +1,77 @@
+{
+  "database": "ecobike_test_codex_nguyen_finance_20261202",
+  "prefix": "QUANTITY_b7c40fb0",
+  "records": [
+    {
+      "id": "7562",
+      "sku": "QUANTITY_b7c40fb0_AVAILABLE",
+      "label": "C\u00f2n 13 chi\u1ebfc",
+      "quantity": 13,
+      "status": "IN_STOCK"
+    },
+    {
+      "id": "7563",
+      "sku": "QUANTITY_b7c40fb0_LOW",
+      "label": "S\u1eafp h\u1ebft \u2014 c\u00f2n 2 chi\u1ebfc",
+      "quantity": 2,
+      "status": "LOW_STOCK"
+    },
+    {
+      "id": "7564",
+      "sku": "QUANTITY_b7c40fb0_EMPTY",
+      "label": "H\u1ebft h\u00e0ng \u00b7 0 chi\u1ebfc",
+      "quantity": 0,
+      "status": "OUT_OF_STOCK"
+    },
+    {
+      "id": "7565",
+      "sku": "QUANTITY_b7c40fb0_MISSING",
+      "label": "\u0110ang c\u1eadp nh\u1eadt s\u1ed1 l\u01b0\u1ee3ng",
+      "quantity": null,
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "7566",
+      "sku": "QUANTITY_b7c40fb0_ACCESSORY",
+      "label": "C\u00f2n 1.209 s\u1ea3n ph\u1ea9m",
+      "quantity": 1209,
+      "status": "IN_STOCK"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "guest-detail-390.png",
+      "sha256": "74b1142a5e2a1dd83f8d3e58dbdac3b962651d48faca7d9b528449413392ccd2",
+      "bytes": 132764
+    },
+    {
+      "file": "guest-list-768.png",
+      "sha256": "8638e72118bf4a5d38a5baad9b14866ebb651fa293c714266cc3b4110f3014c9",
+      "bytes": 191837
+    },
+    {
+      "file": "member-detail-1440.png",
+      "sha256": "62ea9e9d34ca6c83b03a6e9053c39460a89c14e9e6136e9d2eb822b1bddf1bdd",
+      "bytes": 319412
+    }
+  ],
+  "states": 3,
+  "contexts": 2,
+  "widths": [
+    390,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "note": "Projection fixtures only; no live/demo database mutation or stock workflow acceptance.",
+  "observedFinalCaptures": [
+    "guest-detail-390.png",
+    "guest-list-768.png",
+    "guest-detail-1024.png",
+    "member-detail-1440.png",
+    "guest-list-1920.png",
+    "member-home-1440.png"
+  ],
+  "finalBrowserResult": "PASS 1/1, 1.5m; 30 full-page Axe states; zero unexpected console/network errors"
+}

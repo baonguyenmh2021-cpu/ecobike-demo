@@ -15,10 +15,13 @@ export class ProductsService {
     const result = await this.database.query<{ page: { items: unknown[]; meta: unknown } }>(
       `WITH source AS MATERIALIZED (SELECT ecobike_catalog_page($1,$2,$3,$4,$5,$6,$7,$8,$9,NULL)::jsonb AS page)
        SELECT page || jsonb_build_object('items',COALESCE((SELECT jsonb_agg(
-         item || jsonb_build_object('list_price_exact',item->>'list_price','primary_image_url',
+         item || jsonb_build_object('list_price_exact',item->>'list_price',
+           'available_quantity',CASE WHEN inventory.available_quantity >= 0 THEN inventory.available_quantity ELSE NULL END,
+           'primary_image_url',
            CASE WHEN EXISTS(SELECT 1 FROM product_images pi WHERE pi.product_id=(item->>'id')::bigint
              AND pi.is_primary AND pi.storage_key LIKE 'reference:%') THEN NULL ELSE item->'primary_image_url' END)
-         ORDER BY ordinal) FROM jsonb_array_elements(page->'items') WITH ORDINALITY AS entries(item,ordinal)),
+         ORDER BY ordinal) FROM jsonb_array_elements(page->'items') WITH ORDINALITY AS entries(item,ordinal)
+         LEFT JOIN v_inventory inventory ON inventory.product_id=(item->>'id')::bigint),
        '[]'::jsonb)) AS page FROM source`,
       [filters.page, filters.limit, filters.q, filters.categoryId, filters.vehicleTypeId,
         filters.brandId, filters.minPrice, filters.maxPrice, filters.sort],
@@ -35,6 +38,7 @@ export class ProductsService {
         'vehicleTypeId', v.vehicle_type_id, 'vehicleTypeName', t.name,
         'listPrice', v.list_price, 'listPriceExact',v.list_price::text,'description', v.description, 'color', v.color,
         'stockStatus', v.stock_status,
+        'availableQuantity', CASE WHEN inventory.available_quantity >= 0 THEN inventory.available_quantity ELSE NULL END,
         'canAddToCart', v.stock_status IN ('IN_STOCK','LOW_STOCK'),
         'warrantyMonths', p.warranty_months,
         'batteryWarrantyMonths', p.battery_warranty_months,
@@ -67,6 +71,7 @@ export class ProductsService {
       ) AS data
       FROM v_public_catalog v
       JOIN products p ON p.id=v.id
+      LEFT JOIN v_inventory inventory ON inventory.product_id=v.id
       JOIN product_categories c ON c.id=v.category_id
       LEFT JOIN brands b ON b.id=v.brand_id
       LEFT JOIN vehicle_types t ON t.id=v.vehicle_type_id

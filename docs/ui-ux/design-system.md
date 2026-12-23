@@ -5,7 +5,7 @@
 - Storefront uses deep green `#173d32`, light green `#dbe5d4`, paper `#f6f7f2`, white and muted gold `#e8c88c`. Red is reserved for errors. Avoid neon gradients and glass effects.
 - Typography uses `Be Vietnam Pro` when available, then `Segoe UI` and sans-serif. Display headings use a tight line height; form labels remain readable at small viewports.
 - Spacing follows a small set of repeated values: 12, 18, 24, 36, 54 and 76px. Controls use a small radius and visible border. Focus indicators are visible on links, buttons and fields.
-- Product data comes from PostgreSQL. Product photos are shown only when the stored URL loads; otherwise a clearly labeled fallback appears. Stock is a public tier, never an exact count.
+- Product data comes from PostgreSQL. Product photos are shown only when the stored URL loads; otherwise a clearly labeled fallback appears. Per the23 December2026 user decision, home/list/detail show exact **available-to-order** quantities alongside the existing stock tier: `Còn 8 chiếc`, `Sắp hết — còn 2 chiếc`, `Hết hàng · 0 chiếc`. Accessories use `sản phẩm`. Unknown inventory is `Đang cập nhật số lượng`, never an invented zero. Keep physical/reserved/quarantine counts and costs private. Detail explains that checkout revalidates stock; see [catalogue API](../api/products.md).
 
 ## Layouts
 

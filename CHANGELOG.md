@@ -1,5 +1,10 @@
 # Changelog
 
+## 23 December2026 - customer available-stock quantities
+
+- Home, product list/search and detail now display the number customers can order, for both guests and signed-in customers. Counts reuse physical minus reserved minus quarantined stock; zero, low-stock and unknown inventory remain distinct. Detail explains checkout revalidation; stock labels are more readable and long SKUs wrap within cards.
+- Public APIs add only available quantity and disable response storage. Internal inventory counts, costs and serials remain private; baseline schema, stock thresholds, checkout and inventory writes are unchanged. See [API contract](docs/api/products.md) and [targeted verification](docs/testing/catalog-stock.md). This implements the user's newly approved public quantity scope, not full UC04/UC05/WF01 acceptance.
+
 ## 23 December 2026 - fresh illustrated guest/account delivery walkthrough
 
 - Rebuilt the walkthrough from initial product selection through both customer delivered views, using44 observed original screenshots from one fresh Chrome/API/isolated PostgreSQL run, two DELIVERY orders and distinct vehicle serials. Added a reproducible browser scenario, four-machine role assignment, exact buttons and presenter lines; previous guides remain historical references.

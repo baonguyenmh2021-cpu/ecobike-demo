@@ -24,7 +24,8 @@ test('UC04/05 public list, search, detail, errors and field privacy', async () =
     const active = await db.query("SELECT count(*)::int AS count FROM products WHERE status='ACTIVE'");
     assert.equal(list.meta.totalItems, active.rows[0].count);
     assert.equal(list.meta.page, 1); assert.equal(list.meta.totalPages, Math.ceil(active.rows[0].count / 12));
-    assert.ok(list.items.every((p) => p.stock_status && !('cost_price_reference' in p) && !('available_quantity' in p)));
+    assert.ok(list.items.every((p) => p.stock_status && !('cost_price_reference' in p)
+      && (p.available_quantity === null || (Number.isInteger(p.available_quantity) && p.available_quantity >= 0))));
     const [nextStatus, next] = await get('?page=2');
     assert.equal(nextStatus, 200); assert.ok(next.items.every((p) => !list.items.some((first) => first.sku === p.sku)));
     const sku = list.items[0].sku;

@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Header, Param, Query } from '@nestjs/common';
 import { ProductsService } from './products.service';
 
 function positiveInteger(value: string | undefined, fallback: number, max: number): number {
@@ -51,12 +51,15 @@ export class ProductsController {
   }
 
   @Get()
+  @Header('Cache-Control', 'no-store')
   catalog(@Query() query: Record<string, string | undefined>) { return this.list(query); }
 
   @Get('search')
+  @Header('Cache-Control', 'no-store')
   search(@Query() query: Record<string, string | undefined>) { return this.list(query); }
 
   @Get(':sku')
+  @Header('Cache-Control', 'no-store')
   detail(@Param('sku') sku: string) {
     if (!sku || sku.length > 80) throw new BadRequestException();
     return this.products.detail(sku);

@@ -7,6 +7,9 @@
 /* Preserve all exact-price digits without forcing the page wider than its viewport. */
 .detail-price{font-size:clamp(1.3rem,2.6vw,2.4rem);overflow-wrap:anywhere}
 .product-copy strong,.home-product-info strong{overflow-wrap:anywhere}
+.stock-note{margin:8px 0 0;color:#526255;font-size:.84rem;line-height:1.6}
+.product-copy .stock,.detail-copy .stock,.home-product-info .stock{font-size:.9rem;letter-spacing:0;text-transform:none}
+.product-copy .sku,.detail-copy .sku,.home-product-info p{overflow-wrap:anywhere}
 
 /* Size replaced images against the ratio box, not an intrinsic grid track.
    Portrait/square originals must remain fully visible in landscape frames. */
