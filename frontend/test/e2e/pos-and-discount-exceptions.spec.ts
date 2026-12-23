@@ -151,6 +151,13 @@ test('UC21 -> UC56 -> UC21 POS draft persists across logout, Owner approves exce
     await captureWidths(page, 'uc21-pos');
 
     await page.getByLabel(new RegExp(`Số khung xe · ${sku}`)).selectOption({ label: frame });
+    await page.getByLabel('Hình thức thanh toán').selectOption('BANK_TRANSFER');
+    const bankInstructions=page.getByRole('region',{name:'Hướng dẫn chuyển khoản'});
+    await expect(bankInstructions.getByText(`ECO POS ${draftId}`,{exact:true})).toBeVisible();
+    await expect(bankInstructions.getByText('9.500.000 ₫',{exact:true})).toBeVisible();
+    await captureWidths(page,'pos-bank-transfer');
+    await page.getByLabel('Hình thức thanh toán').selectOption('CASH');
+    await expect(bankInstructions).toHaveCount(0);
     await page.getByLabel(/Đã thu đủ/).check();
     await page.getByLabel(/Phát hành luôn chứng từ nội bộ/).check();
     await page.getByRole('button', { name: 'Chốt bán hàng & xuất kho', exact: true }).click();

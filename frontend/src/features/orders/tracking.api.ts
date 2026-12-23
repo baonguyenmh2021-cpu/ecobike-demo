@@ -17,6 +17,7 @@ export interface TrackingDetail {
   total: string;
   placedAt: string;
   holdExpiresAt: string | null;
+  bankTransfer?: { amountDue: string; reference: string } | null;
   items: Array<{ sku: string; name: string; quantity: number;
     unitPrice: string; discountAmount: string; taxAmount: string }>;
   shipments: Array<{ status: string; trackingCode: string | null;

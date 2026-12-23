@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Headers, Param, Post, Query,
+import { BadRequestException, Body, Controller, Get, Header, Headers, Param, Post, Query,
   Res } from '@nestjs/common';
 import { CartsService } from '../carts/carts.service';
 import { OrdersService } from './orders.service';
@@ -44,6 +44,7 @@ export class OrdersController {
   }
 
   @Get(':code/tracking')
+  @Header('Cache-Control', 'private, no-store')
   detail(@Param('code') code: string, @Headers('cookie') cookie: string | undefined) {
     return this.tracking.detail(code, cookie);
   }

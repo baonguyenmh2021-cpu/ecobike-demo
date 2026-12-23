@@ -6,6 +6,7 @@ import { cancelOrder, getTracking, type TrackingDetail } from './tracking.api';
 import './tracking.css';
 import OrderHoldStatus, { useOrderHold } from './OrderHoldStatus';
 import OrderNextStep from './OrderNextStep';
+import BankTransferInstructions from '../payments/BankTransferInstructions';
 
 const labels: Record<string, string> = {
   PLACED: 'Đã đặt',
@@ -191,6 +192,11 @@ function OrderDetailPanelContent({
           <strong>{money(Number(detail.total))}</strong>
         </div>
       </div>
+
+      {detail.bankTransfer && <BankTransferInstructions key={detail.code}
+        amountDue={detail.bankTransfer.amountDue} reference={detail.bankTransfer.reference}
+        disabledReason={detail.status === 'PLACED' && (!hold.valid || hold.expired)
+          ? 'Đơn đã hết hạn giữ hàng hoặc chưa xác định được thời hạn. Liên hệ cửa hàng trước khi chuyển tiền.' : null} />}
 
       <h3>Giao hàng</h3>
       {detail.shipments.length === 0 ? (

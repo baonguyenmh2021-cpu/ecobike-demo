@@ -1,5 +1,10 @@
 # Changelog
 
+## 23 December 2026 - manual bank-transfer instructions
+
+- Added user-approved public BIDV receiving details, exact outstanding amount, source-bound memo and clipboard actions after checkout, on private order detail and in saved POS bank-transfer drafts. Original QR image/download support is prepared; the original image file is still required and the UI explicitly handles its absence. Viewing/copying instructions never posts money, changes order status or issues stock.
+- Tracking now provides a private/no-store, ownership-protected additive payment-instruction projection that excludes expired/final/non-transfer/paid orders. Guarded PostgreSQL6/6, components24/24, strict types, root build and real Chrome5/5 with five-width Axe/screenshots PASS. Original QR scan/image and full UC/workflow acceptance remain pending. See `docs/ui-ux/bank-transfer-guidance.md`.
+
 ## 22 December 2026 - approved demo catalogue
 
 - Published12 additional demo SKUs with24 original, model/color-reviewed photos on Neon through the user's explicit BOOTSTRAP/OPENING exception. Exact approved prices/costs, balanced synthetic units/ledger, collision/replay/rollback guards and one honest technical audit preserve all existing history and57 tables.

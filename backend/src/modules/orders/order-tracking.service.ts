@@ -214,11 +214,24 @@ export class OrderTrackingService {
       code: string; status: string; payment_status: string; fulfillment_method: string;
       receiver_name: string; receiver_phone: string | null; shipping_address: string | null;
       subtotal: string; discount_amount: string; shipping_fee: string; tax_amount: string;
-      total_amount: string; placed_at: Date; hold_expires_at: Date | null }>(`
-      SELECT id,customer_id,code,status,payment_status,fulfillment_method,
-        receiver_name,receiver_phone,shipping_address,subtotal,discount_amount,
-        shipping_fee,tax_amount,total_amount,placed_at,hold_expires_at
-      FROM orders WHERE code=$1`, [code]);
+      total_amount: string; placed_at: Date; hold_expires_at: Date | null;
+      bank_transfer_due: string | null }>(`
+      SELECT o.id,o.customer_id,o.code,o.status,o.payment_status,o.fulfillment_method,
+        o.receiver_name,o.receiver_phone,o.shipping_address,o.subtotal,o.discount_amount,
+        o.shipping_fee,o.tax_amount,o.total_amount,o.placed_at,o.hold_expires_at,
+        CASE WHEN o.channel='ONLINE' AND checkout.preference='BANK_TRANSFER'
+          AND o.status IN ('PLACED','CONFIRMED','PICKED','HANDED_OVER','DELIVERED','COMPLETED')
+          AND o.payment_status IN ('UNPAID','PARTIALLY_PAID')
+          AND (o.status<>'PLACED' OR o.hold_expires_at>clock_timestamp())
+          AND o.total_amount>received.paid_amount
+        THEN (o.total_amount-received.paid_amount)::text ELSE NULL END AS bank_transfer_due
+      FROM orders o
+      LEFT JOIN LATERAL (SELECT a.after_json->>'paymentPreference' AS preference
+        FROM audit_logs a WHERE a.entity='orders' AND a.entity_id=o.id
+          AND a.action='CHECKOUT_PLACED' ORDER BY a.id DESC LIMIT 1) checkout ON true
+      CROSS JOIN LATERAL (SELECT COALESCE(sum(p.amount),0) AS paid_amount
+        FROM payments p WHERE p.order_id=o.id AND p.status='SUCCESS') received
+      WHERE o.code=$1`, [code]);
     if (!order.rows[0]) throw new ForbiddenException('Không thể truy cập đơn.');
     const row = order.rows[0];
     let allowed = false;
@@ -254,6 +267,9 @@ export class OrderTrackingService {
       subtotal: row.subtotal, discountAmount: row.discount_amount,
       shippingFee: row.shipping_fee, taxAmount: row.tax_amount,
       total: row.total_amount, placedAt: row.placed_at, holdExpiresAt: row.hold_expires_at,
+      bankTransfer: row.bank_transfer_due === null ? null : {
+        amountDue: row.bank_transfer_due, reference: `ECO ${row.code}`,
+      },
       items: items.rows.map((item) => ({ sku: item.sku_snapshot, name: item.name_snapshot,
         quantity: item.quantity, unitPrice: item.unit_price,
         discountAmount: item.discount_amount, taxAmount: item.tax_amount })),

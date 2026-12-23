@@ -119,3 +119,63 @@ test('UC13 account tracking is restricted to the owning customer', async () => {
     await app.close();
   }
 });
+
+test('bank-transfer guidance is private, exact, read-only and unavailable for ineligible orders', async () => {
+  const app = await NestFactory.create(AppModule, { logger: ['error'] });
+  configureHttpApp(app); await listenHttp(app);
+  const db = app.get(DatabaseService);
+  const base = `http://127.0.0.1:${app.getHttpServer().address().port}/api`;
+  try {
+    assert.equal((await db.query('SELECT current_database() AS name')).rows[0].name, process.env.DB_NAME);
+    const customer = (await db.query(`SELECT c.id FROM customers c JOIN users u ON u.id=c.user_id
+      WHERE u.username='demo_user'`)).rows[0];
+    assert.ok(customer);
+    const login = await fetch(`${base}/auth/login`, { method:'POST', headers:{'content-type':'application/json'},
+      body:JSON.stringify({identifier:'demo_user',password:'Demo@1234'}) });
+    assert.equal(login.status,200);
+    const cookie=(login.headers.get('set-cookie')??'').split(';')[0];
+    const code=`ORD${randomUUID().replaceAll('-','').slice(0,16)}`;
+    const inserted = await db.query(`INSERT INTO orders(code,customer_id,channel,status,payment_status,
+      receiver_name,subtotal,total_amount,placed_at,fulfillment_method,hold_expires_at)
+      VALUES($1,$2,'ONLINE','PLACED','UNPAID','QR fixture',9007199254740993.00,
+      9007199254740993.00,now(),'PICKUP',now()+interval '30 minutes') RETURNING id`,[code,customer.id]);
+    const id=inserted.rows[0].id;
+    const read=async()=>{const r=await fetch(`${base}/orders/${code}/tracking`,{headers:{cookie}});
+      assert.equal(r.status,200);assert.match(r.headers.get('cache-control')??'',/no-store/);return r.json();};
+    assert.equal((await read()).bankTransfer,null,'no checkout proof must not offer a transfer');
+    await db.query(`INSERT INTO audit_logs(action,entity,entity_id,after_json)
+      VALUES('CHECKOUT_PLACED','orders',$1,$2::json)`,[id,JSON.stringify({paymentPreference:'BANK_TRANSFER'})]);
+    const before=await db.query(`SELECT (SELECT row_to_json(o) FROM orders o WHERE o.id=$1) AS source,
+      (SELECT count(*)::int FROM audit_logs WHERE entity='orders' AND entity_id=$1) AS audits,
+      (SELECT count(*)::int FROM payments WHERE order_id=$1) AS payments`,[id]);
+    assert.deepEqual((await read()).bankTransfer,{amountDue:'9007199254740993.00',reference:`ECO ${code}`});
+    const after=await db.query(`SELECT (SELECT row_to_json(o) FROM orders o WHERE o.id=$1) AS source,
+      (SELECT count(*)::int FROM audit_logs WHERE entity='orders' AND entity_id=$1) AS audits,
+      (SELECT count(*)::int FROM payments WHERE order_id=$1) AS payments`,[id]);
+    assert.deepEqual(after.rows,before.rows,'reading instructions never posts payment or alters source/audit');
+    assert.equal((await fetch(`${base}/orders/${code}/tracking`)).status,403);
+    const staff=await fetch(`${base}/auth/login`,{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({identifier:'demo_sales',password:'Demo@1234'})});
+    assert.equal(staff.status,200);
+    assert.equal((await fetch(`${base}/orders/${code}/tracking`,{headers:{cookie:(staff.headers.get('set-cookie')??'').split(';')[0]}})).status,403);
+    await db.query(`INSERT INTO payments(order_id,method,amount,status,idempotency_key,paid_at)
+      VALUES($1,'BANK_TRANSFER',100,'SUCCESS',$2,now()),($1,'BANK_TRANSFER',200,'FAILED',$3,NULL)`,
+      [id,`qr-paid-${randomUUID()}`,`qr-failed-${randomUUID()}`]);
+    await db.query(`UPDATE orders SET payment_status='PARTIALLY_PAID' WHERE id=$1`,[id]);
+    assert.equal((await read()).bankTransfer.amountDue,'9007199254740893.00');
+    await db.query(`UPDATE orders SET hold_expires_at=now()-interval '1 second' WHERE id=$1`,[id]);
+    assert.equal((await read()).bankTransfer,null,'expired PLACED order cannot solicit a transfer');
+    await db.query(`UPDATE orders SET status='CONFIRMED' WHERE id=$1`,[id]);
+    assert.equal((await read()).bankTransfer.amountDue,'9007199254740893.00','confirmed source has no placement hold restriction');
+    for(const status of ['CANCELED','CANCEL_REQUESTED','RETURNED']){
+      await db.query('UPDATE orders SET status=$2 WHERE id=$1',[id,status]);
+      assert.equal((await read()).bankTransfer,null,status);
+    }
+    await db.query(`UPDATE orders SET status='CONFIRMED',payment_status='PAID' WHERE id=$1`,[id]);
+    assert.equal((await read()).bankTransfer,null);
+    await db.query(`UPDATE orders SET payment_status='UNPAID' WHERE id=$1`,[id]);
+    await db.query(`INSERT INTO audit_logs(action,entity,entity_id,after_json)
+      VALUES('CHECKOUT_PLACED','orders',$1,$2::json)`,[id,JSON.stringify({paymentPreference:'COD'})]);
+    assert.equal((await read()).bankTransfer,null,'latest native source proof controls the payment preference');
+  } finally { await app.close(); }
+});

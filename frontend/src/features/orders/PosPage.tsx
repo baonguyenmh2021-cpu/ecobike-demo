@@ -21,6 +21,8 @@ import {
 } from './pos.api';
 import './pos.css';
 import PosDraftExitGuard from './PosDraftExitGuard';
+import BankTransferInstructions from '../payments/BankTransferInstructions';
+import { useOrderHold } from './OrderHoldStatus';
 
 interface DraftLineEdit {
   productId: string;
@@ -40,6 +42,7 @@ export default function PosPage() {
   const [recentOrders, setRecentOrders] = useState<PosOrderListItem[]>([]);
 
   const [activeDraft, setActiveDraft] = useState<PosDraft | null>(null);
+  const paymentHold = useOrderHold(activeDraft?.expiresAt ?? null, activeDraft ? 'PLACED' : 'NONE');
   const [customerId, setCustomerId] = useState('');
   const [lines, setLines] = useState<DraftLineEdit[]>([]);
   const [addProductId, setAddProductId] = useState('');
@@ -722,6 +725,11 @@ export default function PosPage() {
                   </div>
 
                   {paymentMethod === 'BANK_TRANSFER' && (
+                    <><BankTransferInstructions key={activeDraft.id} amountDue={activeDraft.total}
+                      reference={`ECO POS ${activeDraft.id}`}
+                      disabledReason={draftDirty ? 'Lưu cập nhật nháp để lấy đúng số tiền trước khi chuyển khoản.'
+                        : !approvalReady ? 'Đơn cần được duyệt trước khi nhận chuyển khoản.'
+                          : !paymentHold.valid || paymentHold.expired ? 'Đơn nháp đã hết hạn hoặc thiếu thời hạn. Tải lại đơn trước khi nhận chuyển khoản.' : null} />
                     <div className="pos-field">
                       <label htmlFor="pos-bank-ref">Mã tham chiếu ngân hàng</label>
                       <input
@@ -734,7 +742,7 @@ export default function PosPage() {
                         onChange={(e) => setBankReference(e.target.value)}
                         placeholder="VD: FT261208001"
                       />
-                    </div>
+                    </div></>
                   )}
 
                   <label className="pos-checkbox" htmlFor="pos-paid-confirm">

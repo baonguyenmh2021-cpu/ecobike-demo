@@ -7,6 +7,8 @@ import StoreHeader from '../products/StoreHeader';
 import { getQuote, placeOrder, type FulfillmentMethod, type PlacedOrder,
   type Quote } from './checkout.api';
 import './checkout.css';
+import BankTransferInstructions from '../payments/BankTransferInstructions';
+import { useOrderHold } from '../orders/OrderHoldStatus';
 
 export default function CheckoutPage() {
   const [cart, setCart] = useState<Cart | null>(null);
@@ -128,6 +130,7 @@ export default function CheckoutPage() {
     } finally { setBusy(false); }
   }
 
+  const placedHold = useOrderHold(placed?.holdExpiresAt ?? null, placed ? 'PLACED' : 'NONE');
   return <div className="store-page"><StoreHeader /><main className="store-main checkout-main">
     <Link className="back-link" to="/cart">← Quay lại giỏ hàng</Link>
     <p className="eyebrow">Cửa hàng / Đặt hàng</p><h1>Xác nhận đặt hàng</h1>
@@ -136,7 +139,12 @@ export default function CheckoutPage() {
     {placed ? <section className="checkout-success" role="status"><h2>Đã đặt đơn {placed.code}</h2>
       <p>Trạng thái: đã đặt, chưa thanh toán. Hàng được giữ đến {new Date(placed.holdExpiresAt).toLocaleString('vi-VN')}.</p>
       <p>Tổng tạm tính đã chốt: <strong>{money(Number(placed.total))}</strong>{placed.promotionCode ? ` (đã giảm ${money(Number(placed.discountAmount ?? 0))} với mã ${placed.promotionCode})` : ''}.</p>
-      {paymentPreference === 'BANK_TRANSFER' && <p>Đơn đang chờ đối chiếu chuyển khoản. Liên hệ cửa hàng để nhận thông tin thanh toán; chỉ nhân viên có quyền mới xác nhận đã thu tiền.</p>}
+      {paymentPreference === 'BANK_TRANSFER' && <>
+        <p>Đơn đang chờ đối chiếu chuyển khoản. Cửa hàng xác nhận sau khi kiểm tra tiền thực nhận.</p>
+        <BankTransferInstructions key={placed.code} amountDue={placed.total} reference={`ECO ${placed.code}`}
+          disabledReason={!placedHold.valid || placedHold.expired
+            ? 'Đã hết thời hạn giữ hàng. Liên hệ cửa hàng trước khi chuyển tiền.' : null} />
+      </>}
       <p><Link to={`/track-order?code=${encodeURIComponent(placed.code)}`}>
         Xác minh email và theo dõi đơn</Link></p></section> :
       cart && !cart.canCheckout ? <p>Giỏ có sản phẩm cần điều chỉnh. <Link to="/cart">Xem giỏ hàng</Link></p> :
