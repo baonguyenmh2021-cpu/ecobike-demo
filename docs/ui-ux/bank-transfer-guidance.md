@@ -1,6 +1,7 @@
 # Manual bank-transfer guidance, 23 December 2026
 
 Feature branch: `codex/nguyen/bank-transfer-qr`.
+Source: [7228dd6](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/7228dd66b96b821a8398aeb179e485fb0fd9f12b).
 
 The former checkout success message told customers to contact the store for
 bank details. A shared, responsive instruction section now shows the public,
@@ -61,3 +62,33 @@ All mutation fixtures use the guarded local
 credentials or grants were changed. Backend and browser DB suites are serialized.
 Only runner-owned test servers are stopped. No full UC/16-workflow or VERIFIED
 claim follows from this scoped change. See `docs/api/bank-transfer-instructions.md`.
+
+## Post-integration
+
+- Root build PASS8.76s, `logs/bank-transfer-post-build.log`.
+- PostgreSQL/API6/6 PASS65.26s, `logs/bank-transfer-post-backend.log`.
+- Chrome5/5 PASS1.3m, `logs/bank-transfer-post-recheck-browser.log`, with the
+  same five-width/full-page Axe/financial/stock/permission assertions. An earlier
+  post runner exited1 before Playwright produced any output; its API/Vite logs
+  and empty browser log remain `logs/bank-transfer-post-*.log`. It is not
+  counted as a browser pass. The unchanged complete rerun passed; runner-owned
+  ports49045/50045 closed on completion.
+- Source pushed on both feature and canonical integration; no main merge.
+
+## Public delivery
+
+Vercel production `dpl_B3RvHQ4ZMfGfUHbkvGbigEtFyGMu` READY on source7228dd6;
+canonical alias https://ecobike-demo-baonguyen.vercel.app. Actual public HTML
+loads `/assets/index-BqUvvrSA.js`, containing the new receiving instructions
+and missing-image fallback. Both direct Render and proxied health return200.
+GET-only receipts are in ignored `test-results/live-demo/bank-transfer-release-*.json`.
+
+Backend Render management is not connected to this agent. The direct
+nonexistent-order tracking probe still returns403 without the newly added
+private/no-store header, so deployment of the Backend projection is **not
+confirmed**; source availability on GitHub is not runtime deployment proof.
+Checkout success/POS instructions are in the delivered frontend; private order
+detail needs the updated Backend projection. User can deploy the latest
+`codex/fullstack-integration` commit via the existing Render service's Manual
+Deploy, then verify the real authorized order response. No real bank transfer,
+mailbox delivery, authenticated cloud journey or QR-image scan is claimed.
