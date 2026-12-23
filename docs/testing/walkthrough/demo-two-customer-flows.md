@@ -1,8 +1,10 @@
 # Demo đặt hàng EcoBike — Khách vãng lai và khách có tài khoản
 
+> **Bộ ảnh phạm vi đặt hàng trước đây.** Người dùng đã chọn mở rộng đến giao thành công: xem **[Kịch bản hai khách → đối chiếu → xuất kho → giao thành công](./demo-two-customer-delivery.md)**. Giữ nguyên 19 ảnh và bằng chứng bên dưới: hai đơn này là PICKUP, chưa thanh toán; không dùng chúng làm bằng chứng đã chạy giao hàng.
+
 **Thời lượng trình bày: 12–13 phút, tối đa 15 phút.** [Mở website EcoBike](https://ecobike-demo-baonguyen.vercel.app). Hướng dẫn có **19 ảnh chụp Chrome thật** từ cùng một lần chạy.
 
-Kịch bản đã chốt: **một khách không đăng nhập đặt đơn → một khách đăng nhập đặt đơn → nhân viên Bán hàng xem đúng hai đơn mới**. Cả hai chọn chuyển khoản và xem QR; phần trình diễn kết thúc ở **đơn đã đặt, chưa thanh toán, nhân viên đã xem thông tin**.
+Phạm vi lần chụp này: **một khách không đăng nhập đặt đơn → một khách đăng nhập đặt đơn → nhân viên Bán hàng xem đúng hai đơn mới**. Cả hai chọn chuyển khoản và xem QR; phần trình diễn kết thúc ở **đơn đã đặt, chưa thanh toán, nhân viên đã xem thông tin**.
 
 ## Gọi workflow này thế nào khi trình bày với thầy?
 

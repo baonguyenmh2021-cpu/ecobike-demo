@@ -8,8 +8,9 @@ Bộ tài liệu này tổng hợp toàn bộ **4 chặng thao tác trực tiế
 
 ### Kịch bản trình bày ngắn
 
-- **[Kịch bản đã chốt: Demo đặt hàng EcoBike — Khách vãng lai và khách có tài khoản (10–15 phút)](./demo-two-customer-flows.md)** — ba phiên trình duyệt độc lập, hai đơn mới, OTP tra cứu khách vãng lai, lịch sử khách đăng nhập và Bán hàng mở cả hai đơn; có ảnh từng bước. Phần đặt hàng/tiếp nhận của WF01, dừng trước thu tiền và xuất kho; phân biệt OTP outbox test với thư Gmail thật.
-- [Phương án trước: mua xe và hậu mãi](./demo-10-15-minutes.md) được giữ tham khảo; bản hai luồng phía trên là kịch bản người dùng chọn sau cùng.
+- **[Kịch bản hiện tại: Hai cách mua hàng → giao thành công (mục tiêu 15 phút)](./demo-two-customer-delivery.md)** — hai đơn DELIVERY mới, khách vãng lai/thành viên, Kế toán → Bán hàng → Kho → vận đơn → cả hai khách thấy Đã giao; có phân công bốn máy, nút bấm, phiếu A/B và năm ảnh Chặng 2 được ghi rõ dùng lại. Đã đối chiếu source; lượt diễn tập trọn hai đơn và thời lượng còn NOT_RUN, không giả chứng cứ tiền/giao hàng.
+- [Bộ 19 ảnh hai luồng đặt hàng trước đây](./demo-two-customer-flows.md) giữ nguyên cùng-run evidence đến bước Bán hàng xem đơn. Hai đơn ảnh cũ là PICKUP/UNPAID, không dùng lại cho phần giao vận của kịch bản hiện tại.
+- [Phương án trước: mua xe và hậu mãi](./demo-10-15-minutes.md) được giữ tham khảo.
 
 ### 1. Xem trực tiếp trên GitHub (Markdown + ảnh `./assets/`)
 

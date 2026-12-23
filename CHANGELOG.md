@@ -1,5 +1,10 @@
 # Changelog
 
+## 23 December 2026 - two-customer delivery presentation script
+
+- Extended the selected presentation scope to two fresh DELIVERY orders, guest email lookup versus account history, Accountant reconciliation, Sales confirmation, Warehouse serial/issue and manual handover/delivery updates, ending on both customer views. Added exact buttons/routes, four-machine assignment, a15-minute target and an A/B evidence sheet.
+- Documentation only: five observed original Stage2 screenshots are explicitly reused for ORD4667, not presented as a new two-order vehicle delivery run. Prior19-image PICKUP/unpaid evidence is preserved and clearly separated. New end-to-end rehearsal/timing/real email/settlement/delivery remain NOT_RUN; application, deployments and UC/WF statuses unchanged.
+
 ## 23 December 2026 - two customer ordering demonstration
 
 - Added the selected guest-versus-account ordering script with same-run Chrome screenshots, role-specific steps and presenter lines for a10–15 minute presentation. Three isolated browser contexts create two unpaid orders, verify the guest's order-specific email challenge, show the account's own history and let Sales inspect both. Scope ends before money/stock issue/delivery; local encrypted-outbox OTP is distinct from actual Gmail delivery.

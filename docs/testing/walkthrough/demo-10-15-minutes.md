@@ -1,6 +1,6 @@
 # Kịch bản demo nhanh EcoBike — Hành trình mua xe và hậu mãi
 
-> **Phương án trước, giữ để tham khảo.** Kịch bản người dùng đã chốt sau cùng là **[Demo đặt hàng — Khách vãng lai và khách có tài khoản](./demo-two-customer-flows.md)**: hai đơn mới và Bán hàng tiếp nhận, có ảnh từng bước, không gồm Kế toán/bảo hành trong phần demo ngắn.
+> **Phương án trước, giữ để tham khảo.** Kịch bản hiện tại là **[Hai cách mua hàng → giao thành công](./demo-two-customer-delivery.md)**: hai đơn DELIVERY mới, đối chiếu tiền, xác nhận, xuất kho và giao vận. [Bộ ảnh đặt hàng trước đây](./demo-two-customer-flows.md) vẫn giữ nguyên phạm vi đã chạy; bản mở rộng chưa diễn tập trọn hai đơn.
 
 **Thời lượng:** 10 phút cho luồng chính, thêm 3–4 phút cho hậu mãi và câu hỏi. **Website:** [EcoBike](https://ecobike-demo-baonguyen.vercel.app).
 
