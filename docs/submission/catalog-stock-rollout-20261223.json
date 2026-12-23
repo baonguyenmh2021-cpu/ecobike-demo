@@ -1,0 +1,33 @@
+{
+  "checkedDate": "2026-12-23",
+  "feature": "public available-to-order quantities",
+  "applicationSourceSha": "c08bf74bae111cf81e203623bc084045e0357efc",
+  "deployedSourceSha": "ce5a37fc834ddf76672d9370c61aba8df73c6836",
+  "branch": "codex/fullstack-integration",
+  "frontend": {
+    "project": "ecobike-demo-baonguyen",
+    "projectId": "prj_qwwsc3FKsnMYjSANAydkNiiCL4tX",
+    "deploymentId": "dpl_BR4qSQh4iPyGSEjuc3Ze3w6BRzWq",
+    "target": "production",
+    "state": "READY",
+    "url": "https://ecobike-demo-baonguyen.vercel.app",
+    "asset": "/assets/index-BtgIXyG2.js",
+    "publicHttpStatus": 200,
+    "quantityCopyInPublicBundle": true
+  },
+  "backend": {
+    "url": "https://ecobike-demo.onrender.com",
+    "serviceId": "srv-dckreqmq1p3s73d45qq0",
+    "state": "OLD_API_OBSERVED_AWAITING_RENDER",
+    "httpStatus": 200,
+    "availableFieldObserved": false,
+    "userReported": "Deployment started; awaiting Live"
+  },
+  "onlineReadOnly": true,
+  "cloudFixtureWrites": false,
+  "schemaChanges": false,
+  "scope": "Read-only catalogue rollout; not complete UC/workflow or payment/delivery acceptance.",
+  "lastPublicReadAt": "2026-12-23T10:51:54.972Z",
+  "onlineQuantityBrowserAcceptance": "BLOCKED_BACKEND_OLD_API",
+  "onlineBrowserRunner": "Local ignored test-results/catalog-stock-online-smoke.cjs; GET/HEAD only, no fixture writes"
+}
