@@ -1,6 +1,6 @@
 # Demo đặt hàng EcoBike — Khách vãng lai và khách có tài khoản
 
-> **Bộ ảnh phạm vi đặt hàng trước đây.** Người dùng đã chọn mở rộng đến giao thành công: xem **[Kịch bản hai khách → đối chiếu → xuất kho → giao thành công](./demo-two-customer-delivery.md)**. Giữ nguyên 19 ảnh và bằng chứng bên dưới: hai đơn này là PICKUP, chưa thanh toán; không dùng chúng làm bằng chứng đã chạy giao hàng.
+> **Bộ ảnh phạm vi đặt hàng trước đây.** Bản làm lại từ đầu đến giao hàng: **[Hai khách đặt hàng → nhận hàng, ảnh cùng lượt chạy mới](./demo-hai-khach-giao-hang.md)**. Giữ nguyên 19 ảnh và bằng chứng bên dưới: hai đơn này là PICKUP, chưa thanh toán; không dùng chúng làm bằng chứng đã chạy giao hàng.
 
 **Thời lượng trình bày: 12–13 phút, tối đa 15 phút.** [Mở website EcoBike](https://ecobike-demo-baonguyen.vercel.app). Hướng dẫn có **19 ảnh chụp Chrome thật** từ cùng một lần chạy.
 

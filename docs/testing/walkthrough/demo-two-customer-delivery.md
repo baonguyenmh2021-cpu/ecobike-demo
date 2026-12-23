@@ -1,5 +1,7 @@
 # Demo EcoBike — Hai cách mua hàng, cùng theo dõi đến giao thành công
 
+> **Đề cương trước, giữ tham khảo.** Người dùng yêu cầu làm lại từ đầu: dùng **[bộ hướng dẫn và ảnh cùng lượt chạy mới](./demo-hai-khach-giao-hang.md)**. Năm ảnh Chặng 2 bên dưới vẫn là bằng chứng cũ, không đổi thành ảnh hai đơn mới.
+
 **Website:** [EcoBike](https://ecobike-demo-baonguyen.vercel.app). **Thời lượng mục tiêu:** 15 phút sau khi tập trước; chưa có lượt bấm giờ cho bản mở rộng này.
 
 Câu chuyện: **khách vãng lai đặt A, khách có tài khoản đặt B → đối chiếu tiền → xác nhận hai đơn → xuất kho → vận chuyển → cả hai khách xem Đã giao**. Cả hai chọn **Giao hàng** và **Chuyển khoản, chờ nhân viên đối chiếu** để so sánh hai cách mua trên cùng một quy trình.

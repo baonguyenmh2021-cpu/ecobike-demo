@@ -8,7 +8,8 @@ Bộ tài liệu này tổng hợp toàn bộ **4 chặng thao tác trực tiế
 
 ### Kịch bản trình bày ngắn
 
-- **[Kịch bản hiện tại: Hai cách mua hàng → giao thành công (mục tiêu 15 phút)](./demo-two-customer-delivery.md)** — hai đơn DELIVERY mới, khách vãng lai/thành viên, Kế toán → Bán hàng → Kho → vận đơn → cả hai khách thấy Đã giao; có phân công bốn máy, nút bấm, phiếu A/B và năm ảnh Chặng 2 được ghi rõ dùng lại. Đã đối chiếu source; lượt diễn tập trọn hai đơn và thời lượng còn NOT_RUN, không giả chứng cứ tiền/giao hàng.
+- **[Làm lại từ đầu: Hai khách đặt hàng → nhận hàng, bộ ảnh cùng lượt chạy mới](./demo-hai-khach-giao-hang.md)** — hướng dẫn từng nút theo năm vai trò/bốn máy, hai đơn DELIVERY mới và hai số khung khác nhau. Xem mục bằng chứng cuối tài liệu để phân biệt kết quả nghiệp vụ với lỗi QA còn mở; OTP/thu tiền/giao nhận trong ảnh là test cô lập.
+- [Đề cương trước: Hai cách mua hàng → giao thành công](./demo-two-customer-delivery.md) — bản đối chiếu source và dùng lại ảnh Chặng 2; giữ làm lịch sử phạm vi, bản làm lại phía trên là hướng dẫn dùng hiện tại.
 - [Bộ 19 ảnh hai luồng đặt hàng trước đây](./demo-two-customer-flows.md) giữ nguyên cùng-run evidence đến bước Bán hàng xem đơn. Hai đơn ảnh cũ là PICKUP/UNPAID, không dùng lại cho phần giao vận của kịch bản hiện tại.
 - [Phương án trước: mua xe và hậu mãi](./demo-10-15-minutes.md) được giữ tham khảo.
 

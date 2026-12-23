@@ -1,0 +1,627 @@
+{
+  "title": "Fresh guest and account UI journeys through delivery",
+  "date": "2026-12-23",
+  "sourceBaseCommit": "5ca529737947ea88aaac9dd6f2b5fe0d873a6022",
+  "spec": "frontend/test/e2e/demo-two-customer-delivery.spec.ts",
+  "environment": {
+    "database": "ecobike_test_codex_nguyen_finance_20261202",
+    "guard": "local host, test name, API database health, current_database before fixtures",
+    "workers": "all disabled",
+    "applicationCodeChanged": false,
+    "cloudWrites": false,
+    "developmentWrites": false,
+    "schemaChanges": false,
+    "browser": "installed Chrome, five isolated contexts, real compiled Backend and isolated PostgreSQL",
+    "fixture": "fresh approved-photo Giant ATX830 model/price, three opening serials with balanced ledger and one isolated active test carrier"
+  },
+  "validation": {
+    "rootBuild": "PASS (Vite7.67s; original chunk-size warning retained)",
+    "buildLog": "logs/demo-delivery-fresh-build.log",
+    "strictNewE2eTypes": "PASS",
+    "browserQualityGate": "FAIL",
+    "composedSuite": "FAIL - original console and Axe assertions retained",
+    "log": "logs/bank-transfer-demo-delivery-fresh-captured-browser.log",
+    "logSha256": "9c522e4a48e77310821a1b3bb2a30c2a36b3aa153f7b4e0ed8213e09b21fe3eb",
+    "firstFailure": {
+      "log": "logs/bank-transfer-demo-delivery-fresh-initial-browser.log",
+      "trace": "test-results/demo-delivery-fresh-initial-failure/trace.zip",
+      "cause": "Input bank reference used lowercase random suffix; backend canonicalizes to uppercase. Changed test input to uppercase and retained exact assertion. No historical data repair."
+    },
+    "secondFailure": {
+      "log": "logs/bank-transfer-demo-delivery-fresh-reviewed-browser.log",
+      "trace": "test-results/demo-delivery-fresh-issued-selector-failure/trace.zip",
+      "cause": "Exact issued-frame confirmation selector omitted the actual final full stop. Matched the complete UI text, retaining the exact frame and notice assertions."
+    },
+    "thirdFailure": {
+      "log": "logs/bank-transfer-demo-delivery-fresh-complete-browser.log",
+      "trace": "test-results/demo-delivery-fresh-reload-and-a11y-failure/trace.zip",
+      "cause": "Both shipments reached DELIVERED; guest reload does not auto-submit an anonymous lookup. Added the actual Tra cuu form submission after reload, preserving ownership/OTP. Also detected real shipping-table scrollable-region-focusable violations; retained the failing Axe assertions."
+    },
+    "responsive": "390/768/1024/1440/1920 full-page Axe and overflow: initial guest/member detail, accountant paid detail, warehouse issued detail, shipping delivered list, final guest/member detail",
+    "liveGmail": "NOT_RUN",
+    "actualBankSettlement": "NOT_RUN",
+    "actualCarrierDelivery": "NOT_RUN",
+    "timedOnlineRehearsal": "NOT_RUN",
+    "accessibilityReports": 35,
+    "accessibilityFindings": [
+      {
+        "url": "http://127.0.0.1:50045/management/shipments",
+        "width": 1024,
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "targets": [
+          [
+            ".management-table-scroll"
+          ]
+        ]
+      },
+      {
+        "url": "http://127.0.0.1:50045/management/shipments",
+        "width": 768,
+        "id": "scrollable-region-focusable",
+        "impact": "serious",
+        "targets": [
+          [
+            ".management-table-scroll"
+          ]
+        ]
+      }
+    ]
+  },
+  "run": {
+    "capturedAtUtc": "2026-12-23T09:49:04.134Z",
+    "database": "ecobike_test_codex_nguyen_finance_20261202",
+    "browserContexts": 5,
+    "sku": "DEMO_84d1dd30f6_XD001",
+    "customerUsername": "buyer_84d1dd30f6",
+    "guestOrder": {
+      "id": "4822",
+      "code": "ORD4822",
+      "status": "PLACED",
+      "paymentStatus": "UNPAID",
+      "discountAmount": "0.00",
+      "promotionCode": null,
+      "total": "14450000.00",
+      "holdExpiresAt": "2026-12-23T10:02:57.727Z"
+    },
+    "memberOrder": {
+      "id": "4823",
+      "code": "ORD4823",
+      "status": "PLACED",
+      "paymentStatus": "UNPAID",
+      "discountAmount": "0.00",
+      "promotionCode": null,
+      "total": "14450000.00",
+      "holdExpiresAt": "2026-12-23T10:03:08.906Z"
+    },
+    "issuedFrames": [
+      "DEMO-84d1dd30f6-1",
+      "DEMO-84d1dd30f6-2"
+    ],
+    "shipments": [
+      {
+        "orderCode": "ORD4822",
+        "shipmentId": "491",
+        "trackingCode": "TEST-84d1dd30f6-A"
+      },
+      {
+        "orderCode": "ORD4823",
+        "shipmentId": "492",
+        "trackingCode": "TEST-84d1dd30f6-B"
+      }
+    ],
+    "bankReferences": [
+      "TEST-84D1DD30F6-A",
+      "TEST-84D1DD30F6-B"
+    ],
+    "initialStates": [
+      {
+        "id": "4822",
+        "code": "ORD4822",
+        "status": "PLACED",
+        "payment_status": "UNPAID",
+        "total_amount": "14450000.00",
+        "payments": 0,
+        "confirmations": 0
+      },
+      {
+        "id": "4823",
+        "code": "ORD4823",
+        "status": "PLACED",
+        "payment_status": "UNPAID",
+        "total_amount": "14450000.00",
+        "payments": 0,
+        "confirmations": 0
+      }
+    ],
+    "finalStates": [
+      {
+        "id": "4822",
+        "code": "ORD4822",
+        "status": "DELIVERED",
+        "payment_status": "PAID",
+        "fulfillment_method": "DELIVERY",
+        "delivered": true,
+        "payments": 1,
+        "confirmations": 1
+      },
+      {
+        "id": "4823",
+        "code": "ORD4823",
+        "status": "DELIVERED",
+        "payment_status": "PAID",
+        "fulfillment_method": "DELIVERY",
+        "delivered": true,
+        "payments": 1,
+        "confirmations": 1
+      }
+    ],
+    "initialInventory": {
+      "quantity_on_hand": 3,
+      "reserved_quantity": 2,
+      "quarantine_quantity": 0,
+      "nonopeningmovements": 0
+    },
+    "finalInventory": {
+      "quantity_on_hand": 1,
+      "reserved_quantity": 0,
+      "quarantine_quantity": 0
+    },
+    "movements": [
+      {
+        "source_id": "4822",
+        "signed_qty": -1,
+        "unit_cost": "10000000.00",
+        "vehicle_unit_id": "2429"
+      },
+      {
+        "source_id": "4823",
+        "signed_qty": -1,
+        "unit_cost": "10000000.00",
+        "vehicle_unit_id": "2430"
+      }
+    ],
+    "warranties": [
+      {
+        "id": "107",
+        "customer_id": null,
+        "policy_version": "DEMO-V1",
+        "order_id": "4822"
+      },
+      {
+        "id": "108",
+        "customer_id": "459",
+        "policy_version": "DEMO-V1",
+        "order_id": "4823"
+      }
+    ],
+    "photographs": [
+      "01-guest-catalogue.png",
+      "02-guest-product.png",
+      "03-guest-cart.png",
+      "03-guest-checkout.png",
+      "03-guest-qr.png",
+      "04-guest-email-challenge.png",
+      "05-guest-verified-order.png",
+      "05-guest-verified-order-390.png",
+      "06-customer-login.png",
+      "07-member-cart.png",
+      "07-member-checkout.png",
+      "07-member-qr.png",
+      "08-member-history.png",
+      "09-member-order.png",
+      "09-member-order-390.png",
+      "10-sales-both-new-orders.png",
+      "11-accountant-both-pending.png",
+      "12-accountant-A-form.png",
+      "13-accountant-A-recorded.png",
+      "14-accountant-B-form.png",
+      "15-accountant-B-recorded.png",
+      "15-accountant-B-recorded-390.png",
+      "16-sales-A-confirmed.png",
+      "17-sales-B-confirmed.png",
+      "18-warehouse-both-reservations.png",
+      "19-warehouse-A-frame.png",
+      "20-warehouse-A-issued.png",
+      "21-warehouse-B-frame.png",
+      "22-warehouse-B-issued.png",
+      "22-warehouse-B-issued-390.png",
+      "23-shipment-A-form.png",
+      "24-shipment-A-created.png",
+      "25-shipment-A-handover-form.png",
+      "26-shipment-A-handed-over.png",
+      "26b-shipment-A-delivered.png",
+      "27-shipment-B-form.png",
+      "28-shipment-B-created.png",
+      "29-shipments-both-delivered.png",
+      "29-shipments-both-delivered-390.png",
+      "30-guest-delivered.png",
+      "30-guest-delivered-390.png",
+      "31-member-delivered.png",
+      "31-member-delivered-390.png",
+      "32-member-delivered-history.png"
+    ],
+    "screenshotOtpOrPassword": false,
+    "emailDelivery": "encrypted local test outbox only",
+    "realBankTransfer": false,
+    "realCarrierDelivery": false,
+    "externalProofs": "SIMULATED-NOT-REAL example.test URLs",
+    "finalStatus": "DELIVERED / PAID",
+    "functionalChecksComplete": true,
+    "softAssertionFailures": 2,
+    "browserQualityGate": "FAIL",
+    "unexpectedErrors": [
+      "console: Pattern attribute value [A-Za-z0-9/_-]{6,80} is not a valid regular expression: Uncaught SyntaxError: Invalid regular expression: /[A-Za-z0-9/_-]{6,80}/v: Invalid character in character class",
+      "console: Pattern attribute value [A-Za-z0-9/_-]{6,80} is not a valid regular expression: Uncaught SyntaxError: Invalid regular expression: /[A-Za-z0-9/_-]{6,80}/v: Invalid character in character class"
+    ],
+    "expectedHttp": "four initial UI401 session checks; one UI403 guest challenge; four API403 ownership; two API409 unpaid confirmation gates",
+    "responsiveWidths": [
+      390,
+      768,
+      1024,
+      1440,
+      1920
+    ]
+  },
+  "images": [
+    {
+      "file": "assets/demo-delivery-fresh/01-guest-catalogue.png",
+      "sha256": "5b301c5ece80403339bfa803c26c5999e560a7c2bfbe00054adc1bdc6e7747a8",
+      "bytes": 156693,
+      "width": 1440,
+      "height": 1549,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/02-guest-product.png",
+      "sha256": "62214a7bdf13f0d0d9fc16b0265ea64c33389b211418ad57d9dab0fe9e1492b8",
+      "bytes": 358353,
+      "width": 1440,
+      "height": 1955,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/03-guest-cart.png",
+      "sha256": "ec6fe0b8a9d3f3cb1418e14293db62573a47eca2d263133c72e9792c275eaf76",
+      "bytes": 87431,
+      "width": 1440,
+      "height": 1360,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/03-guest-checkout.png",
+      "sha256": "c1c3098c767811eb32371341bd5cd39e67cdd440f0c0d5ac5e0002fea29fc322",
+      "bytes": 101834,
+      "width": 1440,
+      "height": 1553,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/03-guest-qr.png",
+      "sha256": "97a6e7bb584a84c8c17970ceab159881a76a0a86dc1a9a9434baa42c8a92f614",
+      "bytes": 142994,
+      "width": 1440,
+      "height": 1546,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/04-guest-email-challenge.png",
+      "sha256": "b6cc15d776f8ea369ae4121079a9235267f2afa0542e485ff8ace5ea6bbe144c",
+      "bytes": 68770,
+      "width": 1440,
+      "height": 1360,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/05-guest-verified-order.png",
+      "sha256": "336a348d624640633d6a2cf31e47631f124527b32d9375c43751d42d46714828",
+      "bytes": 207527,
+      "width": 1440,
+      "height": 3061,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/05-guest-verified-order-390.png",
+      "sha256": "72d1404d391855c0f86b3b33afd31b93f7a9509efea7da9c1ee30fd57bee8607",
+      "bytes": 185967,
+      "width": 390,
+      "height": 4255,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/06-customer-login.png",
+      "sha256": "0de9f392fa7e897b07672e5a9b1df130d08ca6392da4d4ba0e30e29b759f1b06",
+      "bytes": 46023,
+      "width": 1440,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/07-member-cart.png",
+      "sha256": "a22adf031e4e8709ec923d975fff759fd8cae1ee67cd742ac9a09077005fa946",
+      "bytes": 87487,
+      "width": 1440,
+      "height": 1360,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/07-member-checkout.png",
+      "sha256": "a21a3391611cca384ba467ab172952427d5dadc5a86c55b4d58c684e39dbc22d",
+      "bytes": 102348,
+      "width": 1440,
+      "height": 1553,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/07-member-qr.png",
+      "sha256": "63a92b5933e7180f6452287b2a5a10c325a8fa3d2537d1f881b0554d2c709684",
+      "bytes": 143514,
+      "width": 1440,
+      "height": 1546,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/08-member-history.png",
+      "sha256": "88388849c2ef4689a96aac22f1373acf1199771adb70367e23c53e870ff5bb0d",
+      "bytes": 75817,
+      "width": 1440,
+      "height": 1360,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/09-member-order.png",
+      "sha256": "2d4582043471c02a3f64fc4b97625fdffff2177efb4d0af58f0a4cd95c90341f",
+      "bytes": 215258,
+      "width": 1440,
+      "height": 2774,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/09-member-order-390.png",
+      "sha256": "61b258c3f1272595ab7e40e4458c4d24995b675d5ee9463eee6d60f88bd39dd2",
+      "bytes": 190537,
+      "width": 390,
+      "height": 4166,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/10-sales-both-new-orders.png",
+      "sha256": "469b8398675997b651727b8b6f2302dda426c4d4a88a71b744b906431f7ec3c1",
+      "bytes": 136077,
+      "width": 1440,
+      "height": 2091,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/11-accountant-both-pending.png",
+      "sha256": "f49ea32116b54be32efadbe38ab18588fcc0ba5ca5916c3e36319baa60de9c9f",
+      "bytes": 67083,
+      "width": 1440,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/12-accountant-A-form.png",
+      "sha256": "9598546b75469182967873eff80a92edeb6d09b1caef027fcf4c4e6c3227f1a7",
+      "bytes": 81549,
+      "width": 1440,
+      "height": 1331,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/13-accountant-A-recorded.png",
+      "sha256": "7ff23d16b7b10c0c5069ab7029f81a281a5721f7e5008497c42156eb558da521",
+      "bytes": 59749,
+      "width": 1440,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/14-accountant-B-form.png",
+      "sha256": "d98a71fb3a61c7dab2f04d417bb3f7945703ed203a3d556430f445a2179d0d4a",
+      "bytes": 81832,
+      "width": 1440,
+      "height": 1331,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/15-accountant-B-recorded.png",
+      "sha256": "f8b0d948506ebdc1c525ff7f7e7658e339a390ebc2144329d382f745f6daaf6f",
+      "bytes": 59972,
+      "width": 1440,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/15-accountant-B-recorded-390.png",
+      "sha256": "a0753a88d6cb64299c8822a9d633d07c4033a13966e03a354c9466faeae37825",
+      "bytes": 35954,
+      "width": 390,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/16-sales-A-confirmed.png",
+      "sha256": "1c9261f033fd4d28115be4e6f60643d0d70612c05047a0997a85b4efc9f4363f",
+      "bytes": 73163,
+      "width": 1440,
+      "height": 1073,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/17-sales-B-confirmed.png",
+      "sha256": "5f6e52b83008c2aa89a93bccb5e5016512921e7d4a9741b53c84a48abfbfa4b9",
+      "bytes": 73570,
+      "width": 1440,
+      "height": 1073,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/18-warehouse-both-reservations.png",
+      "sha256": "b5c350a33d42915c05946a3df4e06348d56a1675f3e8706b6f1a23e5b01d0278",
+      "bytes": 161401,
+      "width": 1440,
+      "height": 2073,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/19-warehouse-A-frame.png",
+      "sha256": "19a800f79d37f125580b737e3cedd6e9b604a0e076b4a0235cdc59fb4c759471",
+      "bytes": 57362,
+      "width": 1440,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/20-warehouse-A-issued.png",
+      "sha256": "85b6ab804b2f0db01cdea33e79362bacc4941a928efd53d8e43249b294bb590d",
+      "bytes": 57164,
+      "width": 1440,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/21-warehouse-B-frame.png",
+      "sha256": "2704cc363703c28df06e5db18e7f7fc8076b1e07fefeed7f9485a393be7850c1",
+      "bytes": 57466,
+      "width": 1440,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/22-warehouse-B-issued.png",
+      "sha256": "0a421dd5d33929a967931887fee862c9e457ea2e242532fa1bb3920c30740f29",
+      "bytes": 57286,
+      "width": 1440,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/22-warehouse-B-issued-390.png",
+      "sha256": "13d2c465e5cde821597054878108cd008eaf0eefda7618112311a7bdc3faa142",
+      "bytes": 31693,
+      "width": 390,
+      "height": 1000,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/23-shipment-A-form.png",
+      "sha256": "3761d5b2f94651a7234bcb297430a2957cf1f2893e764d5a72f20e562bdf4bac",
+      "bytes": 229893,
+      "width": 1440,
+      "height": 2921,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/24-shipment-A-created.png",
+      "sha256": "d5075d4f2fec0a3f4578ab42a5ff2f9d7bc02538d83b15a9060f8c158281a76c",
+      "bytes": 231840,
+      "width": 1440,
+      "height": 3011,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/25-shipment-A-handover-form.png",
+      "sha256": "6b39f5554d6d00b470c8905da6d8b431f643843a1f475789573f4942cfdccccd",
+      "bytes": 248899,
+      "width": 1440,
+      "height": 3367,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/26-shipment-A-handed-over.png",
+      "sha256": "bb8c4bb85e600bac963332e03bea28480d5ea350a05361c4914ca92902bd6a22",
+      "bytes": 236480,
+      "width": 1440,
+      "height": 3011,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/26b-shipment-A-delivered.png",
+      "sha256": "6217440c0346a5311807833d35330085fe255bd9f4d6eedbb920de884f5bad0c",
+      "bytes": 235181,
+      "width": 1440,
+      "height": 3011,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/27-shipment-B-form.png",
+      "sha256": "f2874206241b49f98e58305b3c7eb87fb16c7bfb05a4c77e96a357b297b40133",
+      "bytes": 232169,
+      "width": 1440,
+      "height": 2941,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/28-shipment-B-created.png",
+      "sha256": "f464658ea6deb849071ad003f6b4dac27b9426e6e4b722b6109dec2c4582f57e",
+      "bytes": 235139,
+      "width": 1440,
+      "height": 3032,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/29-shipments-both-delivered.png",
+      "sha256": "e9b1b9e5054b8b97a3cbc8e489c7a610b0cdd5636090caacb486e4aa7c3182b8",
+      "bytes": 237523,
+      "width": 1440,
+      "height": 3032,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/29-shipments-both-delivered-390.png",
+      "sha256": "4f56beb4ceb465231a57447714d91365c9025c51df02c537a8afe9f4d53678ae",
+      "bytes": 277206,
+      "width": 390,
+      "height": 7150,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/30-guest-delivered.png",
+      "sha256": "0d0f3c80572c37880748dba6b2a5d22e5fc347893c6069ced57f5fcec0c647e8",
+      "bytes": 98746,
+      "width": 1440,
+      "height": 1832,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/30-guest-delivered-390.png",
+      "sha256": "c2b4abdf5adb87a7435784b4bdfd4820b78f9f1512c034898dca3cd1c55c3f18",
+      "bytes": 87339,
+      "width": 390,
+      "height": 2520,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/31-member-delivered.png",
+      "sha256": "1602249b7c1b8dee26a90c4d8bd447c26e00f93389a3fa8528bcdf0a9af1c049",
+      "bytes": 107061,
+      "width": 1440,
+      "height": 1572,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/31-member-delivered-390.png",
+      "sha256": "3ca069044e81e7f4c0c0f4a43f1cbdde0db1e818e2fb5448d4b747794dd4616e",
+      "bytes": 92903,
+      "width": 390,
+      "height": 2431,
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/demo-delivery-fresh/32-member-delivered-history.png",
+      "sha256": "dc451b98f7385a4f25a0d279c8014581dfe886d1c041084f1e8a499260299c30",
+      "bytes": 75854,
+      "width": 1440,
+      "height": 1360,
+      "visuallyObserved": true
+    }
+  ],
+  "limits": [
+    "Test outbox OTP is not actual delivered Gmail",
+    "TEST bank references and SIMULATED-NOT-REAL evidence URLs do not prove external settlement or carrier delivery",
+    "Not full original WF01 alternative/exception or 64UC VERIFIED",
+    "No application fix for stale-session cart or invalid bank-reference HTML pattern",
+    "Original stage1-5 and Word/PDF remain unchanged"
+  ]
+}

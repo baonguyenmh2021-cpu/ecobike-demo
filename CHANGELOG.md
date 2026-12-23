@@ -1,5 +1,10 @@
 # Changelog
 
+## 23 December 2026 - fresh illustrated guest/account delivery walkthrough
+
+- Rebuilt the walkthrough from initial product selection through both customer delivered views, using44 observed original screenshots from one fresh Chrome/API/isolated PostgreSQL run, two DELIVERY orders and distinct vehicle serials. Added a reproducible browser scenario, four-machine role assignment, exact buttons and presenter lines; previous guides remain historical references.
+- Both test orders reached DELIVERED/PAID with matching payment/cash, issue ledger, holds, distinct frames, warranty links and private-view ownership assertions. Root build/strict new E2E types pass. Overall browser test remains FAIL: bank-reference HTML pattern emits two console errors; full-page Axe finds shipping-table keyboard scroll focus at768/1024px. Kept every assertion and failure trace, documented defects and did not change application code, schema, cloud data or claim real email/bank/carrier delivery.
+
 ## 23 December 2026 - two-customer delivery presentation script
 
 - Extended the selected presentation scope to two fresh DELIVERY orders, guest email lookup versus account history, Accountant reconciliation, Sales confirmation, Warehouse serial/issue and manual handover/delivery updates, ending on both customer views. Added exact buttons/routes, four-machine assignment, a15-minute target and an A/B evidence sheet.
