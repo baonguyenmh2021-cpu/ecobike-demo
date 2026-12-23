@@ -84,8 +84,12 @@ test('UC12 checkout bank transfer is reconciled before staff confirms the order'
     });
     await expect(row).toBeVisible();
     await expect(row).toContainText('Browser Bank Buyer');
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.screenshot({ path: '../test-results/stage5/payment-list-1440.png', fullPage: true });
     await row.getByRole('link', { name: 'Đối chiếu' }).click();
     await expect(page).toHaveURL(new RegExp(`/management/payments/${orderId}$`));
+    await expect(page.getByRole('heading', { name: 'Xác nhận chuyển khoản', exact: true })).toBeVisible();
+    await page.screenshot({ path: '../test-results/stage5/payment-awaiting-1440.png', fullPage: true });
     for (const width of [390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -98,6 +102,8 @@ test('UC12 checkout bank transfer is reconciled before staff confirms the order'
     await page.getByRole('button', { name: 'Xác nhận đã thu' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Đã ghi nhận khoản chuyển' })).toBeVisible();
     await expect(page.getByText(bankReference)).toBeVisible();
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.screenshot({ path: '../test-results/stage5/payment-recorded-1440.png', fullPage: true });
     const receipt = await pool.query<{ payment_status: string; amount: string;
       cash_status: string; cash_amount: string }>(`SELECT o.payment_status,p.amount,
       c.status AS cash_status,c.amount AS cash_amount FROM orders o

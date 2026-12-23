@@ -13,6 +13,11 @@ Bộ tài liệu này tổng hợp toàn bộ **4 chặng thao tác trực tiế
 - **[Chặng 3 — Nhập hàng, SKU, Công nợ NCC & Kiểm kê kho (`11 UC` · `30 ảnh`)](./stage-3.md)**
 - **[Chặng 4 — Hậu mãi, Đổi trả, Bảo hành, Sửa chữa, Nhân sự, Phản hồi, Báo cáo & Dashboard (`21 UC` + nối `UC22` · `30 ảnh`)](./stage-4.md)**
 
+### Chặng bổ sung: thanh toán QR
+
+- **[Chặng 5 — QR chuyển khoản online, xem lại đơn, kế toán đối chiếu và POS (`7 ảnh`)](./stage-5.md)** — hướng dẫn riêng với nút bấm, vai trò, cách tải/gửi QR và phiếu test online. Ảnh chụp Chrome/API/PostgreSQL test thật; QR cố định không tự điền số tiền/nội dung và không tự xác nhận đã thu tiền.
+- Chặng 5 nối lại các UC thanh toán đã có; tổng phạm vi vẫn **64 UC**. Bộ bốn chặng gốc có 126 ảnh; phần bổ sung có 7 ảnh riêng. Các file Word/PDF bên dưới hiện chỉ chứa bốn chặng gốc, chưa gộp Stage 5.
+
 ### 2. Bản đóng gói tải về (đầy đủ 4 chặng + 126 ảnh nhúng sẵn)
 
 - **[`EcoBike-64UC-Walkthrough.docx`](./EcoBike-64UC-Walkthrough.docx)** — File Microsoft Word (`.docx`) gồm trang bìa, bảng quy đổi tài khoản Neon, đủ 4 chặng và toàn bộ `126` ảnh minh họa nhúng trực tiếp.

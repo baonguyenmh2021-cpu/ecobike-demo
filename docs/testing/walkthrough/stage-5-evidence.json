@@ -1,0 +1,128 @@
+{
+  "stage": 5,
+  "date": "2026-12-23",
+  "type": "supplementary walkthrough, not a new use case",
+  "sourceBaseCommit": "c34614ae04d6a452b6c21ef10d38f7ed4f5532c9",
+  "environment": {
+    "browser": "installed Chrome through frontend/playwright.config.ts",
+    "api": "real local compiled Backend",
+    "database": "ecobike_test_codex_nguyen_finance_20261202",
+    "databaseGuard": "local host + name assertion + SELECT current_database() before fixture writes",
+    "cloudWrites": false,
+    "developmentDatabaseWrites": false,
+    "schemaChanges": false,
+    "realBankTransfer": false
+  },
+  "validation": {
+    "rootBuild": "PASS",
+    "strictAffectedE2eTypes": "PASS",
+    "browser": {
+      "passed": 5,
+      "failed": 0,
+      "duration": "1.1m",
+      "specs": [
+        "bank-transfer-guidance.spec.ts",
+        "order-tracking.spec.ts",
+        "payments.spec.ts",
+        "pos-and-discount-exceptions.spec.ts"
+      ],
+      "log": "logs/bank-transfer-stage5-capture-browser.log",
+      "logSha256": "8bc3e9c06e48497d93c8b6d138fffe98f2f41a7f3cf900514c9a536daab9b5d7"
+    },
+    "responsiveWidths": [
+      390,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "visualReview": "All seven images opened and observed",
+    "assertionPolicy": "Original financial, stock, permission and invoice assertions retained; only screenshot capture points added"
+  },
+  "images": [
+    {
+      "file": "assets/stage5/01-checkout-qr-1440.png",
+      "sourceArtifact": "test-results/bank-transfer-checkout-1440.png",
+      "sha256": "8a27b243a6874f3f00b4607a7336a6adbca0cde0827a9c39e8ff708a4cf9a5eb",
+      "bytes": 144554,
+      "width": 1440,
+      "height": 1570,
+      "capturedAtUtc": "2026-12-23T02:10:44.759Z",
+      "capture": "Playwright full-page screenshot",
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/stage5/02-checkout-qr-390.png",
+      "sourceArtifact": "test-results/bank-transfer-checkout-390.png",
+      "sha256": "743ff27b4e872a1a62f195698cc904133d08c8e896d44a70783825b2f2b57b9d",
+      "bytes": 127556,
+      "width": 390,
+      "height": 2500,
+      "capturedAtUtc": "2026-12-23T02:10:42.056Z",
+      "capture": "Playwright full-page screenshot",
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/stage5/03-account-order-qr-1440.png",
+      "sourceArtifact": "test-results/bank-transfer-account-1440.png",
+      "sha256": "ba90342cfea8a1e0097b850ac266b1926bc19cde19609dbf1813dc2694b032b9",
+      "bytes": 210329,
+      "width": 1440,
+      "height": 2712,
+      "capturedAtUtc": "2026-12-23T02:10:50.139Z",
+      "capture": "Playwright full-page screenshot",
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/stage5/04-payment-list-1440.png",
+      "sourceArtifact": "test-results/stage5/payment-list-1440.png",
+      "sha256": "9604369762a18ae8a03139b08b5b9d5b0a2e609c4698a2466037ca9da83cd29b",
+      "bytes": 63544,
+      "width": 1440,
+      "height": 1000,
+      "capturedAtUtc": "2026-12-23T02:11:02.790Z",
+      "capture": "Playwright full-page screenshot",
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/stage5/05-payment-awaiting-1440.png",
+      "sourceArtifact": "test-results/stage5/payment-awaiting-1440.png",
+      "sha256": "f8e787a5aef2389cdb6fbc118b469fff76187431c363f1371f499c1bb5fd6ac4",
+      "bytes": 73531,
+      "width": 1440,
+      "height": 1331,
+      "capturedAtUtc": "2026-12-23T02:11:03.067Z",
+      "capture": "Playwright full-page screenshot",
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/stage5/06-payment-recorded-1440.png",
+      "sourceArtifact": "test-results/stage5/payment-recorded-1440.png",
+      "sha256": "0ee4a3ac33626dd7cffbe589302bb365da585dceec0420365dd6858245dc58ec",
+      "bytes": 60714,
+      "width": 1440,
+      "height": 1000,
+      "capturedAtUtc": "2026-12-23T02:11:03.947Z",
+      "capture": "Playwright full-page screenshot",
+      "visuallyObserved": true
+    },
+    {
+      "file": "assets/stage5/07-pos-qr-block.png",
+      "sourceArtifact": "test-results/stage5/pos-qr-block.png",
+      "sha256": "d4b616967c80d0e8e9177acb5091255023bc178528e85b19fa508664d0cb98d9",
+      "bytes": 78544,
+      "width": 402,
+      "height": 1125,
+      "capturedAtUtc": "2026-12-23T02:11:26.802Z",
+      "capture": "Playwright locator screenshot of actual POS instructions region",
+      "visuallyObserved": true
+    }
+  ],
+  "limits": [
+    "Screenshot order IDs, amounts, users and references are isolated test fixtures, not online credentials or payment proof",
+    "Manual online checklist starts NOT_RUN",
+    "Bank-app scan and settlement not performed",
+    "Existing four-stage DOCX/PDF not regenerated",
+    "No UC/WF VERIFIED promotion"
+  ]
+}

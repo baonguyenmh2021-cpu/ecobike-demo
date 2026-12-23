@@ -1,5 +1,10 @@
 # Changelog
 
+## 23 December 2026 - Stage 5 QR walkthrough
+
+- Added a standalone Vietnamese QR-payment walkthrough with seven observed Chrome screenshots: customer checkout/mobile/private detail, accountant pending/recorded payment and POS. Includes role-specific buttons, static-QR sharing instructions, no-order troubleshooting and a twelve-case online checklist starting NOT_RUN. Existing four-stage Word/PDF remain separate; no UC/WF acceptance promotion.
+- Preserved original money/stock/permission assertions while adding repeatable screenshot points. Build, strict affected E2E types and real Chrome/API/guarded local PostgreSQL5/5 PASS; no application/schema/cloud-payment changes.
+
 ## 23 December 2026 - manual bank-transfer instructions
 
 - Completed the original QR image: lossless701x860 PNG recovered from the user-supplied clipboard image, decoded/receiving-account/CRC verified without regenerating the QR. Display/download uses the reviewed exact bytes and correct PNG filename. Root build, components25/25, strict types and real Chrome5/5 with five-width Axe/observed QR screenshots PASS; both rendered desktop/mobile QR screenshots decode correctly. No automatic payment confirmation or cloud data mutation.
