@@ -1,5 +1,11 @@
 # EcoBike Full Stack progress
 
+## Latest - quick10–15 minute demo script,23 December2026
+
+- Added `docs/testing/walkthrough/demo-10-15-minutes.md`, linked from walkthrough README; source [b87761b](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/b87761b9e53ace5c8e3bac71c368cbf2fd9434b6), branch `codex/nguyen/demo-quick-walkthrough`. User agreed the customer purchase/after-sales presentation. Script has a10-minute live discovery/checkout/QR/private order/Accountant review/Sales intake and optional3–4 minute pre-existing eligible-sale warranty demonstration, explicit role/browser setup, presenter lines and preparation/fallback sheet.
+- Documentation only: no accounts, catalogue, sale, warranty or bank transaction created; current actual eligible customer/frame must be prepared separately. Unpaid bank transfer remains unpaid; no confirmation without actual evidence, no pretending the pre-existing completed order is the new checkout. Timed online rehearsal stays NOT_RUN; no UC/WF tracker status promotion. Existing Stage5 screenshots remain separately attributed.
+- Validation: checked four relative links, timing/rehearsal markers, staged diff/secret scope; root build PASS (Vite7.90s, existing chunk warning retained), log `logs/quick-demo-doc-build.log`. No application changes or browser/database mutation tests needed for this document. Feature/integration push follows normal fast-forward delivery; main untouched.
+
 ## Latest - standalone illustrated Stage 5 QR walkthrough,23 December2026
 
 - User requested a separate Stage5 for QR payments with real screenshots. Added `docs/testing/walkthrough/stage-5.md`, linked from the walkthrough README, seven original Chrome captures under `assets/stage5/`, and hash/provenance manifest `stage-5-evidence.json`. Source [231d7ae](https://github.com/baonguyenmh2021-cpu/ecobike-demo/commit/231d7aef377855d92bb3a2d5199af90381dbc6c0), business branch `codex/nguyen/stage5-qr-walkthrough`.
